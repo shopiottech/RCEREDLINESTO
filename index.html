@@ -63,6 +63,11 @@
     .badge-ok { background: #dcfce7; color: var(--success); }
     .badge-zero { background: #fef3c7; color: var(--warning); }
     .badge-shortage { background: #fee2e2; color: var(--danger); }
+    
+    /* MODAL */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+    .modal-content { background: #fff; width: 100%; max-width: 520px; border-radius: 12px; padding: 24px; max-height: 90vh; overflow-y: auto; }
+
     @media print {
       body * { visibility: hidden; }
       #printableArea, #printableArea * { visibility: visible; }
@@ -133,6 +138,7 @@
             <select id="systemFilter" class="form-control" onchange="renderInventoryTable()" style="width:160px;"></select>
           </div>
           <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary btn-sm" id="btnAdminAddPart" onclick="openPartModal(null)" style="display:none;">+ เพิ่มรายการอะไหล่</button>
             <button class="btn btn-accent btn-sm" id="btnExport" onclick="exportSelectedCSV()" disabled>Export CSV ที่เลือก</button>
             <button class="btn btn-secondary btn-sm" id="btnPrint" onclick="printSelected()" disabled>สั่งพิมพ์ที่เลือก</button>
           </div>
@@ -152,6 +158,7 @@
                 <th class="num">รับมอบ</th>
                 <th class="num">คงเหลือ</th>
                 <th class="num">ขาดแคลน</th>
+                <th class="center" id="thActionHeader" style="display:none;">จัดการ (Admin)</th>
               </tr>
             </thead>
             <tbody id="inventoryTbody"></tbody>
@@ -163,6 +170,7 @@
       <div id="viewHistory" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
           <h3 style="margin:0;">ประวัติการซื้อใหม่ / ของเสีย / การเบิกใช้</h3>
+          <button class="btn btn-accent btn-sm" id="btnAdminAddTx" onclick="openTxModal()" style="display:none;">+ บันทึกประวัติ ซื้อ/เสีย/เบิก</button>
         </div>
         <div class="table-card">
           <table class="data-table">
@@ -183,6 +191,87 @@
         </div>
       </div>
     </main>
+  </div>
+
+  <!-- MODAL: ADD / EDIT PART (ADMIN ONLY) -->
+  <div id="partModal" class="modal-overlay">
+    <div class="modal-content">
+      <h3 id="partModalTitle" style="margin-top:0;">เพิ่มรายการอะไหล่</h3>
+      <form onsubmit="handleSavePart(event)">
+        <input type="hidden" id="partId">
+        <div class="form-group">
+          <label>ระบบ (System)</label>
+          <input type="text" id="partSystem" class="form-control" placeholder="เช่น CASS, CCTV, DTS, TEL..." required>
+        </div>
+        <div class="form-group">
+          <label>Catalogue No.</label>
+          <input type="text" id="partCatNo" class="form-control" placeholder="ระบุ Catalogue No." required>
+        </div>
+        <div class="form-group">
+          <label>ชื่อรายการ (Item Name)</label>
+          <input type="text" id="partName" class="form-control" placeholder="ระบุชื่ออุปกรณ์" required>
+        </div>
+        <div class="form-group">
+          <label>ผู้ผลิต (Manufacturer)</label>
+          <input type="text" id="partMfg" class="form-control" placeholder="เช่น Dell, Cisco, TOA...">
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label>จำนวนที่ใช้ในโครงการ</label>
+            <input type="number" id="partProjQty" class="form-control" min="0" value="0">
+          </div>
+          <div class="form-group">
+            <label>อะไหล่รับมอบ</label>
+            <input type="number" id="partHandoverQty" class="form-control" min="0" value="0">
+          </div>
+          <div class="form-group">
+            <label>อะไหล่คงเหลือ</label>
+            <input type="number" id="partRemainQty" class="form-control" min="0" value="0">
+          </div>
+          <div class="form-group">
+            <label>ขาดแคลน</label>
+            <input type="number" id="partShortageQty" class="form-control" min="0" value="0">
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+          <button type="button" class="btn btn-secondary" onclick="closePartModal()">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD TRANSACTION (ADMIN ONLY) -->
+  <div id="txModal" class="modal-overlay">
+    <div class="modal-content">
+      <h3 style="margin-top:0;">บันทึกประวัติ ซื้อ / เสีย / เบิก</h3>
+      <form onsubmit="handleSaveTx(event)">
+        <div class="form-group">
+          <label>เลือกอุปกรณ์อะไหล่</label>
+          <select id="txPartSelect" class="form-control" required></select>
+        </div>
+        <div class="form-group">
+          <label>ประเภทรายการ</label>
+          <select id="txType" class="form-control" required>
+            <option value="PURCHASE">🛒 ซื้อใหม่ (เพิ่มสต็อก)</option>
+            <option value="DAMAGE">⚠️ ของเสีย (ตัดสต็อกออก)</option>
+            <option value="REQUISITION">📦 เบิกใช้ (ตัดสต็อกออก)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>จำนวน (Quantity)</label>
+          <input type="number" id="txQty" class="form-control" min="1" value="1" required>
+        </div>
+        <div class="form-group">
+          <label>เอกสารอ้างอิง / รายละเอียด</label>
+          <input type="text" id="txNotes" class="form-control" placeholder="เช่น PO #1234, เบิกไปสถานีบางซื่อ...">
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+          <button type="button" class="btn btn-secondary" onclick="closeTxModal()">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกประวัติ</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- PRINT CONTAINER -->
@@ -211,7 +300,7 @@
     // -------------------------------------------------------------------------
     const SUPABASE_URL = 'https://rgongmqankagsqhccsgk.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJnb25nbXFhbmthZ3NxaGNjc2drIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NzE1NjEsImV4cCI6MjExMjQ0NzU2MX0.OuZ7Id23qBdFFy552F2xe359rYv9sHvr2PGNQaTJXqU';
-    
+
     // ตั้งชื่อตัวแปรเป็น sbClient เพื่อไม่ให้ชนกับตัวแปร supabase ที่ไลบรารีสร้างไว้
     const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -274,7 +363,7 @@
       document.getElementById('appShell').style.display = 'flex';
 
       try {
-        const { data: profile, error } = await sbClient
+        const { data: profile } = await sbClient
           .from('profiles')
           .select('*')
           .eq('id', currentUser.id)
@@ -292,7 +381,13 @@
         userProfile = { role: autoRole, can_export: true, can_print: true };
       }
 
+      const isAdmin = userProfile.role === 'admin';
       document.getElementById('userBadge').textContent = `${currentUser.email} (${(userProfile.role || 'user').toUpperCase()})`;
+      
+      // แสดงปุ่มสำหรับ Admin
+      document.getElementById('btnAdminAddPart').style.display = isAdmin ? 'inline-flex' : 'none';
+      document.getElementById('btnAdminAddTx').style.display = isAdmin ? 'inline-flex' : 'none';
+      document.getElementById('thActionHeader').style.display = isAdmin ? 'table-cell' : 'none';
 
       await loadWarehouses();
       await loadData();
@@ -395,6 +490,7 @@
     function renderInventoryTable() {
       const kw = document.getElementById('searchInput').value.trim().toLowerCase();
       const sys = document.getElementById('systemFilter').value;
+      const isAdmin = userProfile.role === 'admin';
 
       const filtered = spareParts.filter(p => {
         if (sys !== 'ALL' && p.system_code !== sys) return false;
@@ -415,6 +511,12 @@
           <td class="num">${(p.handover_qty || 0).toLocaleString()}</td>
           <td class="num"><span class="badge ${p.remain_qty === 0 ? 'badge-zero' : 'badge-ok'}">${(p.remain_qty || 0).toLocaleString()}</span></td>
           <td class="num">${p.shortage_qty > 0 ? `<span class="badge badge-shortage">${p.shortage_qty.toLocaleString()}</span>` : '-'}</td>
+          ${isAdmin ? `
+            <td class="center">
+              <button class="btn btn-secondary btn-sm" onclick="openPartModal('${p.id}')">แก้ไข</button>
+              <button class="btn btn-danger btn-sm" onclick="handleDeletePart('${p.id}')">ลบ</button>
+            </td>
+          ` : ''}
         </tr>
       `).join('');
 
@@ -437,6 +539,116 @@
       const canPrint = (userProfile.role === 'admin' || userProfile.can_print) && count > 0;
       document.getElementById('btnExport').disabled = !canExport;
       document.getElementById('btnPrint').disabled = !canPrint;
+    }
+
+    // ADMIN CRUD OPERATIONS
+    function openPartModal(id) {
+      const modal = document.getElementById('partModal');
+      document.getElementById('partId').value = id || '';
+      if (id) {
+        const p = spareParts.find(x => x.id === id);
+        if (!p) return;
+        document.getElementById('partModalTitle').textContent = 'แก้ไขข้อมูลอะไหล่';
+        document.getElementById('partSystem').value = p.system_code;
+        document.getElementById('partCatNo').value = p.catalogue_no;
+        document.getElementById('partName').value = p.item_name;
+        document.getElementById('partMfg').value = p.manufacturer || '';
+        document.getElementById('partProjQty').value = p.project_qty || 0;
+        document.getElementById('partHandoverQty').value = p.handover_qty || 0;
+        document.getElementById('partRemainQty').value = p.remain_qty || 0;
+        document.getElementById('partShortageQty').value = p.shortage_qty || 0;
+      } else {
+        document.getElementById('partModalTitle').textContent = 'เพิ่มรายการอะไหล่เข้าคลังนี้';
+        document.getElementById('partSystem').value = '';
+        document.getElementById('partCatNo').value = '';
+        document.getElementById('partName').value = '';
+        document.getElementById('partMfg').value = '';
+        document.getElementById('partProjQty').value = 0;
+        document.getElementById('partHandoverQty').value = 0;
+        document.getElementById('partRemainQty').value = 0;
+        document.getElementById('partShortageQty').value = 0;
+      }
+      modal.style.display = 'flex';
+    }
+
+    function closePartModal() {
+      document.getElementById('partModal').style.display = 'none';
+    }
+
+    async function handleSavePart(e) {
+      e.preventDefault();
+      const id = document.getElementById('partId').value;
+      const partData = {
+        warehouse_id: activeWarehouseId,
+        system_code: document.getElementById('partSystem').value.trim(),
+        catalogue_no: document.getElementById('partCatNo').value.trim(),
+        item_name: document.getElementById('partName').value.trim(),
+        manufacturer: document.getElementById('partMfg').value.trim(),
+        project_qty: parseInt(document.getElementById('partProjQty').value) || 0,
+        handover_qty: parseInt(document.getElementById('partHandoverQty').value) || 0,
+        remain_qty: parseInt(document.getElementById('partRemainQty').value) || 0,
+        shortage_qty: parseInt(document.getElementById('partShortageQty').value) || 0,
+        updated_at: new Date()
+      };
+
+      try {
+        if (id) {
+          const { error } = await sbClient.from('spare_parts').update(partData).eq('id', id);
+          if (error) throw error;
+        } else {
+          const { error } = await sbClient.from('spare_parts').insert([partData]);
+          if (error) throw error;
+        }
+        closePartModal();
+        await loadData();
+      } catch (err) {
+        alert('บันทึกข้อมูลไม่สำเร็จ: ' + err.message);
+      }
+    }
+
+    async function handleDeletePart(id) {
+      if (!confirm('คุณต้องการลบรายการอะไหล่นี้ใช่หรือไม่?')) return;
+      try {
+        const { error } = await sbClient.from('spare_parts').delete().eq('id', id);
+        if (error) throw error;
+        await loadData();
+      } catch (err) {
+        alert('ลบข้อมูลไม่สำเร็จ: ' + err.message);
+      }
+    }
+
+    // TRANSACTION LOGS
+    function openTxModal() {
+      const select = document.getElementById('txPartSelect');
+      select.innerHTML = spareParts.map(p => `<option value="${p.id}">[${p.system_code}] ${p.catalogue_no} - ${p.item_name} (คงเหลือ: ${p.remain_qty || 0})</option>`).join('');
+      document.getElementById('txQty').value = 1;
+      document.getElementById('txNotes').value = '';
+      document.getElementById('txModal').style.display = 'flex';
+    }
+
+    function closeTxModal() {
+      document.getElementById('txModal').style.display = 'none';
+    }
+
+    async function handleSaveTx(e) {
+      e.preventDefault();
+      const txData = {
+        part_id: document.getElementById('txPartSelect').value,
+        tx_type: document.getElementById('txType').value,
+        qty: parseInt(document.getElementById('txQty').value) || 1,
+        reference_doc: document.getElementById('txNotes').value.trim(),
+        created_by: currentUser.id
+      };
+
+      try {
+        const { error } = await sbClient.from('inventory_transactions').insert([txData]);
+        if (error) throw error;
+        closeTxModal();
+        await loadData();
+        switchTab('history');
+      } catch (err) {
+        alert('บันทึกประวัติไม่สำเร็จ: ' + err.message);
+      }
     }
 
     function exportSelectedCSV() {
