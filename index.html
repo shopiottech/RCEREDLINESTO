@@ -210,9 +210,10 @@
     // วางค่า Project URL และ anon key ของคุณตรงนี้:
     // -------------------------------------------------------------------------
     const SUPABASE_URL = 'https://rgongmqankagsqhccsgk.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJnb25nbXFhbmthZ3NxaGNjc2drIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NzE1NjEsImV4cCI6MjExMjQ0NzU2MX0.OuZ7Id23qBdFFy552F2xe359rYv9sHvr2PGNQaTJXqU
-';
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJnb25nbXFhbmthZ3NxaGNjc2drIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NzE1NjEsImV4cCI6MjExMjQ0NzU2MX0.OuZ7Id23qBdFFy552F2xe359rYv9sHvr2PGNQaTJXqU';
+    
+    // ตั้งชื่อตัวแปรเป็น sbClient เพื่อไม่ให้ชนกับตัวแปร supabase ที่ไลบรารีสร้างไว้
+    const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let currentUser = null;
     let userProfile = { role: 'user', can_export: true, can_print: true };
@@ -225,7 +226,7 @@
 
     window.addEventListener('DOMContentLoaded', async () => {
       try {
-        const { data: { session } } = await supabase.auth.getSession();
+        const { data: { session } } = await sbClient.auth.getSession();
         if (session) {
           currentUser = session.user;
           await initAppData();
@@ -245,7 +246,7 @@
         submitBtn.disabled = true;
         submitBtn.textContent = 'กำลังตรวจสอบสิทธิ์...';
 
-        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
         if (error) {
           alert('เข้าสู่ระบบไม่สำเร็จ: ' + error.message);
           return;
@@ -262,22 +263,18 @@
     }
 
     async function handleLogout() {
-      await supabase.auth.signOut();
+      await sbClient.auth.signOut();
       currentUser = null;
       document.getElementById('appShell').style.display = 'none';
       document.getElementById('loginScreen').style.display = 'flex';
     }
 
-    // =========================================================================
-    // ฟังก์ชันที่ได้รับการแก้ไข: ป้องกันค้างโดยใช้ maybeSingle() และ fallback role
-    // =========================================================================
     async function initAppData() {
       document.getElementById('loginScreen').style.display = 'none';
       document.getElementById('appShell').style.display = 'flex';
 
       try {
-        // ใช้ .maybeSingle() แทน .single() เพื่อป้องกัน error PGRST116 หากยังไม่มี profile
-        const { data: profile, error } = await supabase
+        const { data: profile, error } = await sbClient
           .from('profiles')
           .select('*')
           .eq('id', currentUser.id)
@@ -286,7 +283,6 @@
         if (profile) {
           userProfile = profile;
         } else {
-          // Fallback อัตโนมัติ: ถ้าอีเมลขึ้นต้นด้วย admin ให้เป็น admin
           const autoRole = currentUser.email.toLowerCase().startsWith('admin') ? 'admin' : 'user';
           userProfile = { role: autoRole, can_export: true, can_print: true };
         }
@@ -304,7 +300,7 @@
 
     async function loadWarehouses() {
       try {
-        const { data } = await supabase.from('warehouses').select('*').order('id');
+        const { data } = await sbClient.from('warehouses').select('*').order('id');
         warehouses = data || [];
         renderWarehouseTabs();
       } catch (e) {
@@ -331,10 +327,10 @@
 
     async function loadData() {
       try {
-        const { data: parts } = await supabase.from('spare_parts').select('*').eq('warehouse_id', activeWarehouseId);
+        const { data: parts } = await sbClient.from('spare_parts').select('*').eq('warehouse_id', activeWarehouseId);
         spareParts = parts || [];
 
-        const { data: txs } = await supabase.from('inventory_transactions').select('*, spare_parts(item_name, catalogue_no, system_code)').order('tx_date', { ascending: false });
+        const { data: txs } = await sbClient.from('inventory_transactions').select('*, spare_parts(item_name, catalogue_no, system_code)').order('tx_date', { ascending: false });
         transactions = txs || [];
 
         populateSystemFilter();
