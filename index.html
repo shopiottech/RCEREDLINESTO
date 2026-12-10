@@ -86,7 +86,7 @@
           <label for="loginPassword">รหัสผ่าน (Password)</label>
           <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required>
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; margin-top:10px;">เข้าสู่ระบบ</button>
+        <button type="submit" id="btnLoginSubmit" class="btn btn-primary" style="width:100%; justify-content:center; margin-top:10px;">เข้าสู่ระบบ</button>
       </form>
     </div>
   </div>
@@ -210,7 +210,8 @@
     // วางค่า Project URL และ anon key ของคุณตรงนี้:
     // -------------------------------------------------------------------------
     const SUPABASE_URL = 'https://rgongmqankagsqhccsgk.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJnb25nbXFhbmthZ3NxaGNjc2drIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NzE1NjEsImV4cCI6MjExMjQ0NzU2MX0.OuZ7Id23qBdFFy552F2xe359rYv9sHvr2PGNQaTJXqU';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJnb25nbXFhbmthZ3NxaGNjc2drIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NzE1NjEsImV4cCI6MjExMjQ0NzU2MX0.OuZ7Id23qBdFFy552F2xe359rYv9sHvr2PGNQaTJXqU
+';
     const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let currentUser = null;
@@ -223,10 +224,14 @@
     let chartInstance = null;
 
     window.addEventListener('DOMContentLoaded', async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session) {
-        currentUser = session.user;
-        await initAppData();
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session) {
+          currentUser = session.user;
+          await initAppData();
+        }
+      } catch (err) {
+        console.warn('Initial session check error:', err);
       }
     });
 
@@ -234,14 +239,26 @@
       e.preventDefault();
       const email = document.getElementById('loginEmail').value.trim();
       const password = document.getElementById('loginPassword').value.trim();
+      const submitBtn = document.getElementById('btnLoginSubmit');
 
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) {
-        alert('เข้าสู่ระบบไม่สำเร็จ: ' + error.message);
-        return;
+      try {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'กำลังตรวจสอบสิทธิ์...';
+
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) {
+          alert('เข้าสู่ระบบไม่สำเร็จ: ' + error.message);
+          return;
+        }
+
+        currentUser = data.user;
+        await initAppData();
+      } catch (err) {
+        alert('เกิดข้อผิดพลาดในการโหลดระบบ: ' + err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'เข้าสู่ระบบ';
       }
-      currentUser = data.user;
-      await initAppData();
     }
 
     async function handleLogout() {
@@ -251,23 +268,48 @@
       document.getElementById('loginScreen').style.display = 'flex';
     }
 
+    // =========================================================================
+    // ฟังก์ชันที่ได้รับการแก้ไข: ป้องกันค้างโดยใช้ maybeSingle() และ fallback role
+    // =========================================================================
     async function initAppData() {
       document.getElementById('loginScreen').style.display = 'none';
       document.getElementById('appShell').style.display = 'flex';
 
-      const { data: profile } = await supabase.from('profiles').select('*').eq('id', currentUser.id).single();
-      if (profile) userProfile = profile;
+      try {
+        // ใช้ .maybeSingle() แทน .single() เพื่อป้องกัน error PGRST116 หากยังไม่มี profile
+        const { data: profile, error } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', currentUser.id)
+          .maybeSingle();
 
-      document.getElementById('userBadge').textContent = `${currentUser.email} (${userProfile.role.toUpperCase()})`;
+        if (profile) {
+          userProfile = profile;
+        } else {
+          // Fallback อัตโนมัติ: ถ้าอีเมลขึ้นต้นด้วย admin ให้เป็น admin
+          const autoRole = currentUser.email.toLowerCase().startsWith('admin') ? 'admin' : 'user';
+          userProfile = { role: autoRole, can_export: true, can_print: true };
+        }
+      } catch (err) {
+        console.warn('Profile fetch warning, using default:', err);
+        const autoRole = currentUser.email.toLowerCase().startsWith('admin') ? 'admin' : 'user';
+        userProfile = { role: autoRole, can_export: true, can_print: true };
+      }
+
+      document.getElementById('userBadge').textContent = `${currentUser.email} (${(userProfile.role || 'user').toUpperCase()})`;
 
       await loadWarehouses();
       await loadData();
     }
 
     async function loadWarehouses() {
-      const { data } = await supabase.from('warehouses').select('*').order('id');
-      warehouses = data || [];
-      renderWarehouseTabs();
+      try {
+        const { data } = await supabase.from('warehouses').select('*').order('id');
+        warehouses = data || [];
+        renderWarehouseTabs();
+      } catch (e) {
+        console.error('Error loading warehouses:', e);
+      }
     }
 
     function renderWarehouseTabs() {
@@ -288,16 +330,20 @@
     }
 
     async function loadData() {
-      const { data: parts } = await supabase.from('spare_parts').select('*').eq('warehouse_id', activeWarehouseId);
-      spareParts = parts || [];
+      try {
+        const { data: parts } = await supabase.from('spare_parts').select('*').eq('warehouse_id', activeWarehouseId);
+        spareParts = parts || [];
 
-      const { data: txs } = await supabase.from('inventory_transactions').select('*, spare_parts(item_name, catalogue_no, system_code)').order('tx_date', { ascending: false });
-      transactions = txs || [];
+        const { data: txs } = await supabase.from('inventory_transactions').select('*, spare_parts(item_name, catalogue_no, system_code)').order('tx_date', { ascending: false });
+        transactions = txs || [];
 
-      populateSystemFilter();
-      renderDashboard();
-      renderInventoryTable();
-      renderHistoryTable();
+        populateSystemFilter();
+        renderDashboard();
+        renderInventoryTable();
+        renderHistoryTable();
+      } catch (err) {
+        console.error('Error loading inventory data:', err);
+      }
     }
 
     function formatThaiDate(isoString) {
