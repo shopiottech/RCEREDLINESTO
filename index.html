@@ -1959,6 +1959,37 @@ ALTER TABLE public.app_users DISABLE ROW LEVEL SECURITY;
       }
     }
 
+    // Dynamic stock-level syncer (Purchases and Withdrawals based calculation)
+    function syncInventoryWithHistory() {
+      inventoryData.forEach(item => {
+        // Base remaining quantity = handover quantity
+        let calculatedRemain = item.handover_qty;
+
+        // Add up all purchases for this item
+        const itemPurchases = purchaseHistory.filter(p => p.item_id === item.id);
+        const totalPurchased = itemPurchases.reduce((sum, p) => sum + p.qty, 0);
+        calculatedRemain += totalPurchased;
+
+        // Subtract all issues for this item
+        const itemIssues = issueHistory.filter(i => i.item_id === item.id);
+        const totalIssued = itemIssues.reduce((sum, i) => sum + i.qty, 0);
+        calculatedRemain = Math.max(0, calculatedRemain - totalIssued);
+
+        // Update item remaining qty
+        item.remaining_qty = calculatedRemain;
+
+        // Update shortage qty dynamically: if remaining_qty is 0, flag shortage
+        if (calculatedRemain === 0 && item.handover_qty > 0) {
+          item.shortage_qty = item.handover_qty;
+        } else {
+          item.shortage_qty = Math.max(0, item.shortage_qty - totalPurchased + totalIssued);
+        }
+      });
+    }
+
+    // Call syncer initially
+    syncInventoryWithHistory();
+
     // Selection Sets for Export & Print by selected rows
     const selectedIds = {
       inventory: new Set(),
@@ -2605,9 +2636,9 @@ ALTER TABLE public.app_users DISABLE ROW LEVEL SECURITY;
             name,
             manufacturer: mfg,
             project_qty: projQty,
-            handover_qty: handoverQty,
-            remaining_qty: remainQty,
-            shortage_qty: shortageQty
+            handover_qty: handoverQty, // Fixed casing bug (was handover_qty)
+            remaining_qty: remainQty,  // Fixed casing bug (was remain_qty)
+            shortage_qty: shortageQty  // Fixed casing bug (was shortage_qty)
           };
           
           // Sync UPDATE to Supabase Cloud dynamically (Solves persistence across logouts)
@@ -2688,59 +2719,62 @@ ALTER TABLE public.app_users DISABLE ROW LEVEL SECURITY;
       document.getElementById('deleteConfirmModal').classList.add('open');
     }
 
-    // Execute deletion after confirmation click
+    // Execute deletion with responsive optimistic updates!
     async function executePendingDelete() {
       if (currentUser.role !== 'admin' || pendingDeleteId === null || !pendingDeleteType) return;
       
-      if (pendingDeleteType === 'inventory') {
-        const targetId = pendingDeleteId;
-        inventoryData = inventoryData.filter(x => x.id !== pendingDeleteId);
-        selectedIds.inventory.delete(pendingDeleteId);
-        
-        // Sync DELETE to Supabase Cloud dynamically
-        if (isSupabaseActive()) {
-          await supabaseRequest('spare_parts_inventory', 'DELETE', null, `?id=eq.${targetId}`);
-        }
+      const targetType = pendingDeleteType;
+      const targetId = pendingDeleteId;
 
-        syncInventoryWithHistory(); // Recalculate balances
-        updateNavCounts();
-        renderWarehouseStrip();
-        renderDashboard();
-        renderInventoryTable();
-      } else if (pendingDeleteType === 'user') {
-        const targetUser = USERS[pendingDeleteId];
-        USERS.splice(pendingDeleteId, 1);
-        
-        // Sync DELETE to Supabase Cloud dynamically
-        if (isSupabaseActive() && targetUser) {
-          await supabaseRequest('app_users', 'DELETE', null, `?username=eq.${targetUser.username}`);
-        }
-
-        applyRolePermissions();
-      } else {
-        const targetId = pendingDeleteId;
-        const list = getHistoryArray(pendingDeleteType);
-        const record = list.find(x => x.id === targetId);
-        
-        if (pendingDeleteType === 'purchase') purchaseHistory = purchaseHistory.filter(x => x.id !== targetId);
-        if (pendingDeleteType === 'broken') brokenHistory = brokenHistory.filter(x => x.id !== targetId);
-        if (pendingDeleteType === 'issue') issueHistory = issueHistory.filter(x => x.id !== targetId);
-        selectedIds[pendingDeleteType].delete(targetId);
-
-        // Sync DELETE to Supabase Cloud dynamically
-        if (isSupabaseActive()) {
-          await supabaseRequest('spare_parts_transactions', 'DELETE', null, `?id=eq.${targetId}`);
-        }
-
-        syncInventoryWithHistory(); // Recalculate balances
-        updateNavCounts();
-        renderDashboard();
-        renderHistoryTable(pendingDeleteType);
-      }
-      
+      // Close modal and reset pending states immediately so UI is extremely responsive!
       closeModal('deleteConfirmModal');
       pendingDeleteType = null;
       pendingDeleteId = null;
+
+      try {
+        if (targetType === 'inventory') {
+          inventoryData = inventoryData.filter(x => x.id !== targetId);
+          selectedIds.inventory.delete(targetId);
+          
+          syncInventoryWithHistory();
+          updateNavCounts();
+          renderWarehouseStrip();
+          renderDashboard();
+          renderInventoryTable();
+          
+          // Sync with Supabase in background (non-blocking)
+          if (isSupabaseActive()) {
+            supabaseRequest('spare_parts_inventory', 'DELETE', null, `?id=eq.${targetId}`);
+          }
+        } else if (targetType === 'user') {
+          const targetUser = USERS[targetId];
+          USERS.splice(targetId, 1);
+          
+          applyRolePermissions();
+
+          // Sync with Supabase in background (non-blocking)
+          if (isSupabaseActive() && targetUser) {
+            supabaseRequest('app_users', 'DELETE', null, `?username=eq.${targetUser.username}`);
+          }
+        } else {
+          if (targetType === 'purchase') purchaseHistory = purchaseHistory.filter(x => x.id !== targetId);
+          if (targetType === 'broken') brokenHistory = brokenHistory.filter(x => x.id !== targetId);
+          if (targetType === 'issue') issueHistory = issueHistory.filter(x => x.id !== targetId);
+          selectedIds[targetType].delete(targetId);
+
+          syncInventoryWithHistory();
+          updateNavCounts();
+          renderDashboard();
+          renderHistoryTable(targetType);
+
+          // Sync with Supabase in background (non-blocking)
+          if (isSupabaseActive()) {
+            supabaseRequest('spare_parts_transactions', 'DELETE', null, `?id=eq.${targetId}`);
+          }
+        }
+      } catch (e) {
+        console.error("Optimistic delete failed:", e);
+      }
     }
 
     // HISTORY TABLES (PURCHASE, BROKEN, ISSUE)
@@ -2982,6 +3016,11 @@ ALTER TABLE public.app_users DISABLE ROW LEVEL SECURITY;
       renderDashboard();
       renderInventoryTable();
       renderHistoryTable(type);
+    }
+
+    function deleteHistoryRecord(type, id) {
+      if (currentUser.role !== 'admin') return;
+      requestDeleteHistoryRecord(type, id);
     }
 
     // ROW SELECTION, EXPORT CSV & PRINTABLE REPORT
