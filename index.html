@@ -880,6 +880,76 @@
     .setup-steps li { margin-bottom: 6px; }
     .setup-steps code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
 
+    /* ===== Mobile layout (<= 768px) ===== */
+    .title-short { display: none; }
+    @media (max-width: 768px) {
+      .app-header { position: static; }
+      .header-inner { flex-direction: row; flex-wrap: nowrap; align-items: center; padding: 10px 12px; gap: 8px; }
+      .brand-group { gap: 8px; min-width: 0; }
+      .brand-logo { width: 34px; height: 34px; font-size: 14px; border-radius: 9px; }
+      .brand-title { min-width: 0; }
+      .brand-title h1 { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .brand-title p, .title-full { display: none; }
+      .title-short { display: inline; }
+      .auth-bar { width: auto; margin-left: auto; flex-wrap: nowrap; justify-content: flex-end; gap: 6px; }
+      .hide-sm { display: none !important; }
+      .user-badge { padding: 4px 6px; gap: 0; }
+      .cloud-pill { font-size: 0; padding: 5px; border-radius: 50%; gap: 0; }
+      .cloud-pill::before { content: ''; display: block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+      .nav-bar { position: sticky; top: 0; z-index: 40; }
+      .nav-inner { padding: 0 6px; scrollbar-width: none; }
+      .nav-inner::-webkit-scrollbar { display: none; }
+      .nav-tab { padding: 11px 10px; font-size: 13px; gap: 5px; }
+
+      .warehouse-strip { display: flex; overflow-x: auto; gap: 8px; scroll-snap-type: x mandatory; margin: 0 -12px 12px; padding: 2px 12px 6px; scrollbar-width: none; }
+      .warehouse-strip::-webkit-scrollbar { display: none; }
+      .wh-card { flex: 0 0 auto; width: 152px; scroll-snap-align: start; padding: 9px 11px; gap: 4px; }
+      .wh-sub { display: none; }
+      .wh-name { font-size: 13px; line-height: 1.3; }
+      .wh-top .badge { font-size: 10.5px; padding: 1px 6px; }
+
+      .perm-banner { padding: 8px 12px; margin-bottom: 12px; }
+      #permBannerDesc { display: none; }
+      .perm-chip { font-size: 11px; }
+
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+      .kpi-grid .kpi-card:first-child { grid-column: 1 / -1; }
+      .kpi-card { padding: 12px 14px; }
+      .kpi-card:hover { transform: none; }
+      .kpi-value { font-size: 22px; }
+      .charts-grid { grid-template-columns: 1fr; gap: 14px; }
+      .chart-box { height: 260px; }
+
+      .card-header { margin-bottom: 14px; gap: 10px; }
+      .card-title { font-size: 16px; }
+      .card-subtitle { display: none; }
+      .card-header .action-group { width: 100%; }
+      .card-header .action-group .btn { flex: 1 1 auto; justify-content: center; }
+
+      /* ตาราง → การ์ดรายการ */
+      .table-wrap.rt-wrap { border: none; border-radius: 0; overflow: visible; }
+      table.rt, table.rt tbody { display: block; background: transparent; }
+      table.rt thead { display: none; }
+      table.rt tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; margin-bottom: 10px; box-shadow: var(--shadow-sm); }
+      table.rt tr:hover td, table.rt tr.selected-row td { background: transparent; }
+      table.rt tr.selected-row { border-color: var(--brand); background: var(--brand-soft); }
+      table.rt td { display: block; border: none; padding: 0; font-size: 13px; text-align: left; }
+      table.rt td.m-hide { display: none; }
+      table.rt td.m-full { flex: 1 1 100%; }
+      table.rt td.m-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+      table.rt td.m-note { font-size: 12px !important; }
+      table.rt td.m-half { flex: 1 1 calc(50% - 10px); background: var(--surface-alt); border-radius: 8px; padding: 6px 9px; }
+      table.rt td.m-half.num { font-size: 15px; }
+      table.rt td.m-row { flex: 1 1 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+      table.rt td[data-label]::before { content: attr(data-label); display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
+      table.rt td.m-row::before { display: inline; }
+      table.rt td.m-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
+      table.rt td.m-actions .btn { min-height: 34px; padding: 6px 14px; }
+      table.rt td.empty-state { flex: 1 1 100%; padding: 24px 8px; }
+      table.rt td input[type=checkbox] { width: 18px; height: 18px; vertical-align: middle; }
+    }
+
     /* Toast notifications */
     #toastHost { position: fixed; right: 16px; bottom: 16px; z-index: 200; display: flex; flex-direction: column; gap: 8px; max-width: min(420px, calc(100vw - 32px)); }
     .toast { padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; box-shadow: var(--shadow); background: #0f172a; color: #fff; transition: opacity .3s, transform .3s; }
@@ -932,7 +1002,7 @@
         <div class="brand-group">
           <div class="brand-logo">SP</div>
           <div class="brand-title">
-            <h1>ระบบบริหารจัดการอะไหล่คงคลัง (Spare Parts Inventory Web Server)</h1>
+            <h1><span class="title-full">ระบบบริหารจัดการอะไหล่คงคลัง (Spare Parts Inventory Web Server)</span><span class="title-short">คลังอะไหล่สื่อสาร</span></h1>
             <p>ข้อมูลคลังอะไหล่ระบบสื่อสาร (CASS, CCTV, DTS, MCS, PAS, PID, RAD, SMS, TCS, TEL, TOOL, Consumable) • รองรับ Supabase Cloud & GitHub Pages</p>
           </div>
         </div>
@@ -940,11 +1010,11 @@
         <div class="auth-bar">
           <span class="cloud-pill local" id="supabaseStatusPill">● Local</span>
           <div class="user-badge">
-            <span>ผู้ใช้งาน: <strong id="currentUserName">ผู้ดูแลระบบ (Admin)</strong></span>
+            <span class="hide-sm">ผู้ใช้งาน: <strong id="currentUserName">ผู้ดูแลระบบ (Admin)</strong></span>
             <span class="role-pill admin" id="currentUserRolePill">ADMIN</span>
           </div>
-          <button class="btn btn-secondary btn-sm" onclick="openChangePasswordModal('self')">🔑 เปลี่ยนรหัสผ่าน</button>
-          <button class="btn btn-danger btn-sm" onclick="performLogout()">ออกจากระบบ</button>
+          <button class="btn btn-secondary btn-sm" onclick="openChangePasswordModal('self')" title="เปลี่ยนรหัสผ่าน"><span>🔑<span class="hide-sm"> เปลี่ยนรหัสผ่าน</span></span></button>
+          <button class="btn btn-danger btn-sm" onclick="performLogout()"><span>ออก<span class="hide-sm">จากระบบ</span></span></button>
         </div>
       </div>
     </header>
@@ -953,25 +1023,25 @@
     <nav class="nav-bar">
       <div class="nav-inner">
         <button class="nav-tab active" data-tab="dashboard" onclick="switchTab('dashboard')">
-          📊 แดชบอร์ด (Dashboard)
+          <span>📊 แดชบอร์ด<span class="hide-sm"> (Dashboard)</span></span>
         </button>
         <button class="nav-tab" data-tab="inventory" onclick="switchTab('inventory')">
-          📦 รายการอะไหล่คงคลัง <span class="nav-count" id="navCountInventory">0</span>
+          <span>📦 <span class="hide-sm">รายการ</span>อะไหล่<span class="hide-sm">คงคลัง</span></span> <span class="nav-count" id="navCountInventory">0</span>
         </button>
         <button class="nav-tab" data-tab="purchase" onclick="switchTab('purchase')">
-          🛒 ประวัติซื้อ (พ.ศ.) <span class="nav-count" id="navCountPurchase">0</span>
+          <span>🛒 ประวัติซื้อ<span class="hide-sm"> (พ.ศ.)</span></span> <span class="nav-count" id="navCountPurchase">0</span>
         </button>
         <button class="nav-tab" data-tab="broken" onclick="switchTab('broken')">
-          ⚠️ ประวัติเสีย (พ.ศ.) <span class="nav-count" id="navCountBroken">0</span>
+          <span>⚠️ ประวัติเสีย<span class="hide-sm"> (พ.ศ.)</span></span> <span class="nav-count" id="navCountBroken">0</span>
         </button>
         <button class="nav-tab" data-tab="issue" onclick="switchTab('issue')">
-          📤 ประวัติเบิก (พ.ศ.) <span class="nav-count" id="navCountIssue">0</span>
+          <span>📤 ประวัติเบิก<span class="hide-sm"> (พ.ศ.)</span></span> <span class="nav-count" id="navCountIssue">0</span>
         </button>
         <button class="nav-tab" data-tab="rbac" id="navTabRbac" onclick="switchTab('rbac')">
-          🔐 จัดการสิทธิ์ผู้ใช้ (Admin RBAC) <span class="nav-count" id="navCountPending" style="display:none;background:#f59e0b;color:#fff;" title="บัญชีรออนุมัติ">0</span>
+          <span>🔐 <span class="hide-sm">จัดการ</span>สิทธิ์ผู้ใช้<span class="hide-sm"> (Admin RBAC)</span></span> <span class="nav-count" id="navCountPending" style="display:none;background:#f59e0b;color:#fff;" title="บัญชีรออนุมัติ">0</span>
         </button>
         <button class="nav-tab" data-tab="supabase" id="navTabSupabase" onclick="switchTab('supabase')">
-          ☁️ ตั้งค่าระบบ & ข้อมูล
+          <span>☁️ ตั้งค่า<span class="hide-sm">ระบบ &amp; ข้อมูล</span></span>
         </button>
       </div>
     </nav>
@@ -1043,8 +1113,8 @@
             </div>
             <button class="btn btn-secondary btn-sm" onclick="filterCriticalInInventory()">ดูในตารางหลัก</button>
           </div>
-          <div class="table-wrap">
-            <table>
+          <div class="table-wrap rt-wrap">
+            <table class="rt">
               <thead>
                 <tr>
                   <th>ระบบ</th>
@@ -1073,8 +1143,8 @@
             </div>
             <div class="action-group">
               <button class="btn btn-primary" id="btnAddInventory" onclick="openInventoryModal()">+ เพิ่มรายการอะไหล่ (Admin)</button>
-              <button class="btn btn-secondary" id="btnExportInventory" onclick="exportSelectedRecords('inventory')">📥 Export CSV (รายการที่เลือก)</button>
-              <button class="btn btn-secondary" id="btnPrintInventory" onclick="printSelectedRecords('inventory')">🖨️ สั่งพิมพ์รายงาน (รายการที่เลือก)</button>
+              <button class="btn btn-secondary" id="btnExportInventory" onclick="exportSelectedRecords('inventory')"><span>📥 Export CSV <span class="hide-sm">(รายการที่เลือก)</span></span></button>
+              <button class="btn btn-secondary" id="btnPrintInventory" onclick="printSelectedRecords('inventory')"><span>🖨️ สั่งพิมพ์รายงาน <span class="hide-sm">(รายการที่เลือก)</span></span></button>
             </div>
           </div>
 
@@ -1099,8 +1169,8 @@
             </div>
           </div>
 
-          <div class="table-wrap">
-            <table>
+          <div class="table-wrap rt-wrap">
+            <table class="rt">
               <thead>
                 <tr>
                   <th style="width:36px;"><input type="checkbox" id="invCheckAll" onchange="toggleSelectAll('inventory', this.checked)"></th>
@@ -1133,8 +1203,8 @@
             </div>
             <div class="action-group">
               <button class="btn btn-primary" id="btnAddPurchase" onclick="openHistoryModal('purchase')">+ บันทึกประวัติซื้ออุปกรณ์ใหม่</button>
-              <button class="btn btn-secondary" id="btnExportPurchase" onclick="exportSelectedRecords('purchase')">📥 Export CSV (รายการที่เลือก)</button>
-              <button class="btn btn-secondary" id="btnPrintPurchase" onclick="printSelectedRecords('purchase')">🖨️ สั่งพิมพ์รายงาน (รายการที่เลือก)</button>
+              <button class="btn btn-secondary" id="btnExportPurchase" onclick="exportSelectedRecords('purchase')"><span>📥 Export CSV <span class="hide-sm">(รายการที่เลือก)</span></span></button>
+              <button class="btn btn-secondary" id="btnPrintPurchase" onclick="printSelectedRecords('purchase')"><span>🖨️ สั่งพิมพ์รายงาน <span class="hide-sm">(รายการที่เลือก)</span></span></button>
             </div>
           </div>
 
@@ -1159,8 +1229,8 @@
             </div>
           </div>
 
-          <div class="table-wrap">
-            <table>
+          <div class="table-wrap rt-wrap">
+            <table class="rt">
               <thead>
                 <tr>
                   <th style="width:36px;"><input type="checkbox" id="purCheckAll" onchange="toggleSelectAll('purchase', this.checked)"></th>
@@ -1193,8 +1263,8 @@
             </div>
             <div class="action-group">
               <button class="btn btn-primary" id="btnAddBroken" onclick="openHistoryModal('broken')">+ บันทึกประวัติอุปกรณ์เสีย</button>
-              <button class="btn btn-secondary" id="btnExportBroken" onclick="exportSelectedRecords('broken')">📥 Export CSV (รายการที่เลือก)</button>
-              <button class="btn btn-secondary" id="btnPrintBroken" onclick="printSelectedRecords('broken')">🖨️ สั่งพิมพ์รายงาน (รายการที่เลือก)</button>
+              <button class="btn btn-secondary" id="btnExportBroken" onclick="exportSelectedRecords('broken')"><span>📥 Export CSV <span class="hide-sm">(รายการที่เลือก)</span></span></button>
+              <button class="btn btn-secondary" id="btnPrintBroken" onclick="printSelectedRecords('broken')"><span>🖨️ สั่งพิมพ์รายงาน <span class="hide-sm">(รายการที่เลือก)</span></span></button>
             </div>
           </div>
 
@@ -1228,8 +1298,8 @@
             </div>
           </div>
 
-          <div class="table-wrap">
-            <table>
+          <div class="table-wrap rt-wrap">
+            <table class="rt">
               <thead>
                 <tr>
                   <th style="width:36px;"><input type="checkbox" id="brkCheckAll" onchange="toggleSelectAll('broken', this.checked)"></th>
@@ -1263,8 +1333,8 @@
             </div>
             <div class="action-group">
               <button class="btn btn-primary" id="btnAddIssue" onclick="openHistoryModal('issue')">+ บันทึกการเบิกอะไหล่</button>
-              <button class="btn btn-secondary" id="btnExportIssue" onclick="exportSelectedRecords('issue')">📥 Export CSV (รายการที่เลือก)</button>
-              <button class="btn btn-secondary" id="btnPrintIssue" onclick="printSelectedRecords('issue')">🖨️ สั่งพิมพ์รายงาน (รายการที่เลือก)</button>
+              <button class="btn btn-secondary" id="btnExportIssue" onclick="exportSelectedRecords('issue')"><span>📥 Export CSV <span class="hide-sm">(รายการที่เลือก)</span></span></button>
+              <button class="btn btn-secondary" id="btnPrintIssue" onclick="printSelectedRecords('issue')"><span>🖨️ สั่งพิมพ์รายงาน <span class="hide-sm">(รายการที่เลือก)</span></span></button>
             </div>
           </div>
 
@@ -1298,8 +1368,8 @@
             </div>
           </div>
 
-          <div class="table-wrap">
-            <table>
+          <div class="table-wrap rt-wrap">
+            <table class="rt">
               <thead>
                 <tr>
                   <th style="width:36px;"><input type="checkbox" id="issCheckAll" onchange="toggleSelectAll('issue', this.checked)"></th>
@@ -1334,8 +1404,8 @@
             <button class="btn btn-primary" id="btnAddUserAccount" onclick="openUserModal()">+ เพิ่มบัญชีผู้ใช้งาน</button>
           </div>
 
-          <div class="table-wrap">
-            <table>
+          <div class="table-wrap rt-wrap">
+            <table class="rt">
               <thead>
                 <tr>
                   <th>อีเมล (Login)</th>
@@ -2273,6 +2343,7 @@ NOTIFY pgrst, 'reload schema';
       };
       const [text, cls] = map[state] || map.offline;
       pill.textContent = text;
+      pill.title = text;
       pill.className = `cloud-pill ${cls}`;
     }
 
@@ -2761,17 +2832,17 @@ NOTIFY pgrst, 'reload schema';
       const criticalRows = sortInventory(filtered.filter(r => r.shortage_qty > 0 || (r.remaining_qty === 0 && r.system !== 'TOOL' && r.system !== 'Consumable')));
       const critBody = document.getElementById('dashCriticalTableBody');
       critBody.innerHTML = criticalRows.length === 0
-        ? `<tr><td colspan="8" class="empty-state">${dbSeeded || !currentUser ? 'ไม่พบรายการขาดแคลนในตัวกรองที่เลือก' : 'ฐานข้อมูลยังว่าง — Admin กด "ซิงค์ข้อมูลตั้งต้น" ในแท็บตั้งค่า'}</td></tr>`
+        ? `<tr><td colspan="8" class="empty-state m-full">${dbSeeded || !currentUser ? 'ไม่พบรายการขาดแคลนในตัวกรองที่เลือก' : 'ฐานข้อมูลยังว่าง — Admin กด "ซิงค์ข้อมูลตั้งต้น" ในแท็บตั้งค่า'}</td></tr>`
         : criticalRows.slice(0, 25).map(r => `
           <tr>
-            <td><span class="badge badge-sys">${escapeHtml(r.system)}</span></td>
-            <td><strong>${escapeHtml(r.catalogue_no)}</strong></td>
-            <td>${escapeHtml(r.name)}</td>
-            <td>${escapeHtml(r.manufacturer)}</td>
-            <td class="num">${fmtNum(r.project_qty)}</td>
-            <td class="num">${fmtNum(r.handover_qty)}</td>
-            <td class="num"><span class="badge ${r.remaining_qty === 0 ? 'badge-zero' : 'badge-ok'}">${fmtNum(r.remaining_qty)}</span></td>
-            <td class="num">${r.shortage_qty > 0 ? `<span class="badge badge-shortage">${fmtNum(r.shortage_qty)}</span>` : '-'}</td>
+            <td class="m-inline"><span class="badge badge-sys">${escapeHtml(r.system)}</span></td>
+            <td class="m-inline"><strong>${escapeHtml(r.catalogue_no)}</strong></td>
+            <td class="m-full m-title">${escapeHtml(r.name)}</td>
+            <td class="m-hide">${escapeHtml(r.manufacturer)}</td>
+            <td class="num m-half" data-label="ใช้ในโครงการ">${fmtNum(r.project_qty)}</td>
+            <td class="num m-half" data-label="รับมอบ">${fmtNum(r.handover_qty)}</td>
+            <td class="num m-half" data-label="คงเหลือ"><span class="badge ${r.remaining_qty === 0 ? 'badge-zero' : 'badge-ok'}">${fmtNum(r.remaining_qty)}</span></td>
+            <td class="num m-half" data-label="ขาดแคลน">${r.shortage_qty > 0 ? `<span class="badge badge-shortage">${fmtNum(r.shortage_qty)}</span>` : '-'}</td>
           </tr>`).join('');
 
       renderDashboardCharts(filtered);
@@ -2851,7 +2922,7 @@ NOTIFY pgrst, 'reload schema';
       const admin = isAdmin();
       document.getElementById('invSelectedCount').textContent = fmtNum(selectedIds.inventory.size);
       if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${admin ? 12 : 11}" class="empty-state">
+        tbody.innerHTML = `<tr><td colspan="${admin ? 12 : 11}" class="empty-state m-full">
           <h4>ไม่พบรายการอะไหล่ในเงื่อนไขที่เลือก</h4>
           <p>หากเลือกคลังที่ 2 - 5 คุณสามารถกดปุ่ม "+ เพิ่มรายการอะไหล่" เพื่อเพิ่มอุปกรณ์เข้าสู่คลังนั้นได้</p>
         </td></tr>`;
@@ -2861,19 +2932,19 @@ NOTIFY pgrst, 'reload schema';
         const checked = selectedIds.inventory.has(r.id) ? 'checked' : '';
         return `
           <tr class="${checked ? 'selected-row' : ''}">
-            <td><input type="checkbox" ${checked} onchange="toggleRowSelection('inventory', ${r.id}, this.checked)"></td>
-            <td>${r.seq}</td>
-            <td style="font-size:12px;color:var(--ink-secondary);">${escapeHtml(r.warehouse)}</td>
-            <td><span class="badge badge-sys">${escapeHtml(r.system)}</span></td>
-            <td><strong>${escapeHtml(r.catalogue_no)}</strong></td>
-            <td>${escapeHtml(r.name)}${r.remark ? ` <span style="font-size:11.5px;color:var(--warning);">${escapeHtml(r.remark)}</span>` : ''}</td>
-            <td>${escapeHtml(r.manufacturer)}</td>
-            <td class="num">${fmtNum(r.project_qty)}</td>
-            <td class="num">${fmtNum(r.handover_qty)}</td>
-            <td class="num"><span class="badge ${r.remaining_qty === 0 ? 'badge-zero' : 'badge-ok'}">${fmtNum(r.remaining_qty)}</span></td>
-            <td class="num">${r.shortage_qty > 0 ? `<span class="badge badge-shortage">${fmtNum(r.shortage_qty)}</span>` : '0'}</td>
+            <td class="m-inline"><input type="checkbox" ${checked} onchange="toggleRowSelection('inventory', ${r.id}, this.checked)"></td>
+            <td class="m-hide">${r.seq}</td>
+            <td class="m-hide" style="font-size:12px;color:var(--ink-secondary);">${escapeHtml(r.warehouse)}</td>
+            <td class="m-inline"><span class="badge badge-sys">${escapeHtml(r.system)}</span></td>
+            <td class="m-inline"><strong>${escapeHtml(r.catalogue_no)}</strong></td>
+            <td class="m-full m-title">${escapeHtml(r.name)}${r.remark ? ` <span style="font-size:11.5px;color:var(--warning);">${escapeHtml(r.remark)}</span>` : ''}</td>
+            <td class="m-row" data-label="ผู้ผลิต">${escapeHtml(r.manufacturer)}</td>
+            <td class="num m-half" data-label="ใช้ในโครงการ">${fmtNum(r.project_qty)}</td>
+            <td class="num m-half" data-label="รับมอบ">${fmtNum(r.handover_qty)}</td>
+            <td class="num m-half" data-label="คงเหลือ"><span class="badge ${r.remaining_qty === 0 ? 'badge-zero' : 'badge-ok'}">${fmtNum(r.remaining_qty)}</span></td>
+            <td class="num m-half" data-label="ขาดแคลน">${r.shortage_qty > 0 ? `<span class="badge badge-shortage">${fmtNum(r.shortage_qty)}</span>` : '0'}</td>
             ${admin ? `
-              <td class="no-print" style="white-space:nowrap;">
+              <td class="no-print m-full m-actions" style="white-space:nowrap;">
                 <button class="btn btn-secondary btn-sm" onclick="openInventoryModal(${r.id})">แก้ไข</button>
                 <button class="btn btn-danger btn-sm" onclick="requestDeleteInventoryItem(${r.id})">ลบ</button>
               </td>` : ''}
@@ -3056,27 +3127,27 @@ NOTIFY pgrst, 'reload schema';
       const hasWo = type === 'issue' || type === 'broken';
       document.getElementById(`${prefix}SelectedCount`).textContent = fmtNum(selectedIds[type].size);
       if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${(hasWo ? 12 : 11) + (admin ? 1 : 0)}" class="empty-state">ไม่พบข้อมูลประวัติในเงื่อนไขที่เลือก</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${(hasWo ? 12 : 11) + (admin ? 1 : 0)}" class="empty-state m-full">ไม่พบข้อมูลประวัติในเงื่อนไขที่เลือก</td></tr>`;
         return;
       }
       tbody.innerHTML = rows.map(r => {
         const checked = selectedIds[type].has(r.id) ? 'checked' : '';
         return `
           <tr class="${checked ? 'selected-row' : ''}">
-            <td><input type="checkbox" ${checked} onchange="toggleRowSelection('${type}', ${r.id}, this.checked)"></td>
-            <td><strong>${escapeHtml(r.date_be)}</strong></td>
-            <td>${escapeHtml(r.time || '09:30')} น.</td>
-            <td>พ.ศ. ${escapeHtml(r.year_be)} ${r.period && r.period !== 'ทั้งปี' ? `<span class="badge badge-sys">${escapeHtml(r.period)}</span>` : ''}</td>
-            ${hasWo ? `<td><span class="badge badge-sys" style="background:#f1f5f9;color:#0f172a;border:1px solid var(--border-strong);">${escapeHtml(r.work_order_no || '-')}</span></td>` : ''}
-            <td style="font-size:12px;">${escapeHtml(r.warehouse)}</td>
-            <td><span class="badge badge-sys">${escapeHtml(r.system)}</span></td>
-            <td><strong>${escapeHtml(r.catalogue_no)}</strong></td>
-            <td>${escapeHtml(r.name)}</td>
-            <td>${escapeHtml(r.manufacturer)}</td>
-            <td class="num">${fmtNum(r.qty)}${r.stock_applied ? ' <span title="ปรับยอดคงเหลือแล้ว" style="color:var(--success);">●</span>' : ''}</td>
-            <td style="font-size:12.5px;color:var(--ink-secondary);">${escapeHtml(r.note)}</td>
+            <td class="m-inline"><input type="checkbox" ${checked} onchange="toggleRowSelection('${type}', ${r.id}, this.checked)"></td>
+            <td class="m-inline"><strong>${escapeHtml(r.date_be)}</strong></td>
+            <td class="m-inline">${escapeHtml(r.time || '09:30')} น.</td>
+            <td class="m-inline">พ.ศ. ${escapeHtml(r.year_be)} ${r.period && r.period !== 'ทั้งปี' ? `<span class="badge badge-sys">${escapeHtml(r.period)}</span>` : ''}</td>
+            ${hasWo ? `<td class="m-row" data-label="Work Order"><span class="badge badge-sys" style="background:#f1f5f9;color:#0f172a;border:1px solid var(--border-strong);">${escapeHtml(r.work_order_no || '-')}</span></td>` : ''}
+            <td class="m-hide" style="font-size:12px;">${escapeHtml(r.warehouse)}</td>
+            <td class="m-inline"><span class="badge badge-sys">${escapeHtml(r.system)}</span></td>
+            <td class="m-inline"><strong>${escapeHtml(r.catalogue_no)}</strong></td>
+            <td class="m-full m-title">${escapeHtml(r.name)}</td>
+            <td class="m-hide">${escapeHtml(r.manufacturer)}</td>
+            <td class="num m-row" data-label="จำนวน">${fmtNum(r.qty)}${r.stock_applied ? ' <span title="ปรับยอดคงเหลือแล้ว" style="color:var(--success);">●</span>' : ''}</td>
+            <td class="m-full m-note" style="font-size:12.5px;color:var(--ink-secondary);">${escapeHtml(r.note)}</td>
             ${admin ? `
-              <td class="no-print" style="white-space:nowrap;">
+              <td class="no-print m-full m-actions" style="white-space:nowrap;">
                 <button class="btn btn-danger btn-sm" onclick="requestDeleteHistoryRecord('${type}', ${r.id})">ลบ</button>
               </td>` : ''}
           </tr>`;
@@ -3328,7 +3399,7 @@ NOTIFY pgrst, 'reload schema';
       if (!isAdmin()) { tbody.innerHTML = ''; return; }
       const list = USERS.slice().sort((a, b) => (a.isActive - b.isActive) || a.email.localeCompare(b.email));
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">ยังไม่มีผู้ใช้</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state m-full">ยังไม่มีผู้ใช้</td></tr>`;
         return;
       }
       tbody.innerHTML = list.map(u => {
@@ -3337,29 +3408,29 @@ NOTIFY pgrst, 'reload schema';
         const uid = escapeHtml(u.id);
         return `
           <tr>
-            <td><strong>${escapeHtml(u.email)}</strong>${self ? ' <span class="badge badge-sys">คุณ</span>' : ''}</td>
-            <td>${escapeHtml(u.displayName)}</td>
-            <td>
+            <td class="m-full m-title"><strong>${escapeHtml(u.email)}</strong>${self ? ' <span class="badge badge-sys">คุณ</span>' : ''}</td>
+            <td class="m-full">${escapeHtml(u.displayName)}</td>
+            <td class="m-half" data-label="ระดับสิทธิ์">
               <select class="select" style="min-height:30px;padding:3px 8px;" ${self ? 'disabled title="ไม่สามารถเปลี่ยนระดับสิทธิ์ของตัวเองได้"' : ''} onchange="updateProfile('${uid}', { role: this.value })">
                 <option value="user" ${!isRowAdmin ? 'selected' : ''}>USER</option>
                 <option value="admin" ${isRowAdmin ? 'selected' : ''}>ADMIN</option>
               </select>
             </td>
-            <td>
+            <td class="m-half" data-label="สถานะบัญชี">
               <label style="display:inline-flex;align-items:center;gap:6px;">
                 <input type="checkbox" ${u.isActive ? 'checked' : ''} ${self ? 'disabled' : ''} onchange="updateProfile('${uid}', { is_active: this.checked })">
                 ${u.isActive ? '<span class="badge badge-ok">อนุมัติแล้ว</span>' : '<span class="badge badge-zero">รออนุมัติ / ระงับ</span>'}
               </label>
             </td>
-            <td>
+            <td class="m-half" data-label="Export">
               <input type="checkbox" ${u.canExport || isRowAdmin ? 'checked' : ''} ${isRowAdmin ? 'disabled' : ''} onchange="updateProfile('${uid}', { can_export: this.checked })">
               <span style="font-size:12.5px;">อนุญาต Export</span>
             </td>
-            <td>
+            <td class="m-half" data-label="Print">
               <input type="checkbox" ${u.canPrint || isRowAdmin ? 'checked' : ''} ${isRowAdmin ? 'disabled' : ''} onchange="updateProfile('${uid}', { can_print: this.checked })">
               <span style="font-size:12.5px;">อนุญาตสั่งพิมพ์</span>
             </td>
-            <td>
+            <td class="m-full m-actions">
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <button class="btn btn-secondary btn-sm" onclick="openChangePasswordModal('${uid}')">🔑 ตั้งรหัสผ่านใหม่</button>
                 ${self ? '' : `<button class="btn btn-danger btn-sm" onclick="requestDeleteUser('${uid}')">ลบผู้ใช้</button>`}
