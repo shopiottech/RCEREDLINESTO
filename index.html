@@ -950,6 +950,9 @@
       table.rt td input[type=checkbox] { width: 18px; height: 18px; vertical-align: middle; }
     }
 
+    .boot-spinner { width: 34px; height: 34px; margin: 18px auto 0; border: 3px solid rgba(148,163,184,.35); border-top-color: #60a5fa; border-radius: 50%; animation: bootspin .8s linear infinite; }
+    @keyframes bootspin { to { transform: rotate(360deg); } }
+
     /* Toast notifications */
     #toastHost { position: fixed; right: 16px; bottom: 16px; z-index: 200; display: flex; flex-direction: column; gap: 8px; max-width: min(420px, calc(100vw - 32px)); }
     .toast { padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; box-shadow: var(--shadow); background: #0f172a; color: #fff; transition: opacity .3s, transform .3s; }
@@ -963,7 +966,16 @@
 <body>
 
   <!-- Login Screen Page (First Page) -->
-  <div id="loginPageScreen" class="login-screen">
+  <!-- Boot / loading screen (แสดงระหว่างตรวจสอบการ Login และโหลดข้อมูล) -->
+  <div id="bootScreen" class="login-screen">
+    <div style="text-align:center; color:#cbd5e1;">
+      <div class="login-logo">SP</div>
+      <div class="boot-spinner"></div>
+      <div style="margin-top:12px; font-size:14px;">กำลังโหลดข้อมูล...</div>
+    </div>
+  </div>
+
+  <div id="loginPageScreen" class="login-screen" style="display:none;">
     <div class="login-card">
       <div class="login-logo">SP</div>
       <div class="login-header">
@@ -2560,11 +2572,13 @@ NOTIFY pgrst, 'reload schema';
         const prof = await must(sb.from('app_profiles').select('*').eq('id', user.id).maybeSingle());
         if (!prof) {
           await sb.auth.signOut();
+          showLoginScreen();
           showLoginMsg('ไม่พบโปรไฟล์ของบัญชีนี้ (Admin ต้องรัน SQL ติดตั้งก่อน)', 'error');
           return false;
         }
         if (!prof.is_active) {
           await sb.auth.signOut();
+          showLoginScreen();
           showLoginMsg('บัญชีนี้ยังไม่ได้รับอนุมัติ หรือถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ', 'warn');
           return false;
         }
@@ -2575,20 +2589,65 @@ NOTIFY pgrst, 'reload schema';
         startRealtime();
         return true;
       } catch (e) {
+        showLoginScreen();
         showLoginMsg('เชื่อมต่อฐานข้อมูลไม่สำเร็จ: ' + e.message, 'error');
         return false;
       }
     }
 
+    const TAB_IDS = ['dashboard', 'inventory', 'purchase', 'broken', 'issue', 'rbac', 'supabase'];
+    const ADMIN_TABS = ['rbac', 'supabase'];
+
+    function showLoginScreen() {
+      document.getElementById('bootScreen').style.display = 'none';
+      document.getElementById('appMainWrapper').style.display = 'none';
+      document.getElementById('loginPageScreen').style.display = 'flex';
+    }
+
+    function getSavedTab() {
+      const t = decodeURIComponent((location.hash || '').replace(/^#/, ''));
+      if (!TAB_IDS.includes(t)) return 'dashboard';
+      if (ADMIN_TABS.includes(t) && !isAdmin()) return 'dashboard';
+      return t;
+    }
+
+    function restoreViewState() {
+      try {
+        const wh = localStorage.getItem('SP_WAREHOUSE');
+        if (wh && (wh === 'ALL' || WAREHOUSES.some(w => w.id === wh))) {
+          selectedWarehouse = wh;
+          document.getElementById('dashWarehouseFilter').value = wh;
+          document.getElementById('invWarehouseFilter').value = wh;
+        }
+      } catch (e) {}
+    }
+
+    function restoreScroll() {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem('SP_SCROLL') || 'null');
+        sessionStorage.removeItem('SP_SCROLL');
+        if (saved && saved.tab === activeTab && saved.y > 0) window.scrollTo(0, saved.y);
+      } catch (e) {}
+    }
+
+    // จำตำแหน่งที่เลื่อนไว้ก่อนรีเฟรช
+    try { window.history.scrollRestoration = 'manual'; } catch (e) {}
+    window.addEventListener('pagehide', () => {
+      if (!currentUser) return;
+      try { sessionStorage.setItem('SP_SCROLL', JSON.stringify({ tab: activeTab, y: window.scrollY })); } catch (e) {}
+    });
+
     function showApp() {
+      document.getElementById('bootScreen').style.display = 'none';
       document.getElementById('loginPageScreen').style.display = 'none';
       document.getElementById('appMainWrapper').style.display = 'block';
+      restoreViewState();
       updateNavCounts();
       renderWarehouseStrip();
       applyRolePermissions();
-      switchTab('dashboard');
+      switchTab(getSavedTab());   // กลับไปแท็บเดิมที่เปิดไว้
       renderSettingsSummary();
-      setTimeout(renderDashboard, 100);
+      setTimeout(() => { if (activeTab === 'dashboard') renderDashboard(); restoreScroll(); }, 120);
     }
 
     function clearSessionState() {
@@ -2598,8 +2657,8 @@ NOTIFY pgrst, 'reload schema';
       inventoryData = [];
       history = { purchase: [], broken: [], issue: [] };
       Object.values(selectedIds).forEach(s => s.clear());
-      document.getElementById('appMainWrapper').style.display = 'none';
-      document.getElementById('loginPageScreen').style.display = 'flex';
+      showLoginScreen();
+      try { window.history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
       document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
     }
 
@@ -2625,10 +2684,12 @@ NOTIFY pgrst, 'reload schema';
       setStatus('offline');
 
       if (!isSupabaseConfigured()) {
+        showLoginScreen();
         showLoginMsg('ระบบยังไม่ได้ตั้งค่าการเชื่อมต่อฐานข้อมูล กรุณาติดต่อผู้ดูแลระบบ (ต้องใส่ SUPABASE_URL และ SUPABASE_ANON_KEY ในไฟล์ index.html)', 'warn');
         return;
       }
       if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        showLoginScreen();
         showLoginMsg('โหลดไลบรารี Supabase ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้า', 'error');
         return;
       }
@@ -2642,8 +2703,17 @@ NOTIFY pgrst, 'reload schema';
       });
 
       // จำการ login ไว้ (รีเฟรชแล้วไม่ต้อง login ใหม่ จนกว่าจะกดออกจากระบบ)
-      const { data: { session } } = await sb.auth.getSession();
-      if (session && session.user) await enterApp(session.user);
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (session && session.user) {
+          await enterApp(session.user);   // ระหว่างนี้ยังแสดงหน้า "กำลังโหลด..." อยู่
+        } else {
+          showLoginScreen();
+        }
+      } catch (e) {
+        showLoginScreen();
+        showLoginMsg('เชื่อมต่อ Supabase ไม่สำเร็จ: ' + e.message, 'error');
+      }
     }
 
     function populateSystemSelects() {
@@ -2702,6 +2772,7 @@ NOTIFY pgrst, 'reload schema';
 
     function onWarehouseFilterChange(val) {
       selectedWarehouse = val;
+      try { localStorage.setItem('SP_WAREHOUSE', val); } catch (e) {}
       document.getElementById('dashWarehouseFilter').value = val;
       document.getElementById('invWarehouseFilter').value = val;
       renderWarehouseStrip();
@@ -2712,6 +2783,9 @@ NOTIFY pgrst, 'reload schema';
 
     function switchTab(tabId) {
       activeTab = tabId;
+      if (currentUser) {
+        try { window.history.replaceState(null, '', '#' + tabId); } catch (e) {}
+      }
       document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabId));
       document.querySelectorAll('.view-section').forEach(sec => sec.classList.toggle('active', sec.id === `view-${tabId}`));
       if (tabId === 'dashboard') renderDashboard();
