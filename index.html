@@ -918,8 +918,7 @@
       </div>
 
       <div style="margin-top:24px; padding-top:16px; border-top:1px solid var(--border); text-align:center; font-size:12px; color:var(--muted);">
-        <button type="button" class="btn btn-secondary btn-sm" onclick="openSetupModal()">⚙️ ตั้งค่าการเชื่อมต่อ / คู่มือติดตั้ง</button>
-        <div style="margin-top:10px;">ปลอดภัยด้วย Supabase Auth + Row Level Security • ยังไม่มีบัญชี? ติดต่อผู้ดูแลระบบ</div>
+        <div>ปลอดภัยด้วย Supabase Auth + Row Level Security • ยังไม่มีบัญชี? ติดต่อผู้ดูแลระบบ</div>
       </div>
     </div>
   </div>
@@ -1719,6 +1718,25 @@ CREATE TABLE IF NOT EXISTS public.spare_parts_transactions (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- [ใหม่] เติมคอลัมน์ที่อาจขาด (กรณีตารางถูกสร้างจาก SQL เวอร์ชันเก่า)
+ALTER TABLE public.spare_parts_inventory
+  ADD COLUMN IF NOT EXISTS seq INT,
+  ADD COLUMN IF NOT EXISTS manufacturer TEXT,
+  ADD COLUMN IF NOT EXISTS project_qty INT DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS handover_qty INT DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS remaining_qty INT DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS shortage_qty INT DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS remark TEXT,
+  ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
+ALTER TABLE public.spare_parts_transactions
+  ADD COLUMN IF NOT EXISTS item_id BIGINT REFERENCES public.spare_parts_inventory(id) ON DELETE SET NULL,
+  ADD COLUMN IF NOT EXISTS manufacturer TEXT,
+  ADD COLUMN IF NOT EXISTS period TEXT DEFAULT 'ทั้งปี',
+  ADD COLUMN IF NOT EXISTS tx_time TEXT DEFAULT '09:00',
+  ADD COLUMN IF NOT EXISTS work_order_no TEXT,
+  ADD COLUMN IF NOT EXISTS note TEXT,
+  ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ DEFAULT NOW();
+
 -- [ใหม่] จดว่ารายการนี้ปรับยอดคงเหลือไปเท่าไร เพื่อคืนยอดได้ถูกต้องเมื่อลบ
 ALTER TABLE public.spare_parts_transactions
   ADD COLUMN IF NOT EXISTS stock_applied BOOLEAN NOT NULL DEFAULT FALSE,
@@ -1952,6 +1970,9 @@ BEGIN
   BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE public.app_profiles;             EXCEPTION WHEN duplicate_object THEN NULL; END;
 END $$;
 
+-- โหลดโครงสร้างตารางใหม่ให้ API เห็นคอลัมน์ล่าสุดทันที
+NOTIFY pgrst, 'reload schema';
+
 -- =====================================================================
 -- 15. ตั้ง Admin คนแรก (ทำครั้งเดียว)
 --     1) Supabase &gt; Authentication &gt; Users &gt; Add user &gt; ใส่อีเมล/รหัสผ่าน (ติ๊ก Auto Confirm User)
@@ -1974,7 +1995,7 @@ END $$;
     // =====================================================================
     //  การเชื่อมต่อ Supabase — แนะนำให้ใส่ 2 ค่านี้ก่อนอัปโหลดขึ้น GitHub
     //  (Anon Key เปิดเผยได้ เพราะข้อมูลถูกป้องกันด้วย Login + Row Level Security แล้ว)
-    //  ถ้าเว้นว่างไว้ ผู้ใช้แต่ละเครื่องต้องกด "ตั้งค่าการเชื่อมต่อ" ที่หน้า Login เอง
+    //  ** จำเป็นต้องใส่ ** (หน้า Login ไม่มีปุ่มตั้งค่าแล้ว) — ถ้าเว้นว่าง จะ Login ได้เฉพาะเครื่องที่เคยตั้งค่าไว้ก่อน
     // =====================================================================
     const SUPABASE_URL = 'https://rgongmqankagsqhccsgk.supabase.co';       // เช่น 'https://abcd1234.supabase.co'
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJnb25nbXFhbmthZ3NxaGNjc2drIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NzE1NjEsImV4cCI6MjExMjQ0NzU2MX0.OuZ7Id23qBdFFy552F2xe359rYv9sHvr2PGNQaTJXqU';  // Project Settings > API > anon public
@@ -2445,7 +2466,7 @@ END $$;
     //  LOGIN / LOGOUT (Supabase Auth)
     // =====================================================================
     async function performMainLogin() {
-      if (!sb) { openSetupModal(); return; }
+      if (!sb) { showLoginMsg('ระบบยังไม่ได้ตั้งค่าการเชื่อมต่อฐานข้อมูล กรุณาติดต่อผู้ดูแลระบบ', 'error'); return; }
       const email = document.getElementById('mainLoginUsername').value.trim();
       const password = document.getElementById('mainLoginPassword').value;
       if (!email || !password) { showLoginMsg('กรุณากรอกอีเมลและรหัสผ่าน', 'warn'); return; }
@@ -2533,7 +2554,7 @@ END $$;
       setStatus('offline');
 
       if (!isSupabaseConfigured()) {
-        showLoginMsg('ยังไม่ได้ตั้งค่าการเชื่อมต่อ Supabase — กดปุ่ม "ตั้งค่าการเชื่อมต่อ / คู่มือติดตั้ง" ด้านล่าง', 'warn');
+        showLoginMsg('ระบบยังไม่ได้ตั้งค่าการเชื่อมต่อฐานข้อมูล กรุณาติดต่อผู้ดูแลระบบ (ต้องใส่ SUPABASE_URL และ SUPABASE_ANON_KEY ในไฟล์ index.html)', 'warn');
         return;
       }
       if (!window.supabase || typeof window.supabase.createClient !== 'function') {
