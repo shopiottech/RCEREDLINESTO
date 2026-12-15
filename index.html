@@ -953,6 +953,14 @@
     .boot-spinner { width: 34px; height: 34px; margin: 18px auto 0; border: 3px solid rgba(148,163,184,.35); border-top-color: #60a5fa; border-radius: 50%; animation: bootspin .8s linear infinite; }
     @keyframes bootspin { to { transform: rotate(360deg); } }
 
+    /* คอลัมน์เฉพาะคลังที่ 2 (หน่วย / ตำแหน่งจัดเก็บ) */
+    .wh2-col { display: none; }
+    body.show-wh2 .wh2-col { display: table-cell; }
+    @media (max-width: 768px) {
+      body.show-wh2 table.rt td.wh2-col { display: flex; }
+      body:not(.show-wh2) table.rt td.wh2-col { display: none; }
+    }
+
     /* Item search picker */
     .item-results { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; box-shadow: var(--shadow); max-height: 280px; overflow-y: auto; }
     .item-opt { display: flex; align-items: center; gap: 8px; padding: 9px 12px; font-size: 13px; cursor: pointer; border-bottom: 1px solid var(--border); }
@@ -1205,6 +1213,8 @@
                   <th>Catalogue No.</th>
                   <th>รายการ</th>
                   <th>ผู้ผลิต</th>
+                  <th class="wh2-col">ตำแหน่งจัดเก็บ</th>
+                  <th class="wh2-col">หน่วย</th>
                   <th class="num">จำนวนอุปกรณ์ที่ใช้ในโครงการ</th>
                   <th class="num">อะไหล่รับมอบจากโครงการ</th>
                   <th class="num">อะไหล่คงเหลือ</th>
@@ -1526,7 +1536,7 @@
         <div class="form-grid">
           <div class="form-field">
             <label>สถานที่จัดเก็บ (5 คลังหลัก)</label>
-            <select id="invFormWarehouse" class="select"></select>
+            <select id="invFormWarehouse" class="select" onchange="toggleWh2FormFields()"></select>
           </div>
           <div class="form-field">
             <label>หมวดระบบ (System)</label>
@@ -1559,6 +1569,15 @@
           <div class="form-field">
             <label>ขาดแคลนอะไหล่</label>
             <input type="number" id="invFormShortageQty" class="input" value="0" min="0">
+          </div>
+          <div class="form-field wh2-field" style="display:none;">
+            <label>ตำแหน่งจัดเก็บ (Address)</label>
+            <input type="text" id="invFormLocation" class="input" placeholder="เช่น ST,PAL,B03,R4,V1,A">
+          </div>
+          <div class="form-field wh2-field" style="display:none;">
+            <label>หน่วยนับ</label>
+            <input type="text" id="invFormUnit" class="input" list="unitOptions" placeholder="เช่น Pcs, Set, M">
+            <datalist id="unitOptions"><option value="Pcs"><option value="Set"><option value="Box"><option value="M"></datalist>
           </div>
           <div class="form-field" id="invAdjustWrap" style="grid-column: 1 / -1; display:none;">
             <label>เหตุผลการปรับยอด * <span style="font-weight:400;color:var(--muted);">(จำเป็นเมื่อแก้ "คงเหลือ" หรือ "ขาดแคลน" — ระบบจะบันทึกในประวัติปรับยอด)</span></label>
@@ -2164,6 +2183,11 @@ $$;
 REVOKE ALL ON FUNCTION public.adjust_stock_with_reason(BIGINT, INT, INT, TEXT) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.adjust_stock_with_reason(BIGINT, INT, INT, TEXT) TO authenticated;
 
+-- 17. [ใหม่] หน่วยนับ + ตำแหน่งจัดเก็บ (ใช้กับคลังที่ 2 — รายการคลังอื่นเป็นค่าว่าง ไม่มีผลกระทบ)
+ALTER TABLE public.spare_parts_inventory
+  ADD COLUMN IF NOT EXISTS unit TEXT,
+  ADD COLUMN IF NOT EXISTS location TEXT;
+
 -- 11. ลบของเก่าที่ไม่ปลอดภัย (ตารางรหัสผ่านแบบข้อความธรรมดา)
 DROP FUNCTION IF EXISTS public.adjust_stock(BIGINT, INT, INT);
 DROP TABLE IF EXISTS public.app_users;
@@ -2239,8 +2263,8 @@ NOTIFY pgrst, 'reload schema';
     //  (Anon Key เปิดเผยได้ เพราะข้อมูลถูกป้องกันด้วย Login + Row Level Security แล้ว)
     //  ** จำเป็นต้องใส่ ** (หน้า Login ไม่มีปุ่มตั้งค่าแล้ว) — ถ้าเว้นว่าง จะ Login ได้เฉพาะเครื่องที่เคยตั้งค่าไว้ก่อน
     // =====================================================================
-    const SUPABASE_URL = 'https://rgongmqankagsqhccsgk.supabase.co';       // เช่น 'https://abcd1234.supabase.co'
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJnb25nbXFhbmthZ3NxaGNjc2drIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NzE1NjEsImV4cCI6MjExMjQ0NzU2MX0.OuZ7Id23qBdFFy552F2xe359rYv9sHvr2PGNQaTJXqU';  // Project Settings > API > anon public
+    const SUPABASE_URL = '';       // เช่น 'https://abcd1234.supabase.co'
+    const SUPABASE_ANON_KEY = '';  // Project Settings > API > anon public
 
     // =====================================================================
     //  CONFIG
@@ -2253,6 +2277,11 @@ NOTIFY pgrst, 'reload schema';
       { id: "5. ที่จัดเก็บภายนอกอาคาร", short: "5. ที่จัดเก็บภายนอกอาคาร", desc: "ลาน/พื้นที่จัดเก็บภายนอกอาคาร" }
     ];
     const DEFAULT_WAREHOUSE = WAREHOUSES[0].id;
+    const WH2 = WAREHOUSES[1].id;   // คลังที่ 2: มีหน่วยนับและตำแหน่งจัดเก็บเพิ่ม
+
+    // หน่วยความยาว (เช่น สายเคเบิลเป็นเมตร) ไม่นำไปรวมกับยอดชิ้น/ชุดในแดชบอร์ด
+    function isLengthUnit(u) { return /^(m|ม\.?|เมตร|meters?|metres?)$/i.test(String(u || '').trim()); }
+    function countQty(it, field) { return isLengthUnit(it.unit) ? 0 : (Number(it[field]) || 0); }
 
     const SYSTEMS = [
       "CASS", "CCTV", "DTS", "MCS", "PAS", "PID", "RAD", "SMS", "TCS", "TEL", "TOOL", "Consumable", "GEN", "P2T", "CCTV(Monitor)"
@@ -2301,7 +2330,9 @@ NOTIFY pgrst, 'reload schema';
         remaining_qty: Number(r.remaining_qty) || 0, shortage_qty: Number(r.shortage_qty) || 0,
         remark: r.remark || '',
         updated_at: r.updated_at || null,
-        updated_by_name: r.updated_by_name || ''
+        updated_by_name: r.updated_by_name || '',
+        unit: r.unit || '',
+        location: r.location || ''
       };
     }
 
@@ -2312,6 +2343,9 @@ NOTIFY pgrst, 'reload schema';
         handover_qty: it.handover_qty, remaining_qty: it.remaining_qty, shortage_qty: it.shortage_qty,
         remark: it.remark || ''
       };
+      // คอลัมน์ของคลังที่ 2 ส่งเฉพาะเมื่อมีค่า (คลังอื่นไม่ยุ่ง)
+      if (it.unit) row.unit = it.unit;
+      if (it.location) row.location = it.location;
       if (withId) row.id = it.id;
       return row;
     }
@@ -2976,6 +3010,7 @@ NOTIFY pgrst, 'reload schema';
     }
 
     function renderWarehouseStrip() {
+      applyWh2Mode();
       const container = document.getElementById('warehouseStrip');
       const counts = {};
       WAREHOUSES.forEach(w => { counts[w.id] = 0; });
@@ -3000,8 +3035,18 @@ NOTIFY pgrst, 'reload schema';
       onWarehouseFilterChange(selectedWarehouse);
     }
 
+    function applyWh2Mode() {
+      document.body.classList.toggle('show-wh2', selectedWarehouse === WH2);
+    }
+
+    function toggleWh2FormFields() {
+      const on = document.getElementById('invFormWarehouse').value === WH2;
+      document.querySelectorAll('#inventoryModal .wh2-field').forEach(el => { el.style.display = on ? '' : 'none'; });
+    }
+
     function onWarehouseFilterChange(val) {
       selectedWarehouse = val;
+      applyWh2Mode();
       try { localStorage.setItem('SP_WAREHOUSE', val); } catch (e) {}
       document.getElementById('dashWarehouseFilter').value = val;
       document.getElementById('invWarehouseFilter').value = val;
@@ -3102,9 +3147,10 @@ NOTIFY pgrst, 'reload schema';
         return true;
       });
 
-      const totalProj = filtered.reduce((acc, r) => acc + r.project_qty, 0);
-      const totalHandover = filtered.reduce((acc, r) => acc + r.handover_qty, 0);
-      const totalRemain = filtered.reduce((acc, r) => acc + r.remaining_qty, 0);
+      const totalProj = filtered.reduce((acc, r) => acc + countQty(r, 'project_qty'), 0);
+      const totalHandover = filtered.reduce((acc, r) => acc + countQty(r, 'handover_qty'), 0);
+      const totalRemain = filtered.reduce((acc, r) => acc + countQty(r, 'remaining_qty'), 0);
+      const lengthItems = filtered.filter(r => isLengthUnit(r.unit));
       const totalShortage = filtered.reduce((acc, r) => acc + r.shortage_qty, 0);
       const zeroStockItems = filtered.filter(r => r.remaining_qty === 0 && r.system !== 'TOOL' && r.system !== 'Consumable').length;
 
@@ -3127,7 +3173,7 @@ NOTIFY pgrst, 'reload schema';
         <div class="kpi-card success">
           <div class="kpi-label">อะไหล่คงเหลือในคลัง</div>
           <div class="kpi-value">${fmtNum(totalRemain)}</div>
-          <div class="kpi-foot">พร้อมเบิกใช้งานทันที</div>
+          <div class="kpi-foot">${lengthItems.length ? `ไม่รวมสายเคเบิล ${fmtNum(lengthItems.length)} รายการ (${fmtNum(lengthItems.reduce((a, r) => a + r.remaining_qty, 0))} ม.)` : 'พร้อมเบิกใช้งานทันที'}</div>
         </div>
         <div class="kpi-card danger">
           <div class="kpi-label">ขาดแคลนอะไหล่ (รวม)</div>
@@ -3161,8 +3207,8 @@ NOTIFY pgrst, 'reload schema';
         SYSTEMS.forEach(s => { sysStats[s] = { handover: 0, remain: 0, shortage: 0 }; });
         filteredItems.forEach(it => {
           if (!sysStats[it.system]) sysStats[it.system] = { handover: 0, remain: 0, shortage: 0 };
-          sysStats[it.system].handover += it.handover_qty;
-          sysStats[it.system].remain += it.remaining_qty;
+          sysStats[it.system].handover += countQty(it, 'handover_qty');
+          sysStats[it.system].remain += countQty(it, 'remaining_qty');
           sysStats[it.system].shortage += it.shortage_qty;
         });
         const activeSystems = Object.keys(sysStats).filter(s => sysStats[s].handover > 0 || sysStats[s].remain > 0 || sysStats[s].shortage > 0);
@@ -3219,7 +3265,7 @@ NOTIFY pgrst, 'reload schema';
         if (stockMode === 'SHORTAGE' && item.shortage_qty <= 0) return false;
         if (stockMode === 'ZERO' && item.remaining_qty !== 0) return false;
         if (stockMode === 'AVAILABLE' && item.remaining_qty <= 0) return false;
-        if (q && !`${item.catalogue_no} ${item.name} ${item.manufacturer} ${item.system}`.toLowerCase().includes(q)) return false;
+        if (q && !`${item.catalogue_no} ${item.name} ${item.manufacturer} ${item.system} ${item.location || ''}`.toLowerCase().includes(q)) return false;
         return true;
       }));
     }
@@ -3230,7 +3276,7 @@ NOTIFY pgrst, 'reload schema';
       const admin = isAdmin();
       document.getElementById('invSelectedCount').textContent = fmtNum(selectedIds.inventory.size);
       if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${admin ? 12 : 11}" class="empty-state m-full">
+        tbody.innerHTML = `<tr><td colspan="${admin ? 14 : 13}" class="empty-state m-full">
           <h4>ไม่พบรายการอะไหล่ในเงื่อนไขที่เลือก</h4>
           <p>หากเลือกคลังที่ 2 - 5 คุณสามารถกดปุ่ม "+ เพิ่มรายการอะไหล่" เพื่อเพิ่มอุปกรณ์เข้าสู่คลังนั้นได้</p>
         </td></tr>`;
@@ -3247,6 +3293,8 @@ NOTIFY pgrst, 'reload schema';
             <td class="m-inline"><strong>${escapeHtml(r.catalogue_no)}</strong></td>
             <td class="m-full m-title">${escapeHtml(r.name)}${r.remark ? ` <span style="font-size:11.5px;color:var(--warning);">${escapeHtml(r.remark)}</span>` : ''}</td>
             <td class="m-row" data-label="ผู้ผลิต">${escapeHtml(r.manufacturer)}</td>
+            <td class="wh2-col m-row" data-label="ตำแหน่งจัดเก็บ" style="font-size:12.5px;">${escapeHtml(r.location || '-')}</td>
+            <td class="wh2-col m-row" data-label="หน่วย">${escapeHtml(r.unit || '-')}</td>
             <td class="num m-half" data-label="ใช้ในโครงการ">${fmtNum(r.project_qty)}</td>
             <td class="num m-half" data-label="รับมอบ">${fmtNum(r.handover_qty)}</td>
             <td class="num m-half" data-label="คงเหลือ"><span class="badge ${r.remaining_qty === 0 ? 'badge-zero' : 'badge-ok'}">${fmtNum(r.remaining_qty)}</span></td>
@@ -3272,17 +3320,20 @@ NOTIFY pgrst, 'reload schema';
         set('invFormProjQty', item.project_qty); set('invFormHandoverQty', item.handover_qty);
         set('invFormRemainQty', item.remaining_qty); set('invFormShortageQty', item.shortage_qty);
         set('invFormAdjustReason', '');
+        set('invFormUnit', item.unit || ''); set('invFormLocation', item.location || '');
         document.getElementById('invAdjustWrap').style.display = 'block';
         document.getElementById('invLastUpdated').textContent = item.updated_by_name
           ? `แก้ไขล่าสุดโดย ${item.updated_by_name}${item.updated_at ? ' เมื่อ ' + fmtDateTime(item.updated_at) : ''}` : '';
       } else {
         document.getElementById('invAdjustWrap').style.display = 'none';
         document.getElementById('invLastUpdated').textContent = '';
+        set('invFormUnit', ''); set('invFormLocation', '');
         document.getElementById('invModalTitle').textContent = 'เพิ่มรายการอะไหล่ใหม่เข้าคลัง';
         set('invEditId', ''); set('invFormWarehouse', selectedWarehouse !== 'ALL' ? selectedWarehouse : DEFAULT_WAREHOUSE);
         set('invFormSystem', 'CASS'); set('invFormCatNo', ''); set('invFormName', ''); set('invFormMfg', '');
         set('invFormProjQty', 0); set('invFormHandoverQty', 0); set('invFormRemainQty', 1); set('invFormShortageQty', 0);
       }
+      toggleWh2FormFields();
       document.getElementById('inventoryModal').classList.add('open');
     }
 
@@ -3300,6 +3351,10 @@ NOTIFY pgrst, 'reload schema';
         project_qty: num('invFormProjQty'), handover_qty: num('invFormHandoverQty'),
         remaining_qty: num('invFormRemainQty'), shortage_qty: num('invFormShortageQty')
       };
+      if (fields.warehouse === WH2) {
+        fields.unit = document.getElementById('invFormUnit').value.trim();
+        fields.location = document.getElementById('invFormLocation').value.trim();
+      }
       isSaving = true;
       try {
         if (editId) {
@@ -3559,7 +3614,7 @@ NOTIFY pgrst, 'reload schema';
             <div class="item-opt ${i === itemSearchActive ? 'active' : ''}" onmousedown="event.preventDefault(); pickItemForHistory(${it.id})">
               <span class="badge badge-sys">${escapeHtml(it.system)}</span>
               <span><strong>${escapeHtml(it.catalogue_no)}</strong> — ${escapeHtml(it.name)}</span>
-              <span class="meta">คงเหลือ ${fmtNum(it.remaining_qty)}</span>
+              <span class="meta">${it.location ? escapeHtml(it.location) + ' · ' : ''}คงเหลือ ${fmtNum(it.remaining_qty)}${it.unit ? ' ' + escapeHtml(it.unit) : ''}</span>
             </div>`).join('')
         : `<div class="item-opt empty">ไม่พบในคลัง — ถ้าเป็นอุปกรณ์ใหม่ ให้กรอกข้อมูลในช่องด้านล่าง</div>`;
       box.style.display = 'block';
@@ -3733,8 +3788,9 @@ NOTIFY pgrst, 'reload schema';
       let headers = [];
       let csvRows = [];
       if (section === 'inventory') {
-        headers = ['ลำดับ', 'สถานที่จัดเก็บ', 'ระบบ', 'Catalogue No.', 'รายการ', 'ผู้ผลิต', 'จำนวนอุปกรณ์ที่ใช้ในโครงการ', 'อะไหล่รับมอบจากโครงการ', 'อะไหล่คงเหลือ', 'ขาดแคลนอะไหล่'];
-        csvRows = rows.map(r => [r.seq, r.warehouse, r.system, r.catalogue_no, r.name, r.manufacturer, r.project_qty, r.handover_qty, r.remaining_qty, r.shortage_qty]);
+        const w2 = selectedWarehouse === WH2;
+        headers = ['ลำดับ', 'สถานที่จัดเก็บ', 'ระบบ', 'Catalogue No.', 'รายการ', 'ผู้ผลิต', ...(w2 ? ['ตำแหน่งจัดเก็บ', 'หน่วย'] : []), 'จำนวนอุปกรณ์ที่ใช้ในโครงการ', 'อะไหล่รับมอบจากโครงการ', 'อะไหล่คงเหลือ', 'ขาดแคลนอะไหล่'];
+        csvRows = rows.map(r => [r.seq, r.warehouse, r.system, r.catalogue_no, r.name, r.manufacturer, ...(w2 ? [r.location || '-', r.unit || '-'] : []), r.project_qty, r.handover_qty, r.remaining_qty, r.shortage_qty]);
       } else {
         const hasWo = section === 'issue' || section === 'broken';
         const isAdj = section === 'adjust';
@@ -3778,12 +3834,12 @@ NOTIFY pgrst, 'reload schema';
           <table>
             <thead><tr>
               <th>ลำดับ</th><th>สถานที่จัดเก็บ</th><th>ระบบ</th><th>Catalogue No.</th><th>รายการ</th><th>ผู้ผลิต</th>
-              <th class="num">ใช้ในโครงการ</th><th class="num">รับมอบ</th><th class="num">คงเหลือ</th><th class="num">ขาดแคลน</th>
+              ${selectedWarehouse === WH2 ? '<th>ตำแหน่งจัดเก็บ</th><th>หน่วย</th>' : ''}<th class="num">ใช้ในโครงการ</th><th class="num">รับมอบ</th><th class="num">คงเหลือ</th><th class="num">ขาดแคลน</th>
             </tr></thead>
             <tbody>${rows.map(r => `
               <tr>
                 <td>${r.seq}</td><td>${escapeHtml(r.warehouse)}</td><td>${escapeHtml(r.system)}</td>
-                <td><strong>${escapeHtml(r.catalogue_no)}</strong></td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.manufacturer)}</td>
+                <td><strong>${escapeHtml(r.catalogue_no)}</strong></td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.manufacturer)}</td>${selectedWarehouse === WH2 ? `<td>${escapeHtml(r.location || '-')}</td><td>${escapeHtml(r.unit || '-')}</td>` : ''}
                 <td class="num">${fmtNum(r.project_qty)}</td><td class="num">${fmtNum(r.handover_qty)}</td>
                 <td class="num">${fmtNum(r.remaining_qty)}</td><td class="num">${fmtNum(r.shortage_qty)}</td>
               </tr>`).join('')}
