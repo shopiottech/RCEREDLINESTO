@@ -970,6 +970,11 @@
     .item-opt.empty { cursor: default; color: var(--muted); }
     .picked-item { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1.5px solid var(--brand); background: var(--brand-soft); border-radius: 8px; font-size: 13px; }
     .picked-item .btn { margin-left: auto; }
+    .wh-badge { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; white-space: nowrap; background: #f1f5f9; color: #334155; border: 1px solid var(--border-strong); }
+    .wh-badge.other { background: #fff7ed; color: #c2410c; border-color: #fdba74; }
+    .picker-scope { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+    .picker-scope a { color: var(--brand); font-weight: 600; }
+    .picked-warn { font-size: 12px; color: #c2410c; font-weight: 600; }
 
     /* Toast notifications */
     #toastHost { position: fixed; right: 16px; bottom: 16px; z-index: 200; display: flex; flex-direction: column; gap: 8px; max-width: min(420px, calc(100vw - 32px)); }
@@ -1608,6 +1613,7 @@
           <label>ค้นหาอะไหล่ในคลัง <span style="font-weight:400;color:var(--muted);">(พิมพ์ Catalogue No. / ชื่อ / ระบบ — ถ้าเป็นอุปกรณ์ใหม่ ให้ข้ามช่องนี้แล้วกรอกด้านล่าง)</span></label>
           <input type="hidden" id="histSelectExistingItem" value="NEW">
           <div id="histPickedItem" class="picked-item" style="display:none;"></div>
+          <div id="histPickerScope" class="picker-scope" style="margin:0 0 6px;"></div>
           <div style="position:relative;">
             <input type="text" id="histItemSearch" class="input" style="width:100%;" placeholder="🔍 เช่น GLHC300410 หรือ card reader" autocomplete="off"
                    oninput="onItemSearchInput()" onfocus="onItemSearchInput()" onkeydown="onItemSearchKey(event)" onblur="setTimeout(hideItemResults, 150)">
@@ -3563,6 +3569,8 @@ NOTIFY pgrst, 'reload schema';
       document.getElementById('histModalTitle').textContent = titles[type];
       document.getElementById('histSelectExistingItem').value = 'NEW';
       document.getElementById('histPickedItem').style.display = 'none';
+      pickerAllWarehouses = false;
+      renderPickerScope();
       document.getElementById('histItemSearch').parentElement.style.display = '';
       document.getElementById('histItemSearch').value = '';
       hideItemResults();
@@ -3594,12 +3602,42 @@ NOTIFY pgrst, 'reload schema';
     // ----- ช่องค้นหาอะไหล่ (แทน dropdown ยาว) -----
     let itemSearchResults = [];
     let itemSearchActive = -1;
+    let pickerAllWarehouses = false;   // false = ค้นเฉพาะคลังที่เลือกการ์ดไว้
+
+    function whNo(id) { const i = WAREHOUSES.findIndex(w => w.id === id); return i >= 0 ? i + 1 : '?'; }
+    function whBadge(id) {
+      const other = selectedWarehouse !== 'ALL' && id !== selectedWarehouse;
+      return `<span class="wh-badge ${other ? 'other' : ''}" title="${escapeHtml(id)}">คลัง ${whNo(id)}</span>`;
+    }
+    function pickerScope() { return (!pickerAllWarehouses && selectedWarehouse !== 'ALL') ? selectedWarehouse : 'ALL'; }
+
+    function renderPickerScope() {
+      const el = document.getElementById('histPickerScope');
+      if (!el) return;
+      if (selectedWarehouse === 'ALL') {
+        el.innerHTML = 'ค้นจากทุกคลัง — เคล็ดลับ: เลือกการ์ดคลังก่อนเปิดฟอร์ม เพื่อค้นเฉพาะคลังนั้น';
+      } else if (pickerScope() === 'ALL') {
+        el.innerHTML = `ค้นจาก<strong>ทุกคลัง</strong> · <a href="#" onmousedown="event.preventDefault()" onclick="setPickerAll(false); return false;">ค้นเฉพาะคลัง ${whNo(selectedWarehouse)}</a>`;
+      } else {
+        el.innerHTML = `ค้นเฉพาะ <strong>คลัง ${whNo(selectedWarehouse)} ${escapeHtml(selectedWarehouse.replace(/^\d+\.\s*/, ''))}</strong> · <a href="#" onmousedown="event.preventDefault()" onclick="setPickerAll(true); return false;">ค้นทุกคลัง</a>`;
+      }
+    }
+
+    function setPickerAll(v) {
+      pickerAllWarehouses = v;
+      renderPickerScope();
+      const search = document.getElementById('histItemSearch');
+      search.focus();
+      onItemSearchInput();
+    }
 
     function onItemSearchInput() {
       const q = document.getElementById('histItemSearch').value.trim().toLowerCase();
       if (!q) { hideItemResults(); return; }
       const terms = q.split(/\s+/);
+      const scope = pickerScope();
       itemSearchResults = sortInventory(inventoryData.filter(it => {
+        if (scope !== 'ALL' && it.warehouse !== scope) return false;
         const hay = `${it.catalogue_no} ${it.name} ${it.system} ${it.manufacturer}`.toLowerCase();
         return terms.every(t => hay.includes(t));
       })).slice(0, 40);
@@ -3612,11 +3650,14 @@ NOTIFY pgrst, 'reload schema';
       box.innerHTML = itemSearchResults.length
         ? itemSearchResults.map((it, i) => `
             <div class="item-opt ${i === itemSearchActive ? 'active' : ''}" onmousedown="event.preventDefault(); pickItemForHistory(${it.id})">
+              ${whBadge(it.warehouse)}
               <span class="badge badge-sys">${escapeHtml(it.system)}</span>
               <span><strong>${escapeHtml(it.catalogue_no)}</strong> — ${escapeHtml(it.name)}</span>
               <span class="meta">${it.location ? escapeHtml(it.location) + ' · ' : ''}คงเหลือ ${fmtNum(it.remaining_qty)}${it.unit ? ' ' + escapeHtml(it.unit) : ''}</span>
             </div>`).join('')
-        : `<div class="item-opt empty">ไม่พบในคลัง — ถ้าเป็นอุปกรณ์ใหม่ ให้กรอกข้อมูลในช่องด้านล่าง</div>`;
+        : `<div class="item-opt empty" onmousedown="event.preventDefault()">${pickerScope() !== 'ALL'
+            ? `ไม่พบในคลัง ${whNo(pickerScope())} — <a href="#" onclick="setPickerAll(true); return false;">ลองค้นทุกคลัง</a> หรือกรอกเป็นอุปกรณ์ใหม่ด้านล่าง`
+            : 'ไม่พบในคลัง — ถ้าเป็นอุปกรณ์ใหม่ ให้กรอกข้อมูลในช่องด้านล่าง'}</div>`;
       box.style.display = 'block';
       const act = box.querySelector('.item-opt.active');
       if (act) act.scrollIntoView({ block: 'nearest' });
@@ -3658,10 +3699,13 @@ NOTIFY pgrst, 'reload schema';
       document.getElementById('histSelectExistingItem').value = String(it.id);
       onSelectExistingItemForHistory(String(it.id));
       const picked = document.getElementById('histPickedItem');
+      const otherWh = selectedWarehouse !== 'ALL' && it.warehouse !== selectedWarehouse;
       picked.innerHTML = `
+        ${whBadge(it.warehouse)}
         <span class="badge badge-sys">${escapeHtml(it.system)}</span>
         <span><strong>${escapeHtml(it.catalogue_no)}</strong> — ${escapeHtml(it.name)}
-          <span style="color:var(--muted);">(คงเหลือ ${fmtNum(it.remaining_qty)})</span></span>
+          <span style="color:var(--muted);">(คงเหลือ ${fmtNum(it.remaining_qty)})</span>
+          ${otherWh ? `<br><span class="picked-warn">⚠️ เป็นของคลัง ${whNo(it.warehouse)} ไม่ใช่คลังที่กำลังดูอยู่ (คลัง ${whNo(selectedWarehouse)})</span>` : ''}</span>
         <button type="button" class="btn btn-secondary btn-sm" onclick="clearPickedItem()">เปลี่ยน</button>`;
       picked.style.display = 'flex';
       const search = document.getElementById('histItemSearch');
@@ -3720,6 +3764,9 @@ NOTIFY pgrst, 'reload schema';
         : inventoryData.find(x => x.catalogue_no === catNo && x.system === sys && x.warehouse === wh);
       if (target) linkedItemId = target.id;
 
+      if (selectedWarehouse !== 'ALL' && wh !== selectedWarehouse) {
+        if (!confirm(`⚠️ รายการนี้จะบันทึกใน "${wh}"\nแต่ตอนนี้คุณกำลังดู "${selectedWarehouse}"\n\nยอดคงเหลือที่เปลี่ยนจะเป็นของ "${wh}"\nต้องการบันทึกต่อหรือไม่?`)) return;
+      }
       if (type === 'issue' && updateStock && target && target.remaining_qty < qty) {
         if (!confirm(`⚠️ ยอดคงเหลือของ ${target.catalogue_no} มีเพียง ${target.remaining_qty} ชิ้น แต่จะเบิก ${qty} ชิ้น\nยอดคงเหลือจะถูกปรับเป็น 0 ต้องการบันทึกต่อหรือไม่?`)) return;
       }
