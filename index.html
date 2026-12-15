@@ -2283,11 +2283,15 @@ NOTIFY pgrst, 'reload schema';
       { id: "5. ที่จัดเก็บภายนอกอาคาร", short: "5. ที่จัดเก็บภายนอกอาคาร", desc: "ลาน/พื้นที่จัดเก็บภายนอกอาคาร" }
     ];
     const DEFAULT_WAREHOUSE = WAREHOUSES[0].id;
-    const WH2 = WAREHOUSES[1].id;   // คลังที่ 2: มีหน่วยนับและตำแหน่งจัดเก็บเพิ่ม
+    const WH2 = WAREHOUSES[1].id;
+    // คลังที่มีคอลัมน์ "หน่วยนับ" และ "ตำแหน่งจัดเก็บ" เพิ่ม (คลังที่ 2, 4 และ 5) — คลังอื่นไม่แสดง
+    const EXTRA_COL_WAREHOUSES = [WAREHOUSES[1].id, WAREHOUSES[3].id, WAREHOUSES[4].id];
+    function hasExtraCols(wh) { return EXTRA_COL_WAREHOUSES.includes(wh); }
 
     // หน่วยความยาว (เช่น สายเคเบิลเป็นเมตร) ไม่นำไปรวมกับยอดชิ้น/ชุดในแดชบอร์ด
     function isLengthUnit(u) { return /^(m|ม\.?|เมตร|meters?|metres?)$/i.test(String(u || '').trim()); }
-    function countQty(it, field) { return isLengthUnit(it.unit) ? 0 : (Number(it[field]) || 0); }
+    let dashLengthOnly = false;   // true เมื่อรายการที่แสดงบน Dashboard เป็นสายเคเบิล (เมตร) ทั้งหมด เช่น คลังที่ 5
+    function countQty(it, field) { return (isLengthUnit(it.unit) && !dashLengthOnly) ? 0 : (Number(it[field]) || 0); }
 
     const SYSTEMS = [
       "CASS", "CCTV", "DTS", "MCS", "PAS", "PID", "RAD", "SMS", "TCS", "TEL", "TOOL", "Consumable", "GEN", "P2T", "CCTV(Monitor)"
@@ -3042,11 +3046,11 @@ NOTIFY pgrst, 'reload schema';
     }
 
     function applyWh2Mode() {
-      document.body.classList.toggle('show-wh2', selectedWarehouse === WH2);
+      document.body.classList.toggle('show-wh2', hasExtraCols(selectedWarehouse));
     }
 
     function toggleWh2FormFields() {
-      const on = document.getElementById('invFormWarehouse').value === WH2;
+      const on = hasExtraCols(document.getElementById('invFormWarehouse').value);
       document.querySelectorAll('#inventoryModal .wh2-field').forEach(el => { el.style.display = on ? '' : 'none'; });
     }
 
@@ -3153,6 +3157,8 @@ NOTIFY pgrst, 'reload schema';
         return true;
       });
 
+      dashLengthOnly = filtered.length > 0 && filtered.every(r => isLengthUnit(r.unit));
+      const U = dashLengthOnly ? ' (เมตร)' : '';
       const totalProj = filtered.reduce((acc, r) => acc + countQty(r, 'project_qty'), 0);
       const totalHandover = filtered.reduce((acc, r) => acc + countQty(r, 'handover_qty'), 0);
       const totalRemain = filtered.reduce((acc, r) => acc + countQty(r, 'remaining_qty'), 0);
@@ -3172,14 +3178,14 @@ NOTIFY pgrst, 'reload schema';
           <div class="kpi-foot">อุปกรณ์ติดตั้งใช้งานในระบบ</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">อะไหล่รับมอบจากโครงการ</div>
+          <div class="kpi-label">อะไหล่รับมอบจากโครงการ${U}</div>
           <div class="kpi-value">${fmtNum(totalHandover)}</div>
           <div class="kpi-foot">อะไหล่ตั้งต้นตามสัญญา</div>
         </div>
         <div class="kpi-card success">
-          <div class="kpi-label">อะไหล่คงเหลือในคลัง</div>
+          <div class="kpi-label">${dashLengthOnly ? 'สายเคเบิลคงเหลือ (เมตร)' : 'อะไหล่คงเหลือในคลัง'}</div>
           <div class="kpi-value">${fmtNum(totalRemain)}</div>
-          <div class="kpi-foot">${lengthItems.length ? `ไม่รวมสายเคเบิล ${fmtNum(lengthItems.length)} รายการ (${fmtNum(lengthItems.reduce((a, r) => a + r.remaining_qty, 0))} ม.)` : 'พร้อมเบิกใช้งานทันที'}</div>
+          <div class="kpi-foot">${dashLengthOnly ? `รวม ${fmtNum(filtered.length)} ม้วน` : lengthItems.length ? `ไม่รวมสายเคเบิล ${fmtNum(lengthItems.length)} รายการ (${fmtNum(lengthItems.reduce((a, r) => a + r.remaining_qty, 0))} ม.)` : 'พร้อมเบิกใช้งานทันที'}</div>
         </div>
         <div class="kpi-card danger">
           <div class="kpi-label">ขาดแคลนอะไหล่ (รวม)</div>
@@ -3357,7 +3363,7 @@ NOTIFY pgrst, 'reload schema';
         project_qty: num('invFormProjQty'), handover_qty: num('invFormHandoverQty'),
         remaining_qty: num('invFormRemainQty'), shortage_qty: num('invFormShortageQty')
       };
-      if (fields.warehouse === WH2) {
+      if (hasExtraCols(fields.warehouse)) {
         fields.unit = document.getElementById('invFormUnit').value.trim();
         fields.location = document.getElementById('invFormLocation').value.trim();
       }
@@ -3835,7 +3841,7 @@ NOTIFY pgrst, 'reload schema';
       let headers = [];
       let csvRows = [];
       if (section === 'inventory') {
-        const w2 = selectedWarehouse === WH2;
+        const w2 = hasExtraCols(selectedWarehouse);
         headers = ['ลำดับ', 'สถานที่จัดเก็บ', 'ระบบ', 'Catalogue No.', 'รายการ', 'ผู้ผลิต', ...(w2 ? ['ตำแหน่งจัดเก็บ', 'หน่วย'] : []), 'จำนวนอุปกรณ์ที่ใช้ในโครงการ', 'อะไหล่รับมอบจากโครงการ', 'อะไหล่คงเหลือ', 'ขาดแคลนอะไหล่'];
         csvRows = rows.map(r => [r.seq, r.warehouse, r.system, r.catalogue_no, r.name, r.manufacturer, ...(w2 ? [r.location || '-', r.unit || '-'] : []), r.project_qty, r.handover_qty, r.remaining_qty, r.shortage_qty]);
       } else {
@@ -3881,12 +3887,12 @@ NOTIFY pgrst, 'reload schema';
           <table>
             <thead><tr>
               <th>ลำดับ</th><th>สถานที่จัดเก็บ</th><th>ระบบ</th><th>Catalogue No.</th><th>รายการ</th><th>ผู้ผลิต</th>
-              ${selectedWarehouse === WH2 ? '<th>ตำแหน่งจัดเก็บ</th><th>หน่วย</th>' : ''}<th class="num">ใช้ในโครงการ</th><th class="num">รับมอบ</th><th class="num">คงเหลือ</th><th class="num">ขาดแคลน</th>
+              ${hasExtraCols(selectedWarehouse) ? '<th>ตำแหน่งจัดเก็บ</th><th>หน่วย</th>' : ''}<th class="num">ใช้ในโครงการ</th><th class="num">รับมอบ</th><th class="num">คงเหลือ</th><th class="num">ขาดแคลน</th>
             </tr></thead>
             <tbody>${rows.map(r => `
               <tr>
                 <td>${r.seq}</td><td>${escapeHtml(r.warehouse)}</td><td>${escapeHtml(r.system)}</td>
-                <td><strong>${escapeHtml(r.catalogue_no)}</strong></td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.manufacturer)}</td>${selectedWarehouse === WH2 ? `<td>${escapeHtml(r.location || '-')}</td><td>${escapeHtml(r.unit || '-')}</td>` : ''}
+                <td><strong>${escapeHtml(r.catalogue_no)}</strong></td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.manufacturer)}</td>${hasExtraCols(selectedWarehouse) ? `<td>${escapeHtml(r.location || '-')}</td><td>${escapeHtml(r.unit || '-')}</td>` : ''}
                 <td class="num">${fmtNum(r.project_qty)}</td><td class="num">${fmtNum(r.handover_qty)}</td>
                 <td class="num">${fmtNum(r.remaining_qty)}</td><td class="num">${fmtNum(r.shortage_qty)}</td>
               </tr>`).join('')}
