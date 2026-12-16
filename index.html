@@ -961,6 +961,58 @@
       body:not(.show-wh2) table.rt td.wh2-col { display: none; }
     }
 
+    /* ===== ผังลาน (คลังที่ 5) ===== */
+    .yard-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .yard-summary { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); }
+    .yard-summary b { color: var(--ink); font-size: 16px; }
+    .ydot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+    .yard-zones { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .yzone { all: unset; cursor: pointer; display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; box-shadow: var(--shadow-sm); }
+    .yzone i { width: 22px; height: 22px; border-radius: 7px; background: var(--zc); border: 1.5px solid var(--zd); flex: none; }
+    .yzone b { display: block; font-size: 13px; }
+    .yzone small { color: var(--muted); font-size: 11.5px; }
+    .yzone.on { border-color: var(--zd); box-shadow: 0 0 0 3px var(--zs); }
+    .yard-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .yard-search { flex: 1 1 240px; display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; padding: 0 10px; min-height: 36px; }
+    .yard-search input { border: none; outline: none; flex: 1; font: inherit; font-size: 13.5px; background: transparent; min-height: 34px; }
+    .yard-hits { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .yard-box { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; height: min(74vh, 840px); min-height: 440px; perspective: 1800px; }
+    .yard-stage { width: 100%; height: 100%; transition: transform .6s cubic-bezier(.2,.8,.2,1); transform-origin: 50% 55%; }
+    .yard-box.tilt .yard-stage { transform: rotateX(36deg) rotateZ(-14deg) scale(1.12); }
+    #yardSvg { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; user-select: none; font-family: var(--font); }
+    #yardSvg.drag { cursor: grabbing; }
+    .yard-zoom { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; z-index: 3; }
+    .yard-zoom button { all: unset; cursor: pointer; width: 36px; height: 36px; border-radius: 9px; background: rgba(255,255,255,.94); border: 1px solid var(--border); display: grid; place-items: center; font-size: 18px; box-shadow: var(--shadow-sm); }
+    .yard-hint { position: absolute; left: 12px; bottom: 12px; font-size: 12px; color: var(--muted); background: rgba(255,255,255,.88); padding: 5px 9px; border-radius: 8px; border: 1px solid var(--border); z-index: 3; }
+    .ydrum { cursor: pointer; transition: opacity .2s; }
+    .ydrum:hover .ring { stroke-width: 3; }
+    .dim .ydrum { opacity: .25; }
+    .dim .ydrum.hit { opacity: 1; }
+    .ydrum.hit .ring, .ydrum.sel .ring { stroke: #1F2A37; stroke-width: 3; stroke-opacity: 1; }
+    .ydrum.pulse .halo, .ydrum.sel .halo { animation: ypulse 1.4s ease-out infinite; }
+    @keyframes ypulse { 0% { r: 20; opacity: .55; } 100% { r: 40; opacity: 0; } }
+    .yard-detail { position: absolute; top: 12px; right: 12px; z-index: 4; width: 300px; max-width: calc(100% - 24px); background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 32px -8px rgba(31,42,55,.3); padding: 12px 14px; font-size: 13px; }
+    .yard-detail[hidden] { display: none; }
+    .yd-close { all: unset; cursor: pointer; position: absolute; top: 8px; right: 10px; color: var(--muted); font-size: 15px; }
+    .yd-id { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .yd-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .yd-loc { color: var(--muted); margin: 2px 0 8px; }
+    .yd-desc { background: var(--surface-alt); border-radius: 8px; padding: 8px; font-size: 12px; line-height: 1.45; word-break: break-word; }
+    .yd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .yd-grid div { color: var(--muted); font-size: 11px; }
+    .yd-grid b { display: block; color: var(--ink); font-size: 14px; }
+    .yd-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .yard-legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 10px; color: var(--muted); font-size: 12px; }
+    .yard-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .yard-unplaced { margin-top: 12px; padding: 10px 12px; border: 1px solid #fde68a; background: #fffbeb; color: #92400e; border-radius: 10px; font-size: 13px; }
+    .yunplaced-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    @media (max-width: 900px) { .yard-zones { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 768px) {
+      .yard-box { height: 62vh; min-height: 380px; }
+      .yard-hint { display: none; }
+      .yard-detail { top: auto; bottom: 12px; left: 12px; right: 60px; width: auto; }
+    }
+
     /* Item search picker */
     .item-results { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; box-shadow: var(--shadow); max-height: 280px; overflow-y: auto; }
     .item-opt { display: flex; align-items: center; gap: 8px; padding: 9px 12px; font-size: 13px; cursor: pointer; border-bottom: 1px solid var(--border); }
@@ -1062,6 +1114,9 @@
         </button>
         <button class="nav-tab" data-tab="inventory" onclick="switchTab('inventory')">
           <span>📦 <span class="hide-sm">รายการ</span>อะไหล่<span class="hide-sm">คงคลัง</span></span> <span class="nav-count" id="navCountInventory">0</span>
+        </button>
+        <button class="nav-tab" data-tab="yard" id="navTabYard" onclick="switchTab('yard')" style="display:none;">
+          <span>🗺️ ผังลาน</span>
         </button>
         <button class="nav-tab" data-tab="purchase" onclick="switchTab('purchase')">
           <span>🛒 ประวัติซื้อ<span class="hide-sm"> (พ.ศ.)</span></span> <span class="nav-count" id="navCountPurchase">0</span>
@@ -1230,6 +1285,46 @@
               <tbody id="invTableBody"></tbody>
             </table>
           </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2b: YARD MAP (WAREHOUSE 5) -->
+      <section class="view-section" id="view-yard">
+        <div class="card">
+          <div class="yard-top">
+            <div>
+              <h3 class="card-title">🗺️ ผังลานจัดเก็บดรัมสายไฟ (คลังที่ 5)</h3>
+              <p class="card-subtitle">ข้อมูลความยาวเป็นค่าล่าสุดจากระบบ — ตำแหน่งบนผังมาจากช่อง "ตำแหน่งจัดเก็บ" ของแต่ละม้วน</p>
+            </div>
+            <div class="yard-summary" id="yardSummary"></div>
+          </div>
+          <div class="yard-zones" id="yardZones"></div>
+          <div class="yard-tools">
+            <label class="yard-search">
+              <span aria-hidden="true">🔍</span>
+              <input id="yardSearch" placeholder="ค้นหาเลข Drum หรือชนิดสาย เช่น 5702, 2C X 2.5SQ" autocomplete="off" inputmode="search">
+              <span class="yard-hits" id="yardHits"></span>
+            </label>
+            <button type="button" class="btn btn-secondary" onclick="Yard.toggleTilt(this)">🧊 มุมมอง 3D</button>
+          </div>
+          <div class="yard-box" id="yardBox">
+            <div class="yard-stage"><svg id="yardSvg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+            <div class="yard-detail" id="yardDetail" hidden></div>
+            <div class="yard-zoom">
+              <button type="button" onclick="Yard.zoomIn()" title="ซูมเข้า">+</button>
+              <button type="button" onclick="Yard.zoomOut()" title="ซูมออก">−</button>
+              <button type="button" onclick="Yard.fitAll()" title="ดูทั้งหมด">⤢</button>
+            </div>
+            <div class="yard-hint">ลากเพื่อเลื่อน · ล้อเมาส์/สองนิ้วเพื่อซูม · แตะม้วนเพื่อดูรายละเอียด</div>
+          </div>
+          <div class="yard-legend">
+            <span><i class="ydot" style="background:#16A34A"></i>คงเหลือ &gt; 20%</span>
+            <span><i class="ydot" style="background:#F59E0B"></i>เหลือน้อย (≤ 20%)</span>
+            <span><i class="ydot" style="background:#DC2626"></i>หมดแล้ว</span>
+            <span><i class="ydot" style="background:#E5E7EB;border:1px solid #CBD5E1"></i>สายของระบบอื่น (SIG/PDS)</span>
+            <span><i class="ydot" style="border:1.5px dashed #94A3B8"></i>ช่องว่าง</span>
+          </div>
+          <div class="yard-unplaced" id="yardUnplaced" style="display:none;"></div>
         </div>
       </section>
 
@@ -2700,6 +2795,7 @@ NOTIFY pgrst, 'reload schema';
       if (!currentUser) return;
       applyRolePermissions();
       if (activeTab === 'dashboard') renderDashboard();
+      if (activeTab === 'yard') Yard.render();
       renderSettingsSummary();
     }
 
@@ -2830,7 +2926,7 @@ NOTIFY pgrst, 'reload schema';
       window.addEventListener(ev, touchActivity, { passive: true }));
     setInterval(checkSessionTimeout, 15000);
 
-    const TAB_IDS = ['dashboard', 'inventory', 'purchase', 'broken', 'issue', 'adjust', 'rbac', 'supabase'];
+    const TAB_IDS = ['dashboard', 'inventory', 'yard', 'purchase', 'broken', 'issue', 'adjust', 'rbac', 'supabase'];
     const ADMIN_TABS = ['rbac', 'supabase'];
 
     function showLoginScreen() {
@@ -2843,6 +2939,7 @@ NOTIFY pgrst, 'reload schema';
       const t = decodeURIComponent((location.hash || '').replace(/^#/, ''));
       if (!TAB_IDS.includes(t)) return 'dashboard';
       if (ADMIN_TABS.includes(t) && !isAdmin()) return 'dashboard';
+      if (t === 'yard' && selectedWarehouse !== WH5) return 'dashboard';
       return t;
     }
 
@@ -2960,6 +3057,365 @@ NOTIFY pgrst, 'reload schema';
       }
     }
 
+    // =====================================================================
+    //  ผังลานจัดเก็บภายนอก (คลังที่ 5)
+    //  ไฟล์นี้เก็บเฉพาะ "พิกัดช่อง" ของลาน — ข้อมูลสาย/ความยาวโหลดจากฐานข้อมูลหลัง Login
+    //  ม้วนอยู่ช่องไหน ดูจากช่อง "ตำแหน่งจัดเก็บ" เช่น "MWS Yard · E6-L8-11"
+    // =====================================================================
+    const WH5 = WAREHOUSES[4].id;
+    const YARD_LAYOUT = {"slots":[["E3","1",1,34,4,1],["E3","2",1,35,4,1],["E3","3",1,36,4,0],["E3","4",1,37,4,1],["E3","5",1,38,4,0],["E3","6",1,39,4,1],["E3","7",1,40,4,0],["E3","8",1,42,4,0],["E3","9",1,43,4,1],["E3","1",2,34,5,1],["E3","2",2,35,5,1],["E3","3",2,36,5,1],["E3","4",2,37,5,1],["E3","5",2,38,5,0],["E3","6",2,39,5,1],["E3","8",2,42,5,1],["E3","9",2,43,5,0],["E3","1",3,34,6,1],["E3","2",3,35,6,0],["E3","3",3,36,6,1],["E3","8",3,42,6,1],["E3","9",3,43,6,1],["E3","1",4,34,7,0],["E3","2",4,35,7,0],["E3","3",4,36,7,0],["E3","4",3,37,7,1],["E3","5",3,38,7,1],["E3","8",4,42,7,0],["E3","9",4,43,7,1],["E3","1",5,34,8,0],["E3","2",5,35,8,0],["E3","8",5,42,8,0],["E3","9",5,43,8,1],["E3","1",6,34,9,1],["E3","2",6,35,9,0],["E3","3",5,36,9,1],["E3","8",6,42,9,1],["E3","9",6,43,9,1],["E3","8",7,42,10,1],["E3","9",7,43,10,0],["E3","8",8,42,11,1],["E3","9",8,43,11,0],["E3","8",9,42,12,1],["E3","9",9,43,12,1],["E3","8",10,42,13,1],["E3","9",10,43,13,1],["E7","1",1,26,14,0],["E7","2",1,27,14,0],["E7","3",1,28,14,0],["E7","4",1,29,14,0],["E7","5",1,30,14,0],["E3","8",11,42,14,1],["E3","9",11,43,14,0],["E7","1",2,26,15,0],["E7","2",2,27,15,0],["E7","3",2,28,15,0],["E7","4",2,29,15,0],["E7","5",2,30,15,0],["E3","8",12,42,15,1],["E3","9",12,43,15,1],["E7","1",3,26,16,0],["E7","2",3,27,16,0],["E7","3",3,28,16,0],["E7","4",3,29,16,0],["E7","5",3,30,16,0],["E3","8",13,42,16,1],["E3","9",13,43,16,0],["E7","1",4,26,17,0],["E7","2",4,27,17,0],["E7","3",4,28,17,0],["E3","8",14,42,17,1],["E3","9",14,43,17,0],["E3","9",15,43,18,1],["E3","9",16,43,19,1],["E6","L1",1,7,20,0],["E6","L1",2,8,20,0],["E6","L1",3,9,20,0],["E6","L1",4,10,20,0],["E3","9",17,43,20,1],["E6","L2",1,7,21,0],["E6","L2",2,8,21,0],["E6","L2",3,9,21,1],["E6","L2",4,10,21,1],["E3","9",18,43,21,1],["E6","L3",1,7,22,1],["E6","L3",2,8,22,0],["E6","L3",3,9,22,0],["E6","L3",4,10,22,0],["E6","L3",5,11,22,0],["E6","L3",6,12,22,0],["E6","L3",7,13,22,0],["E6","L3",8,14,22,0],["E6","L3",9,15,22,1],["E6","L3",10,16,22,1],["E6","L3",11,17,22,0],["E6","L3",12,18,22,0],["E6","L3",13,19,22,0],["E6","L4",1,7,23,0],["E6","L4",2,8,23,0],["E6","L4",3,9,23,0],["E6","L4",4,10,23,0],["E6","L4",5,11,23,1],["E6","L4",6,12,23,0],["E6","L4",7,13,23,0],["E6","L4",8,14,23,0],["E6","L4",9,15,23,0],["E6","L4",10,16,23,1],["E6","L4",11,17,23,0],["E6","L5",1,7,24,0],["E6","L5",2,8,24,0],["E6","L5",3,9,24,1],["E6","L5",4,10,24,1],["E6","L5",5,11,24,0],["E6","L5",6,12,24,0],["E6","L5",7,13,24,0],["E6","L5",8,14,24,0],["E6","L5",9,15,24,0],["E6","L5",10,16,24,1],["E6","L5",11,17,24,1],["E6","L5",12,18,24,0],["E6","L5",13,19,24,0],["E1","3",16,41,24,0],["E1","2",16,42,24,1],["E1","1",16,43,24,0],["E6","L6",1,7,25,0],["E6","L6",2,8,25,0],["E6","L6",3,9,25,0],["E6","L6",4,10,25,1],["E6","L6",5,11,25,0],["E6","L6",6,12,25,0],["E6","L6",7,13,25,0],["E6","L6",8,14,25,0],["E6","L6",9,15,25,0],["E6","L6",10,16,25,1],["E6","L6",11,17,25,0],["E6","L6",12,18,25,1],["E6","L6",13,19,25,0],["E6","L6",14,20,25,0],["E1","3",15,41,25,1],["E1","1",15,43,25,0],["E6","L7",1,7,26,0],["E6","L7",2,8,26,0],["E6","L7",3,9,26,0],["E6","L7",4,10,26,0],["E6","L7",5,11,26,1],["E6","L7",6,12,26,0],["E6","L7",7,13,26,0],["E6","L7",8,14,26,1],["E6","L7",9,15,26,1],["E6","L7",10,16,26,0],["E6","L7",11,17,26,0],["E6","L7",12,18,26,0],["E6","L7",13,19,26,0],["E6","L7",14,20,26,0],["E6","L7",15,21,26,1],["E1","3",14,41,26,1],["E1","2",14,42,26,1],["E1","1",14,43,26,0],["E6","L8",1,7,27,1],["E6","L8",2,8,27,0],["E6","L8",3,9,27,0],["E6","L8",4,10,27,1],["E6","L8",5,11,27,0],["E6","L8",6,12,27,0],["E6","L8",7,13,27,1],["E6","L8",8,14,27,1],["E6","L8",9,15,27,0],["E6","L8",10,16,27,0],["E6","L8",11,17,27,0],["E6","L8",12,18,27,0],["E6","L8",13,19,27,1],["E6","L8",14,20,27,1],["E1","4",13,40,27,0],["E1","3",13,41,27,1],["E1","2",13,42,27,0],["E1","1",13,43,27,0],["E6","L9",1,7,28,0],["E6","L9",2,8,28,0],["E6","L9",3,9,28,0],["E6","L9",4,10,28,0],["E6","L9",5,11,28,0],["E6","L9",6,12,28,0],["E6","L9",7,13,28,0],["E6","L9",8,14,28,1],["E6","L9",9,15,28,1],["E6","L9",10,16,28,1],["E6","L9",11,17,28,0],["E6","L9",12,18,28,0],["E6","L9",13,19,28,0],["E6","L9",14,20,28,0],["E6","L9",15,21,28,0],["E1","4",12,40,28,1],["E1","3",12,41,28,1],["E1","2",12,42,28,0],["E1","1",12,43,28,0],["E1","4",11,40,29,0],["E1","3",11,41,29,0],["E1","2",11,42,29,1],["E1","1",11,43,29,0],["E1","4",10,40,30,1],["E1","3",10,41,30,1],["E1","2",10,42,30,1],["E1","1",10,43,30,0],["E1","4",9,40,31,1],["E1","3",9,41,31,1],["E1","2",9,42,31,1],["E1","1",9,43,31,0],["E6","L10",1,5,32,1],["E6","L10",2,6,32,1],["E6","L10",3,7,32,1],["E6","L10",4,8,32,1],["E6","L10",5,9,32,1],["E6","L10",6,10,32,1],["E6","L10",7,11,32,1],["E6","L10",8,12,32,1],["E6","L10",9,13,32,0],["E6","L10",10,14,32,0],["E6","L10",11,15,32,0],["E6","L10",12,16,32,0],["E6","L10",13,17,32,0],["E6","L10",14,18,32,0],["E1","4",8,40,32,0],["E1","3",8,41,32,1],["E1","2",8,42,32,1],["E1","1",8,43,32,0],["E6","L11",1,5,33,1],["E6","L11",2,6,33,1],["E6","L11",3,7,33,1],["E6","L11",4,8,33,1],["E6","L11",5,9,33,0],["E6","L11",6,10,33,0],["E6","L11",7,11,33,1],["E6","L11",8,12,33,0],["E1","4",7,40,33,1],["E1","3",7,41,33,1],["E1","2",7,42,33,1],["E1","1",7,43,33,0],["E6","L12",1,5,34,1],["E6","L12",2,6,34,1],["E6","L12",3,7,34,1],["E6","L12",4,8,34,0],["E6","L12",5,9,34,0],["E6","L12",6,10,34,0],["E6","L12",7,11,34,0],["E6","L12",8,12,34,1],["E6","L12",9,13,34,0],["E6","L12",10,14,34,1],["E6","L12",11,15,34,1],["E6","L12",12,16,34,0],["E6","L12",13,17,34,0],["E6","L12",14,18,34,0],["E6","L12",15,19,34,0],["E6","L12",16,20,34,0],["E6","L12",17,21,34,1],["E1","4",6,40,34,1],["E1","3",6,41,34,1],["E1","2",6,42,34,0],["E1","1",6,43,34,0],["E1","4",5,40,35,1],["E1","3",5,41,35,0],["E1","2",5,42,35,0],["E1","1",5,43,35,0],["E1","2",4,42,36,1],["E1","1",4,43,36,0],["E1","2",3,42,37,0],["E1","1",3,43,37,0],["E1","2",2,42,38,0],["E1","1",2,43,38,0],["E2","1",6,23,39,0],["E2","1",5,24,39,1],["E2","1",4,25,39,0],["E2","1",3,26,39,1],["E2","1",2,27,39,0],["E2","1",1,28,39,1],["E1","2",1,42,39,0],["E1","1",1,43,39,0],["E5","1",1,4,40,1],["E5","1",2,5,40,0],["E5","1",3,6,40,0],["E5","1",4,7,40,0],["E5","1",5,8,40,1],["E5","1",6,9,40,1],["E5","1",7,10,40,0],["E5","1",8,11,40,0],["E5","1",9,12,40,0],["E5","1",10,13,40,0],["E5","1",11,14,40,0],["E5","1",12,15,40,1],["E5","1",13,16,40,0],["E2","2",5,23,40,0],["E2","2",4,24,40,0],["E2","2",3,25,40,1],["E2","2",2,26,40,1],["E2","2",1,27,40,0],["E5","2",1,4,41,1],["E5","2",2,5,41,1],["E5","2",3,6,41,0],["E5","2",4,7,41,0],["E5","2",5,8,41,0],["E5","2",6,9,41,0],["E5","2",7,10,41,0],["E5","2",8,11,41,1],["E5","2",9,12,41,0],["E5","2",10,13,41,0],["E5","2",11,14,41,0],["E5","2",12,15,41,1],["E5","2",13,16,41,1],["E5","2",14,17,41,0],["E5","3",1,4,42,0],["E5","3",2,5,42,0],["E5","3",3,6,42,0],["E5","3",4,7,42,0],["E5","3",5,8,42,0],["E5","3",6,9,42,0],["E5","3",7,10,42,0],["E5","3",8,11,42,1],["E5","3",9,12,42,0],["E5","3",10,13,42,1],["E5","3",11,14,42,1],["E5","3",12,15,42,1],["E2","6",6,22,43,1],["E2","5",6,23,43,0],["E2","6",5,22,44,1],["E2","5",5,23,44,0],["E2","4",5,24,44,0],["E2","6",4,22,45,0],["E2","5",4,23,45,0],["E2","4",4,24,45,1],["E2","6",3,22,46,0],["E2","5",3,23,46,1],["E2","4",3,24,46,0],["E2","3",3,25,46,0],["E2","6",2,22,47,0],["E2","5",2,23,47,0],["E2","4",2,24,47,0],["E2","3",2,25,47,1],["E2","6",1,22,48,1],["E2","5",1,23,48,1],["E2","4",1,24,48,0],["E2","3",1,25,48,1]],"labels":[["1",34,3],["2",35,3],["3",36,3],["4",37,3],["5",38,3],["6",39,3],["7",40,3],["8",42,3],["9",43,3],["1",33,4],["1",44,4],["2",33,5],["2",44,5],["3",33,6],["3",44,6],["4",33,7],["4",44,7],["5",33,8],["5",44,8],["6",33,9],["6",44,9],["7",44,10],["8",44,11],["9",44,12],["1",26,13],["2",27,13],["3",28,13],["4",29,13],["5",30,13],["10",44,13],["1",25,14],["11",44,14],["2",25,15],["12",44,15],["3",25,16],["13",44,16],["4",25,17],["14",44,17],["15",44,18],["1",7,19],["2",8,19],["3",9,19],["4",10,19],["5",11,19],["6",12,19],["7",13,19],["8",14,19],["9",15,19],["10",16,19],["11",17,19],["12",18,19],["13",19,19],["14",20,19],["15",21,19],["16",44,19],["L1",6,20],["17",44,20],["L2",6,21],["18",44,21],["L3",6,22],["L4",6,23],["L5",6,24],["16",44,24],["L6",6,25],["15",44,25],["L7",6,26],["14",44,26],["L8",6,27],["13",44,27],["L9",6,28],["12",44,28],["11",44,29],["10",44,30],["1",5,31],["2",6,31],["3",7,31],["4",8,31],["5",9,31],["6",10,31],["7",11,31],["8",12,31],["9",13,31],["10",14,31],["11",15,31],["12",16,31],["13",17,31],["14",18,31],["15",19,31],["16",20,31],["17",21,31],["9",44,31],["L10",4,32],["8",44,32],["L11",4,33],["7",44,33],["L12",4,34],["6",44,34],["5",44,35],["4",44,36],["3",44,37],["6",23,38],["5",24,38],["4",25,38],["3",26,38],["2",27,38],["1",28,38],["2",44,38],["1",4,39],["2",5,39],["3",6,39],["4",7,39],["5",8,39],["6",9,39],["7",10,39],["8",11,39],["9",12,39],["10",13,39],["11",14,39],["12",15,39],["13",16,39],["14",17,39],["1",29,39],["1",44,39],["1",3,40],["2",29,40],["4",40,40],["3",41,40],["2",42,40],["1",43,40],["2",3,41],["3",3,42],["6",26,43],["5",26,44],["4",26,45],["3",26,46],["2",26,47],["1",26,48],["6",22,49],["5",23,49],["4",24,49],["3",25,49]]};
+
+    const Yard = (() => {
+      const NS = 'http://www.w3.org/2000/svg';
+      const ZONES = {
+        E1: { name: 'E1', fill: '#ECE8FB', edge: '#C9BFF2', side: '#D9D1F7', drum: '#D6CCF7', dark: '#7B68C9' },
+        E2: { name: 'E2', fill: '#E3F0FB', edge: '#B5D3EF', side: '#CFE2F5', drum: '#C6DDF3', dark: '#4D8BC4' },
+        E3: { name: 'E3', fill: '#FCF3D9', edge: '#EFD99A', side: '#F6E6B7', drum: '#F7E3A6', dark: '#B8902A' },
+        E5: { name: 'E5', fill: '#E4F3E5', edge: '#B8DDBB', side: '#D0EAD2', drum: '#C7E6CA', dark: '#4F9A58' },
+        E6: { name: 'E6', fill: '#FCE7EE', edge: '#F1C0D0', side: '#F7D6E1', drum: '#F5CCDA', dark: '#C2577D' },
+        E7: { name: 'E7', fill: '#E9EDF2', edge: '#C6CFDA', side: '#DAE0E8', drum: '#D3DAE3', dark: '#5E6E82' }
+      };
+      const STATUS = { ok: '#16A34A', low: '#F59E0B', out: '#DC2626' };
+      const CW = 48, CH = 46, R = 20;
+      const X = c => (c - 2) * CW, Y = r => (r - 1) * CH;
+      const W = X(49.4), H = Y(51);
+      const GROUPS = [
+        { z: 'E3', f: s => s.c <= 40 }, { z: 'E3', f: s => s.c >= 42 }, { z: 'E7', f: () => true },
+        { z: 'E6', f: s => s.r <= 28 }, { z: 'E6', f: s => s.r >= 32 }, { z: 'E5', f: () => true },
+        { z: 'E2', f: s => s.r <= 40 }, { z: 'E2', f: s => s.r >= 43 }, { z: 'E1', f: () => true }
+      ];
+      const slots = YARD_LAYOUT.slots.map(a => ({ z: a[0], row: String(a[1]), p: Number(a[2]), c: a[3], r: a[4], other: !!a[5], key: `${a[0]}-${String(a[1]).toUpperCase()}-${Number(a[2])}` }));
+      const slotByKey = {};
+      slots.forEach(s => { slotByKey[s.key] = s; });
+
+      let svg, drumG, built = false, vb = { x: 0, y: 0, w: W, h: H }, anim = null;
+      let zoneF = null, selId = null, zoneBox = {}, placedNow = [];
+      let drag = null, moved = false, pinch = null;
+      const ptrs = new Map();
+
+      function el(tag, attrs, parent) {
+        const e = document.createElementNS(NS, tag);
+        for (const k in attrs) e.setAttribute(k, attrs[k]);
+        if (parent) parent.appendChild(e);
+        return e;
+      }
+      function slotKeyOf(loc) {
+        const m = String(loc || '').toUpperCase().match(/(E\d+)\s*-\s*(L?\d+)\s*-\s*(\d+)/);
+        return m ? `${m[1]}-${m[2]}-${Number(m[3])}` : null;
+      }
+      function drumLabel(it) {
+        const m = String(it.name || '').match(/\(Drum\s+([^)]+)\)/i);
+        return m ? m[1].trim() : String(it.catalogue_no || '').replace(/^DRUM-/i, '');
+      }
+      function statusOf(it) {
+        if (it.remaining_qty <= 0) return 'out';
+        const base = it.handover_qty || it.remaining_qty;
+        return (it.remaining_qty / base) <= 0.2 ? 'low' : 'ok';
+      }
+      function boqOf(it) { const m = String(it.remark || '').match(/BOQ\s*([\d.]+)/i); return m ? m[1] : '-'; }
+
+      // ---------- โครงลาน (วาดครั้งเดียว) ----------
+      function build() {
+        svg = document.getElementById('yardSvg');
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+        const defs = el('defs', {}, svg);
+        defs.innerHTML = `
+          <pattern id="ydots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#DCE2EA"/></pattern>
+          <filter id="ysh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="2.2" stdDeviation="1.8" flood-color="#1F2A37" flood-opacity=".22"/></filter>
+          <filter id="yslab" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#1F2A37" flood-opacity=".10"/></filter>
+          <linearGradient id="yroad" x1="0" x2="1"><stop offset="0" stop-color="#D5DBE3"/><stop offset=".5" stop-color="#E2E7ED"/><stop offset="1" stop-color="#D5DBE3"/></linearGradient>
+          ${Object.entries(ZONES).map(([k, z]) => `<radialGradient id="yg${k}" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="${z.drum}"/><stop offset="1" stop-color="${z.edge}"/></radialGradient>`).join('')}`;
+        const root = el('g', {}, svg);
+        el('rect', { x: -W, y: -H, width: W * 3, height: H * 3, fill: '#F8FAFC' }, root);
+        el('rect', { x: -W, y: -H, width: W * 3, height: H * 3, fill: 'url(#ydots)' }, root);
+
+        const rx = X(46.6), rw = CW * 2.3;
+        el('rect', { x: rx, y: 0, width: rw, height: H, fill: 'url(#yroad)' }, root);
+        el('line', { x1: rx + rw / 2, y1: 20, x2: rx + rw / 2, y2: H - 20, stroke: '#FFFFFF', 'stroke-width': 4, 'stroke-dasharray': '26 22', 'stroke-linecap': 'round' }, root);
+        const rt = el('text', { x: rx + rw / 2 - 16, y: H / 2, 'font-size': 22, 'font-weight': 600, fill: '#7D8898', 'text-anchor': 'middle', 'letter-spacing': '4', transform: `rotate(90 ${rx + rw / 2 - 16} ${H / 2})` }, root);
+        rt.textContent = 'ROAD · ถนน';
+
+        const tg = el('g', { transform: `translate(${X(2.7)},${Y(2.2)})` }, root);
+        el('text', { x: 0, y: 0, 'font-size': 34, 'font-weight': 700, fill: '#1F2A37' }, tg).textContent = 'Area E';
+        el('text', { x: 0, y: 30, 'font-size': 17, fill: '#6B7685' }, tg).textContent = 'ผังลานจัดเก็บดรัมสายไฟ (คลังที่ 5)';
+
+        const eg = el('g', { transform: `translate(${X(3.2)},${Y(12.6)})` }, root);
+        el('rect', { x: 0, y: 0, width: 44, height: CH * 5.2, rx: 12, fill: '#FFE7D6', stroke: '#F5B48A', 'stroke-width': 1.5, filter: 'url(#ysh)' }, eg);
+        el('text', { x: 22, y: CH * 2.6, 'font-size': 15, 'font-weight': 600, fill: '#C2622A', 'text-anchor': 'middle', 'letter-spacing': '3', transform: `rotate(90 22 ${CH * 2.6})` }, eg).textContent = 'ENTRANCE ทางเข้า';
+
+        const P = 0.85;
+        const rects = GROUPS.map(g => {
+          const ss = slots.filter(s => s.z === g.z && g.f(s));
+          const c0 = Math.min(...ss.map(s => s.c)), c1 = Math.max(...ss.map(s => s.c));
+          const r0 = Math.min(...ss.map(s => s.r)), r1 = Math.max(...ss.map(s => s.r));
+          return { z: g.z, x: X(c0 - .5 - P), y: Y(r0 - .5 - P), w: CW * (c1 - c0 + 1 + 2 * P), h: CH * (r1 - r0 + 1 + 2 * P) };
+        });
+        const slabs = el('g', {}, root);
+        rects.forEach(r => el('rect', { x: r.x, y: r.y + 8, width: r.w, height: r.h, rx: 18, fill: ZONES[r.z].side, filter: 'url(#yslab)' }, slabs));
+        rects.forEach(r => el('rect', { x: r.x, y: r.y, width: r.w, height: r.h, rx: 18, fill: 'none', stroke: ZONES[r.z].edge, 'stroke-width': 3 }, slabs));
+        rects.forEach(r => el('rect', { x: r.x, y: r.y, width: r.w, height: r.h, rx: 18, fill: ZONES[r.z].fill }, slabs));
+
+        const lab = el('g', {}, root);
+        YARD_LAYOUT.labels.forEach(([v, c, r]) => {
+          const isL = String(v)[0] === 'L';
+          el('text', { x: X(c), y: Y(r) + 4, 'font-size': isL ? 13 : 12, 'font-weight': isL ? 600 : 500, fill: isL ? '#A9587A' : '#98A2B3', 'text-anchor': 'middle' }, lab).textContent = v;
+        });
+
+        Object.keys(ZONES).forEach(z => {
+          const rs = rects.filter(r => r.z === z);
+          const x0 = Math.min(...rs.map(r => r.x)), y0 = Math.min(...rs.map(r => r.y));
+          const x1 = Math.max(...rs.map(r => r.x + r.w)), y1 = Math.max(...rs.map(r => r.y + r.h));
+          zoneBox[z] = { x0, y0, x1, y1 };
+          const main = rs.reduce((a, b) => (a.w * a.h > b.w * b.h ? a : b));
+          const by = z === 'E1' ? y1 + 18 : y0 - 48;
+          const g = el('g', { transform: `translate(${main.x + 8},${by})` }, root);
+          el('rect', { x: 0, y: 0, width: 92, height: 36, rx: 18, fill: '#FFFFFF', stroke: ZONES[z].edge, 'stroke-width': 1.5, filter: 'url(#ysh)' }, g);
+          el('circle', { cx: 18, cy: 18, r: 8, fill: ZONES[z].drum, stroke: ZONES[z].dark, 'stroke-width': 2 }, g);
+          el('text', { x: 34, y: 24, 'font-size': 17, 'font-weight': 700, fill: '#1F2A37' }, g).textContent = 'CT-' + z;
+        });
+
+        drumG = el('g', { id: 'yardDrums' }, root);
+        bindInteraction();
+        built = true;
+      }
+
+      // ---------- วาดม้วนสาย (ทุกครั้งที่ข้อมูลเปลี่ยน) ----------
+      function render() {
+        if (!document.getElementById('yardSvg')) return;
+        if (!built) build();
+        const items = inventoryData.filter(it => it.warehouse === WH5);
+        const byKey = {};
+        const unplaced = [];
+        items.forEach(it => {
+          const k = slotKeyOf(it.location);
+          if (k && slotByKey[k] && !byKey[k]) byKey[k] = it; else unplaced.push(it);
+        });
+        placedNow = [];
+        drumG.innerHTML = '';
+        slots.forEach(s => {
+          const it = byKey[s.key];
+          const g = el('g', { transform: `translate(${X(s.c)},${Y(s.r)})` }, drumG);
+          if (it) {
+            const st = statusOf(it);
+            g.setAttribute('class', `ydrum st-${st}${selId === it.id ? ' sel' : ''}`);
+            g.dataset.id = it.id;
+            el('circle', { class: 'halo', r: R, fill: 'none', stroke: ZONES[s.z].dark, 'stroke-width': 3, opacity: 0 }, g);
+            el('circle', { class: 'ring', r: R, fill: st === 'out' ? '#FFFFFF' : `url(#yg${s.z})`, stroke: st === 'out' ? STATUS.out : ZONES[s.z].dark, 'stroke-opacity': st === 'out' ? 1 : .55, 'stroke-width': 1.5, 'stroke-dasharray': st === 'out' ? '4 3' : 'none', filter: 'url(#ysh)' }, g);
+            el('circle', { r: R - 5, fill: 'none', stroke: '#FFFFFF', 'stroke-opacity': .75, 'stroke-width': 1 }, g);
+            el('circle', { cx: 13.5, cy: -13.5, r: 4.2, fill: STATUS[st], stroke: '#fff', 'stroke-width': 1.5 }, g);
+            const lb = drumLabel(it);
+            el('text', { y: 4, 'text-anchor': 'middle', 'font-size': lb.length <= 4 ? 12 : (lb.length <= 5 ? 10.5 : 9.5), 'font-weight': 700, fill: '#26303D' }, g).textContent = lb;
+            placedNow.push({ it, s });
+          } else if (s.other) {
+            g.setAttribute('class', 'yother');
+            el('circle', { r: R - 6, fill: '#E5E7EB', stroke: '#CBD5E1', 'stroke-width': 1 }, g);
+            el('title', {}, g).textContent = 'ช่องนี้มีสายของระบบอื่น (SIG/PDS) — ไม่อยู่ในระบบคลังนี้';
+          } else {
+            g.setAttribute('class', 'yempty');
+            el('circle', { r: R - 4, fill: 'none', stroke: '#CBD5E1', 'stroke-width': 1.2, 'stroke-dasharray': '3 3' }, g);
+            el('title', {}, g).textContent = `ช่องว่าง ${s.key}`;
+          }
+        });
+        renderZones(items);
+        renderSummary(items, unplaced);
+        applySearch(false);
+        if (selId != null) {
+          const p = placedNow.find(x => x.it.id === selId);
+          if (p) showDetail(p.it, p.s); else hideDetail();
+        }
+      }
+
+      function renderZones(items) {
+        const box = document.getElementById('yardZones');
+        const counts = {};
+        items.forEach(it => { const k = slotKeyOf(it.location); if (k) { const z = k.split('-')[0]; counts[z] = (counts[z] || 0) + 1; } });
+        box.innerHTML = Object.entries(ZONES).map(([k, z]) => `
+          <button type="button" class="yzone ${zoneF === k ? 'on' : ''}" style="--zc:${z.drum};--zd:${z.dark};--zs:${z.fill}" onclick="Yard.toggleZone('${k}')">
+            <i></i><span><b>CT-${k}</b><small>${fmtNum(counts[k] || 0)} ม้วน</small></span>
+          </button>`).join('');
+      }
+
+      function renderSummary(items, unplaced) {
+        const meters = items.reduce((a, it) => a + (it.remaining_qty || 0), 0);
+        const low = items.filter(it => statusOf(it) === 'low').length;
+        const out = items.filter(it => statusOf(it) === 'out').length;
+        document.getElementById('yardSummary').innerHTML = `
+          <span><b>${fmtNum(items.length)}</b> ม้วน</span>
+          <span><b>${fmtNum(meters)}</b> เมตร</span>
+          <span><i class="ydot" style="background:${STATUS.low}"></i>เหลือน้อย ${fmtNum(low)}</span>
+          <span><i class="ydot" style="background:${STATUS.out}"></i>หมด ${fmtNum(out)}</span>`;
+        const ub = document.getElementById('yardUnplaced');
+        if (!unplaced.length) { ub.style.display = 'none'; ub.innerHTML = ''; return; }
+        ub.style.display = 'block';
+        ub.innerHTML = `<b>⚠️ ม้วนที่ยังไม่มีตำแหน่งบนผัง (${fmtNum(unplaced.length)})</b> — ตำแหน่งจัดเก็บไม่ตรงรูปแบบ "E6-L8-11" หรือช่องซ้ำกับม้วนอื่น
+          <div class="yunplaced-list">${unplaced.map(it => `<button type="button" class="btn btn-secondary btn-sm" onclick="${isAdmin() ? `openInventoryModal(${it.id})` : `Yard.goHistory(${it.id})`}">${escapeHtml(drumLabel(it))} · ${escapeHtml(it.location || 'ไม่มีตำแหน่ง')}</button>`).join('')}</div>`;
+      }
+
+      // ---------- รายละเอียดม้วน ----------
+      function showDetail(it, s) {
+        selId = it.id;
+        drumG.querySelectorAll('.ydrum').forEach(g => g.classList.toggle('sel', Number(g.dataset.id) === it.id));
+        const st = statusOf(it);
+        const stTxt = { ok: 'พร้อมใช้', low: 'เหลือน้อย', out: 'หมดแล้ว' }[st];
+        const desc = String(it.name || '').replace(/\s*\(Drum[^)]*\)\s*$/i, '');
+        const box = document.getElementById('yardDetail');
+        box.innerHTML = `
+          <button type="button" class="yd-close" onclick="Yard.hideDetail()" aria-label="ปิด">✕</button>
+          <div class="yd-id">${escapeHtml(drumLabel(it))} <span class="yd-tag" style="background:${STATUS[st]}1f;color:${STATUS[st]}">${stTxt}</span></div>
+          <div class="yd-loc">CT-${escapeHtml(s.z)} · แถว ${escapeHtml(s.row)} · ตำแหน่ง ${s.p}</div>
+          <div class="yd-desc">${escapeHtml(desc)}</div>
+          <div class="yd-grid">
+            <div>คงเหลือ<b>${fmtNum(it.remaining_qty)} ม.</b></div>
+            <div>รับมอบ<b>${fmtNum(it.handover_qty)} ม.</b></div>
+            <div>BOQ<b>${escapeHtml(boqOf(it))}</b></div>
+            <div>Catalogue<b style="font-size:12px;">${escapeHtml(it.catalogue_no)}</b></div>
+          </div>
+          <div class="yd-actions">
+            ${isAdmin() ? `<button type="button" class="btn btn-primary btn-sm" onclick="Yard.issue(${it.id})">📤 บันทึกเบิก</button>` : ''}
+            <button type="button" class="btn btn-secondary btn-sm" onclick="Yard.goHistory(${it.id})">📄 ดูประวัติ</button>
+            ${isAdmin() ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openInventoryModal(${it.id})">แก้ไข</button>` : ''}
+          </div>`;
+        box.hidden = false;
+      }
+      function hideDetail() {
+        selId = null;
+        const box = document.getElementById('yardDetail');
+        if (box) box.hidden = true;
+        if (drumG) drumG.querySelectorAll('.ydrum.sel').forEach(g => g.classList.remove('sel'));
+      }
+
+      // ---------- ค้นหา / โซน ----------
+      function applySearch(zoomTo) {
+        const input = document.getElementById('yardSearch');
+        const q = (input.value || '').trim().toUpperCase();
+        const active = !!q || !!zoneF;
+        const hits = [];
+        drumG.querySelectorAll('.ydrum').forEach(g => {
+          const p = placedNow.find(x => x.it.id === Number(g.dataset.id));
+          if (!p) return;
+          const hay = `${drumLabel(p.it)} ${p.it.name} ${p.it.remark}`.toUpperCase();
+          const ok = (!q || hay.includes(q)) && (!zoneF || p.s.z === zoneF);
+          g.classList.toggle('hit', active && ok);
+          g.classList.toggle('pulse', !!q && ok);
+          if (ok) hits.push(p);
+        });
+        drumG.classList.toggle('dim', active);
+        document.getElementById('yardHits').textContent = q ? (hits.length ? `พบ ${fmtNum(hits.length)} ม้วน` : 'ไม่พบ') : '';
+        if (zoomTo && q && hits.length) {
+          const xs = hits.map(h => X(h.s.c)), ys = hits.map(h => Y(h.s.r));
+          fit({ x0: Math.min(...xs) - 60, y0: Math.min(...ys) - 60, x1: Math.max(...xs) + 60, y1: Math.max(...ys) + 60 }, hits.length === 1 ? 160 : 60);
+          if (hits.length === 1) showDetail(hits[0].it, hits[0].s);
+        }
+      }
+      function toggleZone(z) {
+        zoneF = zoneF === z ? null : z;
+        document.querySelectorAll('#yardZones .yzone').forEach(b => b.classList.toggle('on', b.textContent.includes('CT-' + zoneF) && !!zoneF));
+        applySearch(false);
+        const b = zoneF ? zoneBox[zoneF] : null;
+        fit(b ? { x0: b.x0, y0: b.y0 - 60, x1: b.x1, y1: b.y1 + 60 } : { x0: 0, y0: 0, x1: W, y1: H }, b ? 30 : 0);
+      }
+
+      // ---------- ซูม / ลาก ----------
+      function setVB() { svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); }
+      function syncVB() { const a = svg.getAttribute('viewBox').split(' ').map(Number); vb = { x: a[0], y: a[1], w: a[2], h: a[3] }; }
+      function fit(box, pad = 40) {
+        const r = svg.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const ar = r.width / r.height;
+        let w = box.x1 - box.x0 + pad * 2, h = box.y1 - box.y0 + pad * 2;
+        if (w / h > ar) h = w / ar; else w = h * ar;
+        vb = { x: (box.x0 + box.x1) / 2 - w / 2, y: (box.y0 + box.y1) / 2 - h / 2, w, h };
+        const from = svg.getAttribute('viewBox').split(' ').map(Number), to = [vb.x, vb.y, vb.w, vb.h];
+        cancelAnimationFrame(anim);
+        const t0 = performance.now();
+        const step = t => {
+          const k = Math.min(1, (t - t0) / 450), e = 1 - Math.pow(1 - k, 3);
+          svg.setAttribute('viewBox', from.map((f, i) => f + (to[i] - f) * e).join(' '));
+          if (k < 1) anim = requestAnimationFrame(step);
+        };
+        anim = requestAnimationFrame(step);
+      }
+      function zoom(f, cx, cy) {
+        const nw = Math.min(W * 1.6, Math.max(260, vb.w * f)), k = nw / vb.w;
+        if (cx === undefined) { cx = vb.x + vb.w / 2; cy = vb.y + vb.h / 2; }
+        vb = { x: cx - (cx - vb.x) * k, y: cy - (cy - vb.y) * k, w: nw, h: vb.h * k };
+        setVB();
+      }
+      function toSvg(e) { const r = svg.getBoundingClientRect(); return { x: vb.x + (e.clientX - r.left) / r.width * vb.w, y: vb.y + (e.clientY - r.top) / r.height * vb.h }; }
+
+      function bindInteraction() {
+        svg.addEventListener('wheel', e => { e.preventDefault(); cancelAnimationFrame(anim); syncVB(); const p = toSvg(e); zoom(e.deltaY > 0 ? 1.12 : 1 / 1.12, p.x, p.y); }, { passive: false });
+        svg.addEventListener('pointerdown', e => {
+          cancelAnimationFrame(anim); syncVB(); ptrs.set(e.pointerId, e); moved = false;
+          if (ptrs.size === 1) drag = { x: e.clientX, y: e.clientY, vb: { ...vb } };
+          if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), vb: { ...vb } }; drag = null; }
+          svg.classList.add('drag');
+        });
+        svg.addEventListener('pointermove', e => {
+          if (!ptrs.has(e.pointerId)) return;
+          ptrs.set(e.pointerId, e);
+          const r = svg.getBoundingClientRect();
+          if (pinch && ptrs.size === 2) {
+            const [a, b] = [...ptrs.values()];
+            const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+            vb = { ...pinch.vb };
+            const p = toSvg({ clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2 });
+            zoom(pinch.d / d, p.x, p.y); moved = true; return;
+          }
+          if (drag) {
+            const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+            if (Math.abs(dx) + Math.abs(dy) > 4) {
+              if (!moved) { try { svg.setPointerCapture(e.pointerId); } catch (_) {} }
+              moved = true;
+            }
+            if (moved) { vb = { ...drag.vb, x: drag.vb.x - dx / r.width * drag.vb.w, y: drag.vb.y - dy / r.height * drag.vb.h }; setVB(); }
+          }
+        });
+        const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (!ptrs.size) { drag = null; svg.classList.remove('drag'); } };
+        svg.addEventListener('pointerup', up);
+        svg.addEventListener('pointercancel', up);
+        svg.addEventListener('click', e => {
+          if (moved) return;
+          const g = e.target.closest('.ydrum');
+          if (!g) { hideDetail(); return; }
+          const p = placedNow.find(x => x.it.id === Number(g.dataset.id));
+          if (p) showDetail(p.it, p.s);
+        });
+        document.getElementById('yardSearch').addEventListener('input', () => applySearch(true));
+      }
+
+      // ---------- เรียกจากภายนอก ----------
+      function show() {
+        render();
+        requestAnimationFrame(() => { syncVB(); fit({ x0: 0, y0: 0, x1: W, y1: H }, 0); });
+      }
+      function issue(id) {
+        openHistoryModal('issue');
+        pickItemForHistory(id);
+      }
+      function goHistory(id) {
+        const it = inventoryData.find(x => x.id === id);
+        switchTab('issue');
+        document.getElementById('issSearchInput').value = it ? drumLabel(it) : '';
+        renderHistoryTable('issue');
+      }
+      function zoomIn() { syncVB(); zoom(1 / 1.3); }
+      function zoomOut() { syncVB(); zoom(1.3); }
+      function fitAll() {
+        zoneF = null;
+        document.getElementById('yardSearch').value = '';
+        hideDetail();
+        applySearch(false);
+        renderZones(inventoryData.filter(it => it.warehouse === WH5));
+        fit({ x0: 0, y0: 0, x1: W, y1: H }, 0);
+      }
+      function toggleTilt(btn) {
+        document.getElementById('yardBox').classList.toggle('tilt');
+        btn.classList.toggle('on');
+      }
+      return { render, show, issue, goHistory, toggleZone, hideDetail, zoomIn, zoomOut, fitAll, toggleTilt };
+    })();
+
     function currentYearBE() { return String(new Date().getFullYear() + 543); }
 
     // รายการปีสร้างจากข้อมูลจริง + ปีปัจจุบัน (ไม่ต้องแก้โค้ดเมื่อขึ้นปีใหม่)
@@ -3047,6 +3503,9 @@ NOTIFY pgrst, 'reload schema';
 
     function applyWh2Mode() {
       document.body.classList.toggle('show-wh2', hasExtraCols(selectedWarehouse));
+      const yt = document.getElementById('navTabYard');
+      if (yt) yt.style.display = (selectedWarehouse === WH5 && currentUser) ? '' : 'none';
+      if (selectedWarehouse !== WH5 && activeTab === 'yard') switchTab('dashboard');
     }
 
     function toggleWh2FormFields() {
@@ -3075,6 +3534,7 @@ NOTIFY pgrst, 'reload schema';
       document.querySelectorAll('.view-section').forEach(sec => sec.classList.toggle('active', sec.id === `view-${tabId}`));
       if (tabId === 'dashboard') renderDashboard();
       if (tabId === 'supabase') renderSettingsSummary();
+      if (tabId === 'yard') Yard.show();
     }
 
     // =====================================================================
