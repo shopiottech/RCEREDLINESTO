@@ -3139,9 +3139,11 @@ NOTIFY pgrst, 'reload schema';
         el('text', { x: 0, y: 0, 'font-size': 34, 'font-weight': 700, fill: '#1F2A37' }, tg).textContent = 'Area E';
         el('text', { x: 0, y: 30, 'font-size': 17, fill: '#6B7685' }, tg).textContent = 'ผังลานจัดเก็บดรัมสายไฟ (คลังที่ 5)';
 
-        const eg = el('g', { transform: `translate(${X(3.2)},${Y(12.6)})` }, root);
-        el('rect', { x: 0, y: 0, width: 44, height: CH * 5.2, rx: 12, fill: '#FFE7D6', stroke: '#F5B48A', 'stroke-width': 1.5, filter: 'url(#ysh)' }, eg);
-        el('text', { x: 22, y: CH * 2.6, 'font-size': 15, 'font-weight': 600, fill: '#C2622A', 'text-anchor': 'middle', 'letter-spacing': '3', transform: `rotate(90 22 ${CH * 2.6})` }, eg).textContent = 'ENTRANCE ทางเข้า';
+        const eg = el('g', { transform: `translate(${X(3.2)},${Y(12.4)})` }, root);
+        el('rect', { x: 0, y: 0, width: 300, height: 130, rx: 20, fill: '#FFE3D0', stroke: '#F0A77C', 'stroke-width': 2.5, filter: 'url(#ysh)' }, eg);
+        el('text', { x: 150, y: 66, 'font-size': 48, 'font-weight': 700, fill: '#B4532A', 'text-anchor': 'middle' }, eg).textContent = 'ทางเข้า';
+        el('text', { x: 150, y: 106, 'font-size': 22, 'font-weight': 600, fill: '#D07A4E', 'text-anchor': 'middle', 'letter-spacing': '6' }, eg).textContent = 'ENTRANCE';
+        el('path', { d: 'M95 172 H205 M180 150 L205 172 L180 194', fill: 'none', stroke: '#F0A77C', 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, eg);
 
         const P = 0.85;
         const rects = GROUPS.map(g => {
