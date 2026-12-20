@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>รายงานความพร้อมระบบ TCS · รถไฟฟ้าสายสีแดง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9; --surface: #fff; --surface-alt: #f8fafc; --border: #e2e8f0; --border-strong: #cbd5e1;
+      --ink: #0f172a; --ink-2: #334155; --muted: #64748b;
+      --brand: #1e40af; --brand-soft: #eff6ff;
+      --ok: #16a34a; --ok-soft: #f0fdf4; --rem: #d97706; --rem-soft: #fffbeb; --bad: #dc2626; --bad-soft: #fef2f2;
+      --radius: 10px; --shadow: 0 4px 12px rgba(15, 23, 42, .07);
+      --font: 'Sarabun', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--ink); font-size: 15px; }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; }
+    a { color: var(--brand); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 8px; padding: 8px 14px; border: 1px solid var(--border-strong); background: #fff; color: var(--ink); cursor: pointer; font-weight: 600; text-decoration: none; white-space: nowrap; }
+    .btn:hover { background: var(--surface-alt); }
+    .btn:disabled { opacity: .55; cursor: default; }
+    .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-danger { background: var(--bad); color: #fff; border-color: var(--bad); }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .btn-ok:hover { background: #15803d; }
+    .btn-sm { padding: 5px 10px; font-size: 13px; }
+    .input, .select, textarea.input { border: 1px solid var(--border-strong); border-radius: 8px; padding: 8px 10px; background: #fff; color: var(--ink); width: 100%; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); padding: 18px 20px; margin-bottom: 18px; }
+    .card h3 { margin: 0 0 4px; font-size: 18px; }
+    .sub { color: var(--muted); font-size: 13px; margin: 0; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+    .p-ok { background: var(--ok-soft); color: var(--ok); } .p-bad { background: var(--bad-soft); color: var(--bad); }
+    .p-rem { background: var(--rem-soft); color: #b45309; } .p-gray { background: #f1f5f9; color: var(--ink-2); }
+    .p-blue { background: var(--brand-soft); color: var(--brand); }
+    .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 6px; background: #f1f5f9; border: 1px solid var(--border-strong); white-space: nowrap; }
+
+    /* header + nav */
+    .app-header { background: #0f172a; color: #fff; position: sticky; top: 0; z-index: 40; }
+    .header-inner { max-width: 1440px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 14px; }
+    .logo { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, #dc2626, #991b1b); display: grid; place-items: center; font-size: 20px; flex: none; }
+    .title { flex: 1; min-width: 0; }
+    .title h1 { margin: 0; font-size: 18px; line-height: 1.3; }
+    .title p { margin: 0; font-size: 12.5px; color: #94a3b8; }
+    .hdr-actions { display: flex; gap: 8px; align-items: center; }
+    .hdr-actions .btn { background: #1e293b; color: #fff; border-color: #334155; }
+    .hdr-actions .btn:hover { background: #334155; }
+    .hdr-actions .btn-danger { background: var(--bad); border-color: var(--bad); }
+    .user-badge { font-size: 13px; color: #cbd5e1; white-space: nowrap; }
+    .role-pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #1e40af; margin-left: 6px; color: #fff; }
+    .role-pill.tech { background: #0f766e; } .role-pill.viewer { background: #475569; }
+    .nav { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 64px; z-index: 30; }
+    .nav-inner { max-width: 1440px; margin: 0 auto; padding: 0 24px; display: flex; gap: 4px; overflow-x: auto; }
+    .nav-tab { border: 0; background: none; padding: 13px 14px; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
+    .nav-tab.active { color: var(--brand); border-bottom-color: var(--brand); }
+    .nav-tab .cnt { font-size: 11.5px; background: var(--bad); color: #fff; border-radius: 999px; padding: 1px 7px; }
+    main { max-width: 1440px; margin: 0 auto; padding: 20px 24px 40px; }
+    .view { display: none; } .view.active { display: block; }
+
+    /* map */
+    .summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(240px, 1.4fr); gap: 12px; margin-bottom: 18px; }
+    .kpi { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; cursor: pointer; text-align: left; }
+    .kpi.active { outline: 2px solid var(--brand); }
+    .kpi .k { font-size: 12.5px; color: var(--muted); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .kpi .v { font-size: 24px; font-weight: 700; margin-top: 2px; }
+    .search { position: relative; display: flex; align-items: center; }
+    .search input { padding-left: 34px; min-height: 44px; height: 100%; }
+    .search span { position: absolute; left: 11px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
+    .chip { border: 1px solid var(--border-strong); background: #fff; border-radius: 8px; padding: 4px 9px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .chip.sel { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .chip.dim { opacity: .35; }
+    .yard-wrap { border: 1px solid var(--border); border-radius: 12px; overflow: auto; background: #e8edf2; }
+    #yardSvg { display: block; width: 100%; height: auto; min-width: 960px; user-select: none; }
+    #yardSvg .car, #yardSvg .badge-t { cursor: pointer; }
+    #yardSvg .train:hover .car-body { filter: brightness(1.05); }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--ink-2); margin-top: 10px; align-items: center; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+    .detail-top { display: flex; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+    .detail-top .grow { flex: 1; min-width: 220px; }
+    .cars { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0 10px; }
+    .car-btn { border: 1px solid var(--border-strong); background: #fff; border-radius: 10px; padding: 7px 12px; cursor: pointer; text-align: left; line-height: 1.25; position: relative; }
+    .car-btn b { display: block; font-size: 15px; } .car-btn small { color: var(--muted); font-size: 12px; }
+    .car-btn.sel { border-color: var(--brand); background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand); }
+    .car-btn .nf { position: absolute; top: -7px; right: -7px; color: #fff; border-radius: 999px; font-size: 11px; font-weight: 700; padding: 1px 6px; }
+    .car-wrap { border: 1px solid var(--border); border-radius: 12px; background: #fbfcfd; overflow-x: auto; }
+    #carSvg { display: block; width: 100%; min-width: 820px; height: auto; }
+    #carSvg .eq { cursor: pointer; }
+    #carSvg.photo { min-width: 1100px; }
+    .eq-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 6px; margin-top: 12px; }
+    .eq-item { border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: 13px; cursor: pointer; background: #fff; display: flex; align-items: center; gap: 7px; text-align: left; }
+    .eq-item .n { margin-left: auto; font-size: 11px; color: var(--muted); font-weight: 700; }
+    .eq-item.bad { border-color: #fca5a5; background: var(--bad-soft); color: #991b1b; font-weight: 600; }
+    .eq-item.rem { border-color: #fcd34d; background: var(--rem-soft); color: #92400e; font-weight: 600; }
+    .eq-item.sel { box-shadow: 0 0 0 2px var(--brand); }
+    .pos-panel { margin-top: 12px; border: 1px solid var(--border-strong); border-radius: 12px; padding: 14px 16px; background: #fff; display: none; }
+    .pos-panel.open { display: block; }
+    .pos-panel h4 { margin: 0 0 4px; font-size: 16px; }
+    .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+    .grid2 > * { min-width: 0; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 12.5px; color: var(--muted); font-weight: 700; background: var(--surface-alt); white-space: nowrap; }
+    td.num, th.num { text-align: right; }
+    .empty { color: var(--muted); text-align: center; padding: 18px; }
+    .tbl-wrap { overflow-x: auto; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 12px; }
+    .filters .select, .filters .input { width: auto; min-width: 140px; }
+
+    /* report */
+    .rep-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+    .rk { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .rk .k { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .rk .v { font-size: 22px; font-weight: 700; }
+    .heat { width: auto; border-collapse: separate; border-spacing: 2px; font-size: 11px; }
+    .heat th, .heat td { padding: 0; border: 0; background: none; text-align: center; }
+    .heat th { color: var(--muted); font-weight: 600; min-width: 18px; }
+    .heat td.c { width: 18px; height: 18px; border-radius: 3px; background: #bbf7d0; }
+    .heat td.c.x { background: #ef4444; } .heat td.c.r { background: #f59e0b; } .heat td.c.f { background: #f1f5f9; }
+    .heat td.t { text-align: left; padding-right: 6px; font-weight: 700; white-space: nowrap; }
+    .heat td.p { padding-left: 8px; font-weight: 700; text-align: right; white-space: nowrap; }
+    .bar { height: 8px; border-radius: 4px; background: #e2e8f0; overflow: hidden; min-width: 80px; }
+    .bar i { display: block; height: 100%; background: var(--ok); }
+    .rep-section { margin-top: 22px; }
+    .ready-box { margin-top: 16px; border: 1px solid #bbf7d0; background: #f0fdf4; border-radius: 12px; padding: 16px 18px; break-inside: avoid; }
+    .ready-box h4 { margin: 0 0 2px; font-size: 16px; }
+    .ready-top { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+    .ready-big { font-size: 40px; font-weight: 700; color: var(--ok); line-height: 1; }
+    .ready-big small { font-size: 18px; color: var(--ink-2); font-weight: 600; }
+    .ready-stats { display: flex; gap: 10px; flex-wrap: wrap; }
+    .ready-stats .rk { background: #fff; min-width: 150px; }
+    .ready-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; margin: 10px 0 4px; }
+    .rt { border-radius: 8px; padding: 6px 8px; font-weight: 700; font-size: 13px; border: 1px solid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .rt small { display: block; font-weight: 600; font-size: 11px; }
+    .rt.ok { background: #fff; border-color: #86efac; color: #166534; }
+    .rt.fix { background: #dcfce7; border-color: #22c55e; color: #166534; }
+    .rt.no { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+    .rep-section h4 { margin: 0 0 8px; font-size: 16px; }
+    .train-block { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px; overflow: hidden; break-inside: avoid; }
+    .train-block .hd { background: var(--surface-alt); padding: 8px 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-weight: 700; }
+
+    /* modal */
+    .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, .5); display: none; align-items: flex-start; justify-content: center; z-index: 80; padding: 30px 12px; overflow-y: auto; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #fff; border-radius: 14px; width: 100%; max-width: 620px; box-shadow: 0 20px 50px rgba(0, 0, 0, .25); }
+    .modal-hd { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; gap: 10px; }
+    .modal-hd h3 { margin: 0; font-size: 17px; }
+    .modal-bd { padding: 16px 20px; }
+    .modal-ft { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .res-opts { display: grid; gap: 6px; }
+    .res-opt { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--border-strong); border-radius: 10px; padding: 9px 12px; cursor: pointer; }
+    .res-opt input { margin-top: 4px; }
+    .res-opt b { display: block; font-size: 14px; } .res-opt small { color: var(--muted); font-size: 12.5px; }
+    .res-opt.on { border-color: var(--brand); background: var(--brand-soft); }
+    .res-opt.hidden { display: none; }
+    .err { color: var(--bad); font-size: 13px; margin-top: 6px; min-height: 1em; }
+
+    /* login */
+    .screen { min-height: 100vh; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .login-card { width: 100%; max-width: 400px; background: #fff; border-radius: 16px; box-shadow: var(--shadow); padding: 28px; border: 1px solid var(--border); }
+    .login-card h2 { margin: 12px 0 4px; font-size: 20px; }
+    .login-card label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+    .msg { margin-top: 14px; font-size: 13.5px; border-radius: 8px; padding: 9px 12px; display: none; }
+    .msg.show { display: block; } .msg.error { background: var(--bad-soft); color: #991b1b; }
+    .msg.warn { background: var(--rem-soft); color: #92400e; } .msg.info { background: var(--brand-soft); color: var(--brand); }
+    #yardTip { position: fixed; z-index: 90; display: none; pointer-events: none; background: #0f172a; color: #fff; font-size: 13px; line-height: 1.5; padding: 7px 11px; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.25); white-space: nowrap; }
+    #toastHost { position: fixed; right: 16px; bottom: 16px; z-index: 100; display: flex; flex-direction: column; gap: 8px; }
+    .toast { background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 14px; box-shadow: var(--shadow); max-width: 380px; transition: opacity .3s; }
+    .toast.success { background: #15803d; } .toast.error { background: #b91c1c; } .toast.warn { background: #b45309; }
+    .toast.hide { opacity: 0; }
+    .print-only { display: none; }
+
+    @media (max-width: 1000px) { .rep-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 900px) {
+      .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .summary .search { grid-column: 1 / -1; }
+      .grid2 { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .header-inner { padding: 10px 12px; gap: 10px; }
+      .title p, .hide-sm { display: none; }
+      .title h1 { font-size: 15px; }
+      .nav { top: 60px; } .nav-inner { padding: 0 8px; }
+      main { padding: 12px 10px 30px; }
+      .card { padding: 14px 12px; }
+      .kpi .v { font-size: 20px; }
+      .rep-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .row2, .row3 { grid-template-columns: 1fr; }
+      #yardSvg { min-width: 900px; }
+    }
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      body { background: #fff; font-size: 12px; }
+      .app-header, .nav, .no-print, #toastHost, .view:not(#view-report) { display: none !important; }
+      #view-report { display: block !important; }
+      main { padding: 0; max-width: none; }
+      .card { box-shadow: none; border: 0; padding: 0; }
+      .print-only { display: block; }
+      .heat td.c { width: 12px; height: 12px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .rk, .bar i, .pill, .train-block .hd { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="screen" id="bootScreen" style="display:flex;"><div class="sub">กำลังโหลด...</div></div>
+
+  <div class="screen" id="loginScreen">
+    <div class="login-card">
+      <div class="logo">🚆</div>
+      <h2>รายงานความพร้อมระบบ TCS</h2>
+      <p class="sub">รถไฟฟ้าสายสีแดง · Train-borne Communication System</p>
+      <div class="real-login">
+        <label for="loginEmail">อีเมล</label>
+        <input id="loginEmail" class="input" type="email" autocomplete="username">
+        <label for="loginPassword">รหัสผ่าน</label>
+        <input id="loginPassword" class="input" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+        <button class="btn btn-primary" id="btnLogin" style="width:100%;margin-top:18px;" onclick="doLogin()">เข้าสู่ระบบ</button>
+      </div>
+      <div id="demoBox" style="display:none;margin-top:16px;">
+        <div class="msg show info" style="margin:0 0 12px;">🧪 หน้าตัวอย่าง — ข้อมูลสมมติ ไม่ได้เชื่อมฐานข้อมูลจริง บันทึกได้แต่จะหายเมื่อรีเฟรช</div>
+        <p class="sub" style="margin-bottom:8px;font-weight:600;color:var(--ink-2)">เลือกบทบาทเพื่อทดลองใช้งาน</p>
+        <div style="display:grid;gap:8px;">
+          <button class="btn btn-primary" onclick="demoLogin('admin@demo')">👑 ผู้ดูแลระบบ — ทำได้ทุกอย่าง</button>
+          <button class="btn" onclick="demoLogin('tech@demo')">🔧 ช่าง — แจ้งเสีย / ปิดงาน</button>
+          <button class="btn" onclick="demoLogin('view@demo')">👁️ ดูอย่างเดียว — ผัง / รายงาน</button>
+        </div>
+      </div>
+      <div class="msg" id="loginMsg"></div>
+    </div>
+  </div>
+
+  <div id="app" style="display:none;">
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="logo">🚆</div>
+        <div class="title">
+          <h1>รายงานความพร้อมระบบ TCS · รถไฟฟ้าสายสีแดง</h1>
+          <p>อุปกรณ์เสียแม้ 1 ตำแหน่ง = ขบวนนั้นไม่พร้อมใช้งาน <span id="demoBanner" style="display:none;background:#f59e0b;color:#111;border-radius:6px;padding:1px 8px;font-weight:700;margin-left:6px;">โหมดตัวอย่าง · ข้อมูลสมมติ</span></p>
+        </div>
+        <div class="hdr-actions">
+          <span class="user-badge hide-sm"><span id="userName"></span><span class="role-pill" id="rolePill"></span></span>
+          <a class="btn btn-sm portal-link" href="index.html" title="กลับหน้าหลัก / Home" style="text-decoration:none;">🏠<span class="hide-sm"> หน้าหลัก</span></a>
+          <button class="btn btn-sm" onclick="openPwModal()" title="เปลี่ยนรหัสผ่าน">🔑<span class="hide-sm"> รหัสผ่าน</span></button>
+          <button class="btn btn-sm btn-danger" onclick="doLogout()">ออก<span class="hide-sm">จากระบบ</span></button>
+        </div>
+      </div>
+    </header>
+    <nav class="nav">
+      <div class="nav-inner">
+        <button class="nav-tab active" data-tab="map" onclick="switchTab('map')">🗺️ ผังขบวน</button>
+        <button class="nav-tab" data-tab="log" onclick="switchTab('log')">📋 บันทึกเหตุเสีย <span class="cnt" id="navOpen" style="display:none"></span></button>
+        <button class="nav-tab" data-tab="report" onclick="switchTab('report')">📊 รายงานประจำเดือน</button>
+        <button class="nav-tab" data-tab="catalog" onclick="switchTab('catalog')">📘 รายการอุปกรณ์</button>
+        <button class="nav-tab" data-tab="users" id="navUsers" onclick="switchTab('users')" style="display:none;">👥 ผู้ใช้งาน</button>
+      </div>
+    </nav>
+
+    <main>
+      <!-- ===================== ผังขบวน ===================== -->
+      <section class="view active" id="view-map">
+        <div class="summary">
+          <button class="kpi" data-f="ALL" onclick="setFilter('ALL')"><div class="k">ขบวนทั้งหมด</div><div class="v">25</div></button>
+          <button class="kpi" data-f="ok" onclick="setFilter('ok')"><div class="k"><i class="dot" style="background:var(--ok)"></i>พร้อมใช้งาน</div><div class="v" id="kOk">0</div></button>
+          <button class="kpi" data-f="down" onclick="setFilter('down')"><div class="k"><i class="dot" style="background:var(--bad)"></i>ไม่พร้อมใช้งาน</div><div class="v" id="kDown">0</div></button>
+          <div class="kpi" style="cursor:default"><div class="k">รายการค้าง (เสีย / ถูกถอด)</div><div class="v"><span id="kFault" style="color:var(--bad)">0</span> / <span id="kRem" style="color:var(--rem)">0</span></div></div>
+          <label class="search"><span>🔍</span><input class="input" id="searchBox" placeholder="ค้นหาขบวนหรือเลข CAR เช่น T05, 5, 1053" oninput="onSearch(this.value)"></label>
+        </div>
+        <div class="card">
+          <h3>🗺️ ผังลานจอดขบวนรถ (Train Parking Yard)</h3>
+          <p class="sub">แตะที่ขบวนหรือ CAR เพื่อดูสถานะอุปกรณ์ TCS — สีป้ายหมายเลขบอกความพร้อมของขบวน</p>
+          <div class="chips" id="chips"></div>
+          <div class="yard-wrap"><svg id="yardSvg" viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ผังลานจอด 25 ขบวน"></svg></div>
+          <div class="legend">
+            <span><i class="dot" style="background:var(--ok)"></i>พร้อมใช้งาน</span>
+            <span><i class="dot" style="background:var(--bad)"></i>ไม่พร้อม — มีอุปกรณ์เสีย</span>
+            <span><i class="dot" style="background:var(--rem)"></i>ไม่พร้อม — อุปกรณ์ถูกถอดไปใช้ขบวนอื่น</span>
+          </div>
+        </div>
+
+        <div class="card" id="detailCard">
+          <div class="detail-top">
+            <div class="grow"><h3 id="dTitle">เลือกขบวนจากผังด้านบน</h3><p class="sub" id="dSub"></p></div>
+          </div>
+          <div id="dBody" style="display:none;">
+            <div class="cars" id="carBtns"></div>
+            <div class="car-wrap"><svg id="carSvg" viewBox="-72 -48 1504 316" xmlns="http://www.w3.org/2000/svg"></svg></div>
+            <details id="eqLegendBox" style="margin-top:10px;"><summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--ink-2);">คำอธิบายสัญลักษณ์อุปกรณ์</summary><div class="legend" id="eqLegend"></div></details>
+            <div class="pos-panel" id="posPanel"></div>
+            <div class="eq-list" id="eqList"></div>
+          </div>
+        </div>
+        <div class="grid2" id="lowerGrid" style="display:none;">
+          <div class="card">
+            <h3>⚠️ รายการค้างของขบวนนี้</h3>
+            <div class="tbl-wrap" style="margin-top:10px;"><table><thead><tr><th>CAR</th><th>อุปกรณ์</th><th>อาการ</th><th>แจ้งเมื่อ</th></tr></thead><tbody id="openBody"></tbody></table></div>
+          </div>
+          <div class="card">
+            <h3>🕘 ประวัติล่าสุดของขบวนนี้</h3>
+            <div class="tbl-wrap" style="margin-top:10px;"><table><thead><tr><th>วันที่</th><th>CAR / อุปกรณ์</th><th>การแก้ไข</th></tr></thead><tbody id="recentBody"></tbody></table></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== บันทึกเหตุเสีย ===================== -->
+      <section class="view" id="view-log">
+        <div class="card">
+          <h3>📋 บันทึกเหตุเสีย (Fault Log)</h3>
+          <p class="sub">ทุกครั้งที่อุปกรณ์เสีย / ถูกถอดไปใช้ และวิธีแก้ไข — แตะแถวเพื่อไปที่ตำแหน่งบนผัง</p>
+          <div class="filters">
+            <select class="select" id="fMonth" onchange="renderLog()"></select>
+            <select class="select" id="fTrain" onchange="renderLog()"></select>
+            <select class="select" id="fStatus" onchange="renderLog()">
+              <option value="ALL">ทุกสถานะ</option><option value="open">ค้างอยู่</option><option value="closed">ปิดงานแล้ว</option>
+            </select>
+            <select class="select" id="fRes" onchange="renderLog()"></select>
+            <select class="select" id="fType" onchange="renderLog()"></select>
+            <input class="input" id="fText" placeholder="ค้นหา อาการ / WO / Serial / ชื่อ" oninput="renderLog()" style="flex:1;min-width:180px;">
+            <button class="btn btn-sm" onclick="exportLogCsv()">⬇ CSV</button>
+          </div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>#</th><th>แจ้งเสีย</th><th>ขบวน / CAR</th><th>อุปกรณ์</th><th>อาการ</th><th>สถานะ / การแก้ไข</th><th>ที่มาอุปกรณ์</th><th>ปิดงาน</th><th class="num">ใช้เวลา</th><th class="no-print"></th></tr></thead>
+            <tbody id="logBody"></tbody>
+          </table></div>
+          <p class="sub" id="logCount" style="margin-top:8px;"></p>
+        </div>
+      </section>
+
+      <!-- ===================== รายงานประจำเดือน ===================== -->
+      <section class="view" id="view-report">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start;">
+            <div>
+              <h3 id="repTitle">📊 รายงานความพร้อมระบบ TCS ประจำเดือน</h3>
+              <p class="sub" id="repSub"></p>
+            </div>
+            <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select class="select" id="repMonth" style="width:auto" onchange="renderReport()"></select>
+              <button class="btn" onclick="window.print()">🖨 พิมพ์ / PDF</button>
+              <button class="btn" onclick="exportReportCsv()">⬇ CSV</button>
+            </div>
+          </div>
+          <div class="ready-box" id="repReady"></div>
+          <h4 style="margin:22px 0 0;font-size:16px;">สถิติความพร้อมรายวัน (นับรวมช่วงที่เสีย)</h4>
+          <div class="rep-kpis" id="repKpis"></div>
+
+          <div class="rep-section">
+            <h4>ปฏิทินความพร้อมรายขบวน</h4>
+            <p class="sub" style="margin-bottom:8px;">วันใดมีอุปกรณ์ TCS เสียหรือถูกถอดค้างอยู่ช่วงใดช่วงหนึ่งของวัน นับขบวนนั้นไม่พร้อมทั้งวัน</p>
+            <div class="tbl-wrap"><table class="heat" id="heat"></table></div>
+            <div class="legend"><span><i class="dot" style="background:#bbf7d0;border-radius:3px"></i>พร้อม</span><span><i class="dot" style="background:#ef4444;border-radius:3px"></i>ไม่พร้อม (อุปกรณ์เสีย)</span><span><i class="dot" style="background:#f59e0b;border-radius:3px"></i>ไม่พร้อม (ถูกถอดไปใช้)</span><span><i class="dot" style="background:#f1f5f9;border-radius:3px;border:1px solid #e2e8f0"></i>ยังไม่ถึงวัน</span></div>
+          </div>
+
+          <div class="grid2 rep-section">
+            <div>
+              <h4>ความพร้อมแยกตามขบวน</h4>
+              <div class="tbl-wrap"><table><thead><tr><th>ขบวน</th><th id="repStCol">สถานะ</th><th class="num">วันไม่พร้อม</th><th>ความพร้อม</th><th class="num">เสียใหม่</th><th class="num">ปิดงาน</th><th class="num">ค้าง</th></tr></thead><tbody id="repTrains"></tbody></table></div>
+            </div>
+            <div>
+              <h4>วิธีแก้ไข / ที่มาของอุปกรณ์ (งานที่ปิดในเดือน)</h4>
+              <div class="tbl-wrap"><table><thead><tr><th>วิธีแก้ไข</th><th class="num">ครั้ง</th><th class="num">%</th></tr></thead><tbody id="repRes"></tbody></table></div>
+              <h4 style="margin-top:18px;">อุปกรณ์ที่เสียแยกตามชนิด (แจ้งในเดือน)</h4>
+              <div class="tbl-wrap"><table><thead><tr><th>ชนิดอุปกรณ์</th><th class="num">ครั้ง</th></tr></thead><tbody id="repTypes"></tbody></table></div>
+            </div>
+          </div>
+
+          <div class="rep-section">
+            <h4>ตำแหน่งที่เสียซ้ำ (สถิติสะสมทั้งหมด)</h4>
+            <div class="tbl-wrap"><table><thead><tr><th>ขบวน</th><th>CAR</th><th>อุปกรณ์ / ตำแหน่ง</th><th class="num">เสียในเดือนนี้</th><th class="num">เสียสะสม</th><th>ครั้งล่าสุด</th></tr></thead><tbody id="repRepeat"></tbody></table></div>
+          </div>
+
+          <div class="rep-section">
+            <h4>รายการอุปกรณ์ที่เสีย แยกตามขบวน</h4>
+            <div id="repByTrain"></div>
+          </div>
+          <p class="sub print-only" id="repPrinted" style="margin-top:16px;"></p>
+        </div>
+      </section>
+
+      <!-- ===================== รายการอุปกรณ์ ===================== -->
+      <section class="view" id="view-catalog">
+        <div class="card">
+          <h3>📘 รายการอุปกรณ์ระบบ TCS</h3>
+          <p class="sub">ข้อมูลจากไฟล์ TCS_Equipment.xlsx · จำนวนต่อ CAR ใช้วาดผังและตรวจตำแหน่งที่แจ้งเสีย · แตะแถวเพื่อดูบันทึกเหตุเสียของอุปกรณ์ชนิดนั้น</p>
+          <div class="tbl-wrap" style="margin-top:12px;"><table>
+            <thead><tr><th>รหัสอุปกรณ์</th><th>ชื่อรายละเอียด</th><th>ตำแหน่งและจำนวน</th><th class="num">ขบวน 6 CAR</th><th class="num">ขบวน 4 CAR</th><th class="num">ทั้งหมด 25 ขบวน</th><th class="num">ค้างอยู่</th><th class="num">เสียสะสม</th></tr></thead>
+            <tbody id="catBody"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- ===================== ผู้ใช้งาน ===================== -->
+      <section class="view" id="view-users">
+        <div class="card">
+          <h3>👥 ผู้ใช้งานและสิทธิ์</h3>
+          <p class="sub">ดูอย่างเดียว = ดูผังและรายงาน · ช่าง = แจ้งเสีย / ปิดงานได้ · ผู้ดูแลระบบ = ทุกอย่าง รวมถึงลบรายการและจัดการผู้ใช้</p>
+          <div class="tbl-wrap" style="margin-top:12px;"><table><thead><tr><th>ชื่อ</th><th>อีเมล</th><th>สิทธิ์</th><th>อนุมัติใช้งาน</th><th></th></tr></thead><tbody id="usersBody"></tbody></table></div>
+          <p class="sub" style="margin-top:12px;">เพิ่มผู้ใช้ใหม่: Supabase › Authentication › Users › <b>Add user</b> (ติ๊ก Auto Confirm User) แล้วกลับมาอนุมัติและกำหนดสิทธิ์ที่หน้านี้</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- แจ้งเสีย -->
+  <div class="modal-bg" id="reportModal">
+    <div class="modal">
+      <div class="modal-hd"><h3>⚠️ แจ้งอุปกรณ์เสีย</h3><button class="btn btn-sm" onclick="closeModal('reportModal')">✕</button></div>
+      <div class="modal-bd">
+        <p class="sub" id="rmPos" style="font-size:14px;color:var(--ink);margin-bottom:12px;"></p>
+        <div class="field"><label>อาการเสีย *</label><textarea class="input" id="rmSymptom" rows="2" placeholder="เช่น ไม่มีเสียงประกาศ / จอดับ / กดเรียกแล้วไม่ติด"></textarea></div>
+        <div class="field"><label>วันเวลาที่พบ</label><input class="input" type="datetime-local" id="rmAt"></div>
+        <div class="err" id="rmErr"></div>
+      </div>
+      <div class="modal-ft"><button class="btn" onclick="closeModal('reportModal')">ยกเลิก</button><button class="btn btn-danger" id="rmSave" onclick="saveReport()">บันทึกแจ้งเสีย</button></div>
+    </div>
+  </div>
+
+  <!-- ปิดงาน -->
+  <div class="modal-bg" id="closeModal">
+    <div class="modal">
+      <div class="modal-hd"><h3>✔ ปิดงาน / บันทึกการแก้ไข</h3><button class="btn btn-sm" onclick="closeModal('closeModal')">✕</button></div>
+      <div class="modal-bd">
+        <p class="sub" id="cmPos" style="font-size:14px;color:var(--ink);margin-bottom:12px;"></p>
+        <div class="field"><label>วิธีแก้ไข *</label>
+          <div class="res-opts" id="cmOpts">
+            <label class="res-opt" data-r="fixed"><input type="radio" name="cmRes" value="fixed"><span><b>🔧 ซ่อมได้ ไม่ต้องเปลี่ยนอุปกรณ์</b><small>เช่น รีเซ็ต ขันขั้วต่อ เปลี่ยนสาย/ฟิวส์ ปรับตั้งค่า</small></span></label>
+            <label class="res-opt" data-r="new"><input type="radio" name="cmRes" value="new"><span><b>📦 เปลี่ยนของใหม่จากคลัง</b><small>ต้องระบุหมายเลข Work Order ที่เบิก</small></span></label>
+            <label class="res-opt" data-r="repaired"><input type="radio" name="cmRes" value="repaired"><span><b>♻️ เปลี่ยนด้วยของที่ซ่อมแล้ว</b><small>อุปกรณ์ที่ส่งซ่อมกลับมาใช้งานได้</small></span></label>
+            <label class="res-opt" data-r="cannibal"><input type="radio" name="cmRes" value="cannibal"><span><b>🔁 ถอดจากขบวนอื่นมาใช้ก่อน</b><small>ตำแหน่งต้นทางจะขึ้นว่า "ถูกถอดไปใช้" และขบวนนั้นไม่พร้อมจนกว่าจะใส่คืน</small></span></label>
+            <label class="res-opt" data-r="returned"><input type="radio" name="cmRes" value="returned"><span><b>↩️ ได้อุปกรณ์เดิมคืน</b><small>ใส่อุปกรณ์ตัวเดิมกลับเข้าตำแหน่งนี้</small></span></label>
+          </div>
+        </div>
+        <div class="field" id="cmWoField"><label id="cmWoLabel">หมายเลข Work Order</label><input class="input" id="cmWo" placeholder="เช่น WO-2569-0123"></div>
+        <div class="field" id="cmSrcField" style="display:none;"><label>ถอดมาจาก (อุปกรณ์ชนิดเดียวกันที่ยังใช้งานได้) *</label>
+          <div class="row3">
+            <select class="select" id="cmSrcTrain" onchange="fillSrcCars()"></select>
+            <select class="select" id="cmSrcCar" onchange="fillSrcEquip()"></select>
+            <select class="select" id="cmSrcEquip"></select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Serial ตัวที่ถอดออก</label><input class="input" id="cmSerialOut" placeholder="ถ้ามี"></div>
+          <div class="field"><label>Serial ตัวที่ใส่เข้า</label><input class="input" id="cmSerialIn" placeholder="ถ้ามี"></div>
+        </div>
+        <div class="field"><label>รายละเอียดการแก้ไข</label><input class="input" id="cmNote" placeholder="เช่น เปลี่ยนสายสัญญาณ / รีบูต CCU แล้วใช้งานได้"></div>
+        <div class="field"><label>วันเวลาที่แก้ไขเสร็จ</label><input class="input" type="datetime-local" id="cmAt"></div>
+        <div class="err" id="cmErr"></div>
+      </div>
+      <div class="modal-ft"><button class="btn" onclick="closeModal('closeModal')">ยกเลิก</button><button class="btn btn-ok" id="cmSave" onclick="saveClose()">บันทึกปิดงาน</button></div>
+    </div>
+  </div>
+
+  <!-- เปลี่ยนรหัสผ่าน -->
+  <div class="modal-bg" id="pwModal">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-hd"><h3>🔑 เปลี่ยนรหัสผ่าน</h3><button class="btn btn-sm" onclick="closeModal('pwModal')">✕</button></div>
+      <div class="modal-bd">
+        <div class="field"><label>รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)</label><input class="input" type="password" id="pw1" autocomplete="new-password"></div>
+        <div class="field"><label>ยืนยันรหัสผ่านใหม่</label><input class="input" type="password" id="pw2" autocomplete="new-password"></div>
+        <div class="err" id="pwErr"></div>
+      </div>
+      <div class="modal-ft"><button class="btn" onclick="closeModal('pwModal')">ยกเลิก</button><button class="btn btn-primary" onclick="savePw()">บันทึก</button></div>
+    </div>
+  </div>
+  <div id="toastHost"></div>
+  <div id="yardTip" role="tooltip"></div>
+
+  <script>
+    // =====================================================================
+    //  ตั้งค่า: การเชื่อมต่อ Supabase อ่านจากไฟล์ config.js (ใช้ร่วมกันทุกระบบ)
+    // =====================================================================
+    //  ปกติใส่ค่าในไฟล์ config.js จุดเดียว (ใช้ร่วมกับหน้าหลักและระบบคลังอะไหล่)
+    const APP_CFG = window.APP_CONFIG || {};
+    const SUPABASE_URL = APP_CFG.SUPABASE_URL || '';
+    const SUPABASE_ANON_KEY = APP_CFG.SUPABASE_ANON_KEY || '';
+    const IDLE_TIMEOUT_MIN = APP_CFG.IDLE_TIMEOUT_MIN || 30;
+    const MAX_SESSION_HOURS = APP_CFG.MAX_SESSION_HOURS || 12;
+    const PORTAL_URL = 'index.html';   // หน้าหลัก (Login รวม) — ถ้าเว้นว่าง หน้านี้จะใช้หน้า Login ของตัวเอง
+    const DEMO_MODE = false;       // true = หน้าตัวอย่าง ใช้ข้อมูลสมมติในเบราว์เซอร์ ไม่เชื่อมฐานข้อมูล
+
+    // ===== ขบวน / CAR =====
+    const TRAINS = Array.from({ length: 25 }, (_, i) => {
+      const n = i + 1, no = 'T' + String(n).padStart(2, '0'), six = n <= 15;
+      const cars = six ? [1, 2, 3, 4, 5, 6].map(c => `1${String(n).padStart(2, '0')}${c}`)
+                       : [1, 2, 3, 4].map(c => `2${String(n - 15).padStart(2, '0')}${c}`);
+      return { n, no, six, cars };
+    });
+    const TRAIN_BY_NO = Object.fromEntries(TRAINS.map(t => [t.no, t]));
+    const CAR_INFO = {};
+    TRAINS.forEach(t => t.cars.forEach((c, i) => { CAR_INFO[c] = { t, idx: i }; }));
+    const ORIENT = { 6: ['C', 'M', 'M', 'MR', 'MR', 'CR'], 4: ['C', 'M', 'M', 'CR'] };   // ตามใบตรวจ Train Check TCS
+
+    // ===== รายการอุปกรณ์ TCS (จากไฟล์ TCS_Equipment.xlsx) + ตำแหน่งตามใบตรวจ Train Check TCS =====
+    //  cab = จำนวนต่อ CAR หัวขบวน (CAR แรก/CAR สุดท้าย), mid = จำนวนต่อ CAR กลาง
+    const EQ_TYPES = {
+      VCC:  { part: 'TCS-V1525-APT',   name: 'VCC (Vehicle Communication Controller)', short: 'VCC', th: 'ชุดควบคุมการสื่อสารประจำขบวน', where: 'อยู่ที่ CAB ตู้แรกและตู้สุดท้าย ด้านละ 1 ตัว', cab: 1, mid: 0, fill: '#FB923C', stroke: '#C2410C', w: 20, h: 38, label: 'VCC' },
+      TCCP: { part: 'P6105',           name: 'TCCP (Train Communication Control Panel)', short: 'TCCP', th: 'แผงควบคุมการสื่อสาร (ห้องคนขับ)', where: 'อยู่ที่ CAB ตู้แรกและตู้สุดท้าย ด้านละ 1 ตัว', cab: 1, mid: 0, fill: '#FB923C', stroke: '#C2410C', w: 20, h: 36, label: 'TCCP' },
+      PI:   { part: 'PICU-VOIP-BKK',   name: 'Passenger Intercom Unit', short: 'Passenger Intercom', th: 'อินเตอร์คอมผู้โดยสาร', where: 'ตู้ละ 4 ตัว มีทุกตู้', cab: 4, mid: 4, fill: '#FB923C', stroke: '#C2410C', w: 20, h: 20, label: 'PI' },
+      LCD:  { part: 'P6187O',          name: 'PID LCD Display', short: 'PID LCD', th: 'จอแสดงข้อมูลผู้โดยสาร', where: 'ตู้ละ 6 ตัว มีทุกตู้', cab: 6, mid: 6, fill: '#FDE047', stroke: '#CA8A04', w: 50, h: 26, label: 'LCD' },
+      POE:  { part: 'TGPS-9164GT-M12', name: 'PoE Switch (20 ports)', short: 'PoE Switch 20P', th: 'สวิตช์เครือข่าย PoE 20 พอร์ต', where: 'ตู้ละ 1 ตัว ที่ตู้ 2–5 (แบบ 6 ตู้) และตู้ 2–3 (แบบ 4 ตู้)', cab: 0, mid: 1, fill: '#38BDF8', stroke: '#0369A1', w: 38, h: 24, label: 'PoE20' },
+      POEL: { part: 'TGPS-9168GT-M12', name: 'PoE Switch (24 ports)', short: 'PoE Switch 24P', th: 'สวิตช์เครือข่าย PoE 24 พอร์ต', where: 'เฉพาะตู้แรกและตู้สุดท้ายของขบวน ตู้ละ 1 ตัว', cab: 1, mid: 0, fill: '#38BDF8', stroke: '#0369A1', w: 38, h: 24, label: 'PoE24' },
+      SPK:  { part: 'PC-1869',         name: 'PA Speaker', short: 'Speaker', th: 'ลำโพงประกาศ', where: 'ตู้ละ 8 ตัว และที่ CAB ฝั่งละ 1 ตัว', cab: 9, mid: 8, fill: '#FDE047', stroke: '#A16207', w: 24, h: 24, diamond: true, label: 'Spk' },
+      HS:   { part: 'HA-11',           name: 'Handset for TCCP', short: 'Handset', th: 'หูโทรศัพท์ TCCP (ห้องคนขับ)', where: 'ที่ CAB ฝั่งละ 1 ตัว', cab: 1, mid: 0, fill: '#3B82F6', stroke: '#1D4ED8', w: 24, h: 12, label: 'HS' },
+      CCU:  { part: 'HD1525-D-BKK',    name: 'Car Communication Unit (include PID Decoder)', short: 'CCU', th: 'ชุดสื่อสารประจำตู้ + PID Decoder', where: 'ตู้ละ 3 ตัว ทุกขบวน', cab: 3, mid: 3, fill: '#5EEAD4', stroke: '#0F766E', w: 36, h: 26, label: 'CCU' },
+      PSA:  { part: 'RSD-200D-24',     name: 'Power DC/DC Converter 24V', short: 'DC/DC 24V', th: 'ชุดแปลงไฟ DC/DC 24V', where: 'ที่ CAB ฝั่งละ 1 ตัว และตู้ต่างๆ ตู้ละ 2 ตัว', cab: 3, mid: 2, fill: '#F97316', stroke: '#9A3412', w: 30, h: 16, label: '24V' },
+      PSB:  { part: 'RSD-200D-48',     name: 'Power DC/DC Converter 48V', short: 'DC/DC 48V', th: 'ชุดแปลงไฟ DC/DC 48V', where: 'มีติดตั้งทุกตู้ ตู้ละ 1 ตัว', cab: 1, mid: 1, fill: '#EA580C', stroke: '#7C2D12', w: 30, h: 16, label: '48V' },
+      MTR:  { part: 'Motorola Radio',  name: 'Motorola Radio Set', short: 'Motorola Radio', th: 'วิทยุสื่อสาร Motorola (ห้องคนขับ)', where: 'มีที่ CAB ฝั่งละ 1 ตัว', cab: 1, mid: 0, fill: '#D8B4FE', stroke: '#7E22CE', w: 30, h: 16, label: 'MTR' },
+      CMON: { part: 'AXTP56',          name: 'CCTV Video Monitor', short: 'CCTV Monitor', th: 'จอมอนิเตอร์ CCTV (ห้องคนขับ)', where: 'ที่ CAB ฝั่งละ 1 ตัว', cab: 1, mid: 0, fill: '#86EFAC', stroke: '#15803D', w: 30, h: 16, label: 'MON' },
+      CTL:  { part: 'CC5601',          name: 'CCTV Controller', short: 'CCTV Controller', th: 'ชุดควบคุมกล้อง CCTV', where: 'มีที่ CAB ทั้งสองฝั่ง ฝั่งละ 1 ตัว', cab: 1, mid: 0, fill: '#86EFAC', stroke: '#15803D', w: 30, h: 16, label: 'CTL' },
+      NVR:  { part: 'VN5609',          name: 'CCTV Video Recorder', short: 'CCTV Recorder', th: 'เครื่องบันทึกภาพ CCTV', where: 'มีทุกตู้ ตู้ละ 1 ตัว', cab: 1, mid: 1, fill: '#86EFAC', stroke: '#15803D', w: 30, h: 16, label: 'NVR' },
+      CAM:  { part: 'MD8563',          name: 'CCTV Camera', short: 'CCTV Camera', th: 'กล้อง CCTV', where: 'มีที่ CAB ฝั่งละ 1 ตัว และมี 4 ตัวทุกตู้', cab: 5, mid: 4, fill: '#10B981', stroke: '#047857', w: 26, h: 18, dome: true },
+      LEDM: { part: 'FI-THAI',         name: 'LED Module', short: 'LED Module', th: 'ป้าย LED หน้ารถ', where: 'มีที่หัวขบวนหน้ารถไฟ ฝั่งละ 1 ตัว', cab: 1, mid: 0, fill: '#F472B6', stroke: '#BE185D', w: 16, h: 44, label: 'LED' },
+      LEDC: { part: 'THAI-LNP-PIDS',   name: 'LED Controller', short: 'LED Controller', th: 'ชุดควบคุมป้าย LED', where: 'มีที่หัวขบวนหน้ารถไฟ ฝั่งละ 1 ตัว', cab: 1, mid: 0, fill: '#F9A8D4', stroke: '#BE185D', w: 30, h: 16, label: 'LEDC' },
+      RANT: { part: 'Rail Antenna',    name: 'Rail Antenna', short: 'Rail Antenna', th: 'เสาอากาศ Rail Antenna (บนหลังคารถ)', where: 'มีที่หัวขบวนด้านนอกตัวรถ ฝั่งละ 1 ตัว', cab: 1, mid: 0, fill: '#C4B5FD', stroke: '#6D28D9', w: 34, h: 14, label: 'R-ANT' },
+      FTN:  { part: 'Firetide Node',   name: 'P2T Mesh Node', short: 'Mesh Node', th: 'Firetide P2T Mesh Node', where: 'มีที่ CAB ฝั่งละ 1 ตัว', cab: 1, mid: 0, fill: '#A5B4FC', stroke: '#4338CA', w: 30, h: 16, label: 'FTN' },
+      FTA:  { part: 'Firetide Antenna', name: 'P2T Mesh Node Antenna', short: 'Mesh Antenna', th: 'เสาอากาศ Firetide (หน้ารถ)', where: 'มีที่ CAB ฝั่งละ 2 ตัว', cab: 2, mid: 0, fill: '#C7D2FE', stroke: '#4338CA', w: 26, h: 14, label: 'ANT' },
+      PINJ: { part: 'POE Injector',    name: 'PoE Injector for Firetide Node', short: 'PoE Injector', th: 'PoE Injector สำหรับ Firetide Node', where: 'มีที่ CAB ฝั่งละ 1 ตัว', cab: 1, mid: 0, fill: '#7DD3FC', stroke: '#0369A1', w: 26, h: 14, label: 'INJ' }
+    };
+    // [ชนิด, ลำดับ, x, y] พิกัดในกรอบ CAR 1360 × 210 (y < 0 = บนหลังคา, x < 0 = ด้านหน้ารถ)
+    const LAYOUT_CAB = [
+      ['LEDM', 0, 24, 105], ['TCCP', 0, 52, 104], ['HS', 0, 85, 82], ['MTR', 0, 85, 62], ['CMON', 0, 85, 40], ['VCC', 0, 115, 32], ['POEL', 0, 150, 26],
+      ['CTL', 0, 145, 52], ['FTN', 0, 120, 92], ['PINJ', 0, 155, 118], ['LEDC', 0, 60, 150],
+      ['SPK', 9, 98, 112], ['CAM', 5, 112, 158], ['NVR', 0, 150, 176], ['PSA', 3, 150, 196],
+      ['FTA', 1, -34, 72], ['FTA', 2, -34, 138], ['RANT', 0, 100, -26],
+      ['LCD', 1, 240, 24], ['LCD', 2, 695, 22], ['LCD', 3, 1148, 18], ['LCD', 4, 1148, 188], ['LCD', 5, 697, 186], ['LCD', 6, 243, 186],
+      ['PI', 1, 771, 22], ['PI', 2, 1230, 18], ['PI', 3, 619, 186], ['PI', 4, 182, 188],
+      ['SPK', 1, 190, 105], ['SPK', 2, 298, 105], ['SPK', 3, 439, 105], ['SPK', 4, 612, 105], ['SPK', 5, 787, 105], ['SPK', 6, 954, 105], ['SPK', 7, 1126, 105], ['SPK', 8, 1292, 105],
+      ['CCU', 1, 330, 105], ['CCU', 2, 641, 105], ['CCU', 3, 1094, 105],
+      ['CAM', 1, 468, 105], ['CAM', 2, 588, 105], ['CAM', 3, 818, 105], ['CAM', 4, 983, 105],
+      ['PSA', 1, 1335, 34], ['PSA', 2, 1335, 56], ['PSB', 0, 1335, 78]
+    ];
+    const LAYOUT_MID = [
+      ['POE', 0, 80, 28], ['NVR', 0, 124, 28], ['PSA', 1, 80, 50], ['PSA', 2, 124, 50], ['PSB', 0, 102, 72],
+      ['LCD', 1, 213, 26], ['LCD', 2, 670, 23], ['LCD', 3, 1147, 20], ['LCD', 4, 1151, 188], ['LCD', 5, 673, 186], ['LCD', 6, 217, 188],
+      ['PI', 1, 753, 22], ['PI', 2, 1219, 18], ['PI', 3, 614, 188], ['PI', 4, 154, 190],
+      ['SPK', 1, 70, 105], ['SPK', 2, 248, 105], ['SPK', 3, 423, 105], ['SPK', 4, 591, 105], ['SPK', 5, 771, 105], ['SPK', 6, 945, 105], ['SPK', 7, 1122, 105], ['SPK', 8, 1296, 105],
+      ['CCU', 1, 281, 105], ['CCU', 2, 621, 105], ['CCU', 3, 1090, 105],
+      ['CAM', 1, 446, 105], ['CAM', 2, 570, 105], ['CAM', 3, 804, 105], ['CAM', 4, 973, 105]
+    ];
+    const CAR_W = 1360, CAR_H = 210;
+    const TYPE_ORDER = ['VCC', 'TCCP', 'HS', 'POEL', 'POE', 'FTN', 'FTA', 'PINJ', 'RANT', 'LEDM', 'LEDC', 'MTR', 'CMON', 'CTL', 'NVR', 'CAM', 'CCU', 'LCD', 'PI', 'SPK', 'PSA', 'PSB'];
+    const eqCode = (type, n) => n ? `${type}${n}` : type;
+    const eqType = code => code.replace(/\d+$/, '');
+    function eqLabel(code) { const m = /^([A-Z]+?)(\d*)$/.exec(code); return `${EQ_TYPES[m[1]].short}${m[2] ? ' #' + m[2] : ''}`; }
+    function carLayout(car) {
+      const info = CAR_INFO[car], o = ORIENT[info.t.cars.length][info.idx];
+      return { cab: o[0] === 'C', rev: o.endsWith('R'), items: o[0] === 'C' ? LAYOUT_CAB : LAYOUT_MID };
+    }
+    const carIdx = car => CAR_INFO[car].idx + 1;
+
+    const RES = {
+      fixed:    { th: 'ซ่อมได้ ไม่ต้องเปลี่ยนอุปกรณ์', icon: '🔧' },
+      new:      { th: 'เปลี่ยนของใหม่จากคลัง', icon: '📦' },
+      repaired: { th: 'เปลี่ยนด้วยของที่ซ่อมแล้ว', icon: '♻️' },
+      cannibal: { th: 'ถอดจากขบวนอื่นมาใช้', icon: '🔁' },
+      returned: { th: 'ได้อุปกรณ์เดิมคืน', icon: '↩️' }
+    };
+    const ROLE_TH = { admin: 'ผู้ดูแลระบบ', tech: 'ช่าง', viewer: 'ดูอย่างเดียว' };
+    const TH_MONTH = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+
+    // ===== state =====
+    let sb = null, me = null, events = [], profiles = [], channel = null;
+    let activeTab = 'map', filter = 'ALL', searchQ = '', selTrain = null, selCar = null, selEq = null;
+    let openByPos = {}, countByPos = {};
+    let modalEvent = null, modalPos = null, busy = false;
+
+    const $ = id => document.getElementById(id);
+    function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+    const canRecord = () => !!me && me.is_active && (me.role === 'admin' || me.role === 'tech');
+    const isAdmin = () => !!me && me.is_active && me.role === 'admin';
+    function toast(msg, kind = 'info', ms = 3500) {
+      const e = document.createElement('div'); e.className = 'toast ' + kind; e.textContent = msg;
+      $('toastHost').appendChild(e); setTimeout(() => { e.classList.add('hide'); setTimeout(() => e.remove(), 300); }, ms);
+    }
+
+    // ===== เวลา (ยึดเวลาประเทศไทย UTC+7 ไม่ขึ้นกับเครื่อง) =====
+    const OFF = 7 * 3600e3;
+    function bkk(ts) { const d = new Date(new Date(ts).getTime() + OFF); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours(), mi: d.getUTCMinutes() }; }
+    const p2 = n => String(n).padStart(2, '0');
+    function fmtDT(ts) { if (!ts) return '-'; const b = bkk(ts); return `${p2(b.d)}/${p2(b.m)}/${b.y + 543} ${p2(b.h)}:${p2(b.mi)}`; }
+    function fmtD(ts) { if (!ts) return '-'; const b = bkk(ts); return `${p2(b.d)}/${p2(b.m)}/${b.y + 543}`; }
+    function nowLocalInput() { const b = bkk(Date.now()); return `${b.y}-${p2(b.m)}-${p2(b.d)}T${p2(b.h)}:${p2(b.mi)}`; }
+    function inputToIso(v) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v || ''); if (!m) return null;
+      return new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) - OFF).toISOString();
+    }
+    const dayStart = (y, m, d) => Date.UTC(y, m - 1, d) - OFF;
+    function fmtDur(ms) {
+      if (ms == null) return '-';
+      const h = ms / 3600e3;
+      if (h < 1) return Math.max(1, Math.round(ms / 60e3)) + ' นาที';
+      if (h < 48) return h.toFixed(1) + ' ชม.';
+      return (h / 24).toFixed(1) + ' วัน';
+    }
+    const monthKey = ts => { const b = bkk(ts); return `${b.y}-${p2(b.m)}`; };
+    const monthTh = key => { const [y, m] = key.split('-').map(Number); return `${TH_MONTH[m - 1]} ${y + 543}`; };
+    function recentMonths(n) {
+      const b = bkk(Date.now()); const out = [];
+      let y = b.y, m = b.m;
+      for (let i = 0; i < n; i++) { out.push(`${y}-${p2(m)}`); m--; if (m === 0) { m = 12; y--; } }
+      return out;
+    }
+
+    // ===== สถานะจาก log =====
+    function rebuildIndex() {
+      openByPos = {}; countByPos = {};
+      events.forEach(e => {
+        const k = e.car_no + '|' + e.equip_code;
+        if (e.status === 'open') openByPos[k] = e;
+        if (e.kind === 'fault') countByPos[k] = (countByPos[k] || 0) + 1;
+      });
+      const open = events.filter(e => e.status === 'open').length;
+      $('navOpen').textContent = open; $('navOpen').style.display = open ? '' : 'none';
+    }
+    const openOfCar = c => events.filter(e => e.status === 'open' && e.car_no === c);
+    const openOfTrain = t => events.filter(e => e.status === 'open' && e.train_no === t);
+    function trainState(t) {
+      const o = openOfTrain(t);
+      if (!o.length) return 'ok';
+      return o.some(e => e.kind === 'fault') ? 'bad' : 'rem';
+    }
+    const STATE_COLOR = { ok: '#16a34a', bad: '#dc2626', rem: '#d97706' };
+    const STATE_TH = { ok: 'พร้อมใช้งาน', bad: 'ไม่พร้อม — อุปกรณ์เสีย', rem: 'ไม่พร้อม — อุปกรณ์ถูกถอดไปใช้' };
+
+    // =====================================================================
+    //  ผังลานจอด
+    // =====================================================================
+    const NS = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs, parent, text) {
+      const e = document.createElementNS(NS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      if (text != null) e.textContent = text;
+      if (parent) parent.appendChild(e);
+      return e;
+    }
+    const L = { x0: 205, carW: 113, y0: 150, dy: 30.5 }, R = { x0: 1010, carW: 111, y0: 262, dy: 33.5 };
+    const trainGeom = t => t.six ? { x: L.x0, y: L.y0 + (t.n - 1) * L.dy, cw: L.carW, side: 'L' } : { x: R.x0, y: R.y0 + (t.n - 16) * R.dy, cw: R.carW, side: 'R' };
+
+    // ===== ผังลานแบบภาพถ่าย (ไฟล์ tcs_yard.jpg วางไว้โฟลเดอร์เดียวกับหน้านี้) — ถ้าโหลดภาพไม่ได้จะใช้ผังวาดแทน =====
+    const YARD_PHOTO = 'tcs_yard.jpg';
+    let yardMode = YARD_PHOTO ? 'photo' : 'drawn';
+    // ตำแหน่งขบวนบนภาพ (ขนาดภาพ 1672 × 941)
+    function photoGeom(t) {
+      if (t.six) { const i = t.n - 1, yc = 148 + (576 - 148) * i / 14, x0 = 299 - 35 * i / 14, x1 = 888;
+        return { x: x0, y: yc - 12, h: 24, cw: (x1 - x0) / 6, bx: 234 - 35 * i / 14, by: yc }; }
+      const j = t.n - 16, yc = 254 + (576 - 254) * j / 9, x0 = 1012, x1 = 1458 + j;
+      return { x: x0, y: yc - 12, h: 24, cw: (x1 - x0) / 4, bx: 1535 + j * 0.9, by: yc };
+    }
+    function yardGeom(t) { if (yardMode === 'photo') return photoGeom(t); const g = trainGeom(t); return { ...g, h: 22 }; }
+    function drawYardPhoto() {
+      const svg = $('yardSvg'); svg.innerHTML = ''; svg.setAttribute('viewBox', '0 0 1672 941');
+      const img = el('image', { href: YARD_PHOTO, x: 0, y: 0, width: 1672, height: 941, preserveAspectRatio: 'none' }, svg);
+      img.addEventListener('error', () => { yardMode = 'drawn'; drawYard(); renderYardState(); });
+      TRAINS.forEach(t => {
+        const g0 = photoGeom(t), g = el('g', { class: 'train', 'data-t': t.no }, svg);
+        el('rect', { class: 'tint', x: g0.x - 2, y: g0.y - 2, width: g0.cw * t.cars.length + 4, height: g0.h + 4, rx: 6, fill: 'none', 'pointer-events': 'none' }, g);
+        t.cars.forEach((c, i) => {
+          const cg = el('g', { class: 'car', 'data-car': c }, g);
+          el('rect', { class: 'car-body', x: g0.x + i * g0.cw, y: g0.y - 3, width: g0.cw, height: g0.h + 6, fill: 'transparent' }, cg);
+          el('circle', { class: 'car-mark', cx: g0.x + (i + .5) * g0.cw, cy: g0.y + g0.h / 2, r: 7.5, fill: '#dc2626', stroke: '#fff', 'stroke-width': 2, style: 'display:none' }, cg);
+          cg.addEventListener('click', ev => { ev.stopPropagation(); selectTrain(t.no, c); }); tipOn(cg, () => carTip(t, c, i));
+        });
+        const b = el('g', { class: 'badge-t', 'data-t': t.no }, g);
+        el('rect', { class: 'badge-bg', x: g0.bx - 24, y: g0.by - 14, width: 48, height: 28, rx: 8, fill: STATE_COLOR.ok, stroke: '#fff', 'stroke-width': 1.5 }, b);
+        el('text', { x: g0.bx, y: g0.by + 6.5, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700, fill: '#fff' }, b, p2(t.n));
+        b.addEventListener('click', () => selectTrain(t.no)); tipOn(b, () => trainTip(t));
+      });
+      el('g', { id: 'selLayer' }, svg);
+    }
+
+    // ===== ป้ายข้อมูลเมื่อเอาเมาส์ชี้ขบวน / CAR บนผังลาน =====
+    function tipText(t) {
+      const st = trainState(t.no), o = openOfTrain(t.no);
+      return st === 'ok' ? '<span style="color:#86efac">● พร้อมใช้งาน</span>'
+        : `<span style="color:${st === 'bad' ? '#fca5a5' : '#fcd34d'}">● ไม่พร้อม — ${st === 'bad' ? 'อุปกรณ์เสีย' : 'ถูกถอดไปใช้'} ${o.length} รายการ</span>`;
+    }
+    function carTip(t, c, i) {
+      const n = openOfCar(c).length;
+      return `<b>${t.no} · CAR ${i + 1}</b><br>Car No. <b>${c}</b>${i === 0 || i === t.cars.length - 1 ? ' (CAR หัวขบวน)' : ''}<br>` +
+        (n ? `<span style="color:#fca5a5">● CAR นี้มีรายการค้าง ${n} รายการ</span>` : tipText(t));
+    }
+    function trainTip(t) { return `<b>ขบวน ${t.no}</b> · ${t.six ? '6' : '4'} CAR<br>Car No. ${t.cars[0]}–${t.cars[t.cars.length - 1]}<br>${tipText(t)}`; }
+    function tipOn(node, html) {
+      const tip = $('yardTip');
+      node.addEventListener('mousemove', ev => {
+        tip.innerHTML = html(); tip.style.display = 'block';
+        const w = tip.offsetWidth, h = tip.offsetHeight;
+        tip.style.left = Math.min(ev.clientX + 14, window.innerWidth - w - 8) + 'px';
+        tip.style.top = (ev.clientY + 16 + h > window.innerHeight ? ev.clientY - h - 12 : ev.clientY + 16) + 'px';
+      });
+      node.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+    }
+
+    function drawYard() {
+      if (yardMode === 'photo') return drawYardPhoto();
+      const svg = $('yardSvg'); svg.innerHTML = ''; svg.setAttribute('viewBox', '0 0 1680 960');
+      el('defs', {}, svg).innerHTML = `<pattern id="gravel" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#cfd5dd"/><circle cx="2" cy="3" r=".9" fill="#b8c0ca"/><circle cx="7" cy="7" r=".9" fill="#bec6cf"/></pattern>
+        <filter id="sh" x="-5%" y="-20%" width="110%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0f172a" flood-opacity=".25"/></filter>`;
+      el('rect', { x: 0, y: 0, width: 1680, height: 960, fill: '#dfe6ea' }, svg);
+      el('rect', { x: 0, y: 0, width: 1680, height: 100, fill: '#cfe3c8' }, svg);
+      el('rect', { x: 30, y: 100, width: 60, height: 860, fill: '#b8c2cc' }, svg);
+      el('rect', { x: 30, y: 640, width: 1650, height: 44, fill: '#b8c2cc' }, svg);
+      el('line', { x1: 60, y1: 110, x2: 60, y2: 950, stroke: '#fff', 'stroke-width': 2, 'stroke-dasharray': '18 16' }, svg);
+      el('line', { x1: 100, y1: 662, x2: 1670, y2: 662, stroke: '#fff', 'stroke-width': 2, 'stroke-dasharray': '18 16' }, svg);
+      el('rect', { x: 110, y: 118, width: 805, height: 490, rx: 10, fill: 'url(#gravel)', stroke: '#9aa5b1' }, svg);
+      el('rect', { x: 965, y: 118, width: 700, height: 490, rx: 10, fill: 'url(#gravel)', stroke: '#9aa5b1' }, svg);
+      el('rect', { x: 922, y: 118, width: 36, height: 520, fill: '#e5e7eb', stroke: '#9aa5b1' }, svg);
+      for (let y = 126; y < 630; y += 14) el('rect', { x: 928, y, width: 24, height: 6, fill: '#fff' }, svg);
+      for (let x = 120; x < 1660; x += 26) if (x < 905 || x > 975) el('circle', { cx: x, cy: 624, r: 9, fill: x % 52 ? '#4d9a55' : '#3f8a48' }, svg);
+      for (let x = 110; x < 1680; x += 30) el('circle', { cx: x, cy: 90, r: 11, fill: x % 60 ? '#5aa45f' : '#4a944f' }, svg);
+      const rails = (x1, x2, y) => {
+        el('line', { x1, y1: y - 5, x2, y2: y - 5, stroke: '#6b7280', 'stroke-width': 1.4 }, svg);
+        el('line', { x1, y1: y + 5, x2, y2: y + 5, stroke: '#6b7280', 'stroke-width': 1.4 }, svg);
+      };
+      TRAINS.forEach(t => { const g = trainGeom(t); rails(t.six ? 125 : 975, t.six ? 905 : 1655, g.y + 11); });
+      [150, 185, 220].forEach(y => rails(975, 1655, y));
+      el('rect', { x: 110, y: 700, width: 1440, height: 235, rx: 6, fill: '#f1f5f9', stroke: '#94a3b8', 'stroke-width': 2, filter: 'url(#sh)' }, svg);
+      el('rect', { x: 110, y: 700, width: 1440, height: 18, fill: '#1e3a8a' }, svg);
+      for (let i = 0; i < 11; i++) { const cx = 200 + i * 125; el('path', { d: `M${cx - 30} 790 L${cx} 742 L${cx + 30} 790 Z`, fill: '#cbd5e1', stroke: '#94a3b8' }, svg); }
+      el('text', { x: 830, y: 860, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 700, fill: '#334155' }, svg, 'อาคารซ่อมบำรุง (Depot Workshop)');
+      el('text', { x: 830, y: 895, 'text-anchor': 'middle', 'font-size': 18, fill: '#64748b' }, svg, 'ผังจำลองเพื่อระบุตำแหน่งขบวน — ไม่ได้วาดตามมาตราส่วนจริง');
+      const banner = (x, w, t1, t2) => {
+        el('rect', { x, y: 18, width: w, height: 62, rx: 12, fill: '#0f2547', stroke: '#3b82f6', 'stroke-width': 1.5 }, svg);
+        el('text', { x: x + w / 2, y: t2 ? 46 : 58, 'text-anchor': 'middle', 'font-size': t2 ? 22 : 28, 'font-weight': 700, fill: '#fff' }, svg, t1);
+        if (t2) el('text', { x: x + w / 2, y: 70, 'text-anchor': 'middle', 'font-size': 16, fill: '#bfdbfe' }, svg, t2);
+      };
+      banner(110, 760, '🚆 ผังลานจอดขบวนรถ (Train Parking Yard) · รวม 25 ขบวน');
+      banner(890, 360, '6 CAR × 15 ขบวน', 'ฝั่งซ้าย · T01–T15');
+      banner(1270, 380, '4 CAR × 10 ขบวน', 'ฝั่งขวา · T16–T25');
+      TRAINS.forEach(t => drawTrain(svg, t));
+      el('g', { id: 'selLayer' }, svg);
+    }
+
+    function drawTrain(svg, t) {
+      const g0 = trainGeom(t), h = 22;
+      const g = el('g', { class: 'train', 'data-t': t.no }, svg);
+      t.cars.forEach((c, i) => {
+        const x = g0.x + i * g0.cw, w = g0.cw - 3, first = i === 0, last = i === t.cars.length - 1, r = 4, nose = 11;
+        const a = first ? nose : r, b = last ? nose : r;
+        const cg = el('g', { class: 'car', 'data-car': c }, g);
+        el('path', { class: 'car-body', d: `M${x + a} ${g0.y} H${x + w - b} Q${x + w} ${g0.y} ${x + w} ${g0.y + b} V${g0.y + h - b} Q${x + w} ${g0.y + h} ${x + w - b} ${g0.y + h} H${x + a} Q${x} ${g0.y + h} ${x} ${g0.y + h - a} V${g0.y + a} Q${x} ${g0.y} ${x + a} ${g0.y} Z`, fill: '#fbfbfb', stroke: '#9ca3af' }, cg);
+        el('rect', { x: x + 2, y: g0.y + 7, width: w - 4, height: 3, fill: '#c81e1e' }, cg);
+        el('rect', { x: x + 2, y: g0.y + 14, width: w - 4, height: 4, fill: '#c81e1e' }, cg);
+        for (let k = 0; k < 5; k++) el('rect', { x: x + 12 + k * (w - 24) / 5, y: g0.y + 2.5, width: (w - 24) / 5 - 6, height: 3.5, rx: 1, fill: '#94a3b8' }, cg);
+        el('circle', { class: 'car-mark', cx: x + w / 2, cy: g0.y + 11, r: 7, fill: '#dc2626', stroke: '#fff', 'stroke-width': 1.5, style: 'display:none' }, cg);
+        cg.addEventListener('click', ev => { ev.stopPropagation(); selectTrain(t.no, c); }); tipOn(cg, () => carTip(t, c, i));
+      });
+      const bx = g0.side === 'L' ? g0.x - 62 : g0.x + t.cars.length * g0.cw + 14;
+      const b = el('g', { class: 'badge-t', 'data-t': t.no }, g);
+      el('rect', { class: 'badge-bg', x: bx, y: g0.y - 1, width: 46, height: 24, rx: 7, fill: STATE_COLOR.ok, stroke: '#fff', 'stroke-width': 1.5 }, b);
+      el('text', { x: bx + 23, y: g0.y + 17, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: '#fff' }, b, p2(t.n));
+      const sx = g0.side === 'L' ? g0.x - 12 : g0.x + t.cars.length * g0.cw + 2;
+      el('rect', { x: sx, y: g0.y + 3, width: 7, height: 16, rx: 1.5, fill: '#facc15', stroke: '#a16207', 'stroke-width': .8 }, g);
+      b.addEventListener('click', () => selectTrain(t.no)); tipOn(b, () => trainTip(t));
+    }
+
+    function renderYardState() {
+      const svg = $('yardSvg'); if (!svg.firstChild) return;
+      TRAINS.forEach(t => {
+        const st = trainState(t.no), g = svg.querySelector(`.train[data-t="${t.no}"]`);
+        g.querySelector('.badge-bg').setAttribute('fill', STATE_COLOR[st]);
+        t.cars.forEach(c => {
+          const o = openOfCar(c), m = g.querySelector(`[data-car="${c}"] .car-mark`);
+          m.style.display = o.length ? '' : 'none';
+          m.setAttribute('fill', o.some(e => e.kind === 'fault') ? '#dc2626' : '#d97706');
+        });
+        const tint = g.querySelector('.tint');
+        if (tint) { tint.setAttribute('fill', st === 'ok' ? 'none' : st === 'bad' ? 'rgba(220,38,38,.38)' : 'rgba(217,119,6,.42)'); tint.setAttribute('stroke', st === 'ok' ? 'none' : STATE_COLOR[st]); tint.setAttribute('stroke-width', 2); }
+        g.style.opacity = passesFilter(t) ? 1 : .25;
+      });
+      const layer = svg.querySelector('#selLayer'); layer.innerHTML = '';
+      if (selTrain) {
+        const t = TRAIN_BY_NO[selTrain], g = yardGeom(t);
+        el('rect', { x: g.x - 6, y: g.y - 6, width: t.cars.length * g.cw + 9, height: g.h + 12, rx: 10, fill: 'none', stroke: '#2563eb', 'stroke-width': 4 }, layer);
+        if (selCar) { const i = t.cars.indexOf(selCar); el('rect', { x: g.x + i * g.cw - 2, y: g.y - 3, width: g.cw + 1, height: g.h + 6, rx: 6, fill: 'none', stroke: '#93c5fd', 'stroke-width': 3, 'stroke-dasharray': '6 3' }, layer); }
+      }
+      const cnt = { ok: 0, down: 0 };
+      TRAINS.forEach(t => cnt[trainState(t.no) === 'ok' ? 'ok' : 'down']++);
+      $('kOk').textContent = cnt.ok; $('kDown').textContent = cnt.down;
+      $('kFault').textContent = events.filter(e => e.status === 'open' && e.kind === 'fault').length;
+      $('kRem').textContent = events.filter(e => e.status === 'open' && e.kind === 'removed').length;
+      document.querySelectorAll('.kpi[data-f]').forEach(k => k.classList.toggle('active', k.dataset.f === filter));
+      $('chips').innerHTML = TRAINS.map(t => `<button class="chip ${selTrain === t.no ? 'sel' : ''} ${passesFilter(t) ? '' : 'dim'}" onclick="selectTrain('${t.no}')"><i class="dot" style="background:${STATE_COLOR[trainState(t.no)]}"></i>${t.no}</button>`).join('');
+    }
+    function passesFilter(t) {
+      const st = trainState(t.no);
+      if (filter === 'ok' && st !== 'ok') return false;
+      if (filter === 'down' && st === 'ok') return false;
+      if (searchQ) {
+        const q = searchQ.toUpperCase().replace(/\s/g, '');
+        const tq = /^T?\d{1,2}$/.test(q) ? 'T' + p2(q.replace('T', '')) : null;
+        if (!(t.no === tq || t.cars.some(c => c.includes(q)))) return false;
+      }
+      return true;
+    }
+    function setFilter(f) { filter = f; renderYardState(); }
+    function onSearch(v) {
+      searchQ = v.trim();
+      const q = searchQ.toUpperCase().replace(/\s/g, '');
+      if (/^[12]\d{3}$/.test(q) && CAR_INFO[q]) selectTrain(CAR_INFO[q].t.no, q, true);
+      else if (/^T?\d{1,2}$/.test(q)) { const t = 'T' + p2(q.replace('T', '')); if (TRAIN_BY_NO[t]) selectTrain(t, null, true); }
+      renderYardState();
+    }
+
+    // =====================================================================
+    //  รายละเอียดขบวน / CAR / ตำแหน่ง
+    // =====================================================================
+    function selectTrain(t, car, noScroll) {
+      const changed = selTrain !== t;
+      selTrain = t; selCar = car || (changed || !selCar ? TRAIN_BY_NO[t].cars[0] : selCar); selEq = null;
+      if (activeTab !== 'map') switchTab('map');
+      renderYardState(); renderDetail();
+      if (!noScroll) $('detailCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function selectCar(c) { selCar = c; selEq = null; renderYardState(); renderDetail(); }
+    function gotoPos(car, code) {
+      selectTrain(CAR_INFO[car].t.no, car, true);
+      pickEq(code);
+      $('detailCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderDetail() {
+      if (!selTrain) return;
+      const t = TRAIN_BY_NO[selTrain], st = trainState(t.no), o = openOfTrain(t.no);
+      $('dTitle').innerHTML = `🚆 ขบวน ${t.no} <span class="pill ${st === 'ok' ? 'p-ok' : st === 'bad' ? 'p-bad' : 'p-rem'}"><i class="dot" style="background:${STATE_COLOR[st]}"></i>${STATE_TH[st]}</span>`;
+      const total = events.filter(e => e.train_no === t.no && e.kind === 'fault').length;
+      $('dSub').innerHTML = `ขบวน ${t.six ? '6' : '4'} CAR · เลข CAR ${t.cars[0]}–${t.cars[t.cars.length - 1]} · ค้างอยู่ ${o.length} รายการ · เสียสะสมทั้งหมด ${total} ครั้ง`;
+      $('dBody').style.display = ''; $('lowerGrid').style.display = '';
+      $('carBtns').innerHTML = t.cars.map((c, i) => {
+        const oc = openOfCar(c), col = oc.some(e => e.kind === 'fault') ? 'var(--bad)' : 'var(--rem)';
+        return `<button class="car-btn ${c === selCar ? 'sel' : ''}" onclick="selectCar('${c}')"><b>CAR ${i + 1} · ${c}</b><small>${ORIENT[t.cars.length][i][0] === 'C' ? 'CAR หัวขบวน' : 'CAR กลาง'}</small>${oc.length ? `<span class="nf" style="background:${col}">${oc.length}</span>` : ''}</button>`;
+      }).join('');
+      drawCar(); renderEqList(); renderPosPanel();
+      $('openBody').innerHTML = o.length ? o.sort((a, b) => a.car_no.localeCompare(b.car_no)).map(e => `
+        <tr style="cursor:pointer" onclick="gotoPos('${e.car_no}','${e.equip_code}')">
+          <td><b>${e.car_no}</b></td><td>${esc(eqLabel(e.equip_code))}<br>${kindPill(e)}</td>
+          <td>${esc(e.symptom || '-')}</td><td style="white-space:nowrap">${fmtDT(e.reported_at)}<br><span class="sub">${esc(e.reported_by_name || '')}</span></td></tr>`).join('')
+        : '<tr><td colspan="4" class="empty">ไม่มีรายการค้าง — ขบวนพร้อมใช้งาน</td></tr>';
+      const rec = events.filter(e => e.train_no === t.no).sort((a, b) => b.reported_at.localeCompare(a.reported_at)).slice(0, 12);
+      $('recentBody').innerHTML = rec.length ? rec.map(e => `
+        <tr style="cursor:pointer" onclick="gotoPos('${e.car_no}','${e.equip_code}')">
+          <td style="white-space:nowrap">${fmtD(e.reported_at)}</td>
+          <td><b>${e.car_no}</b> · ${esc(eqLabel(e.equip_code))}</td>
+          <td>${resText(e)}</td></tr>`).join('') : '<tr><td colspan="3" class="empty">ยังไม่มีประวัติ</td></tr>';
+    }
+
+    function kindPill(e) {
+      if (e.status === 'open') return e.kind === 'fault' ? '<span class="pill p-bad">เสีย · ค้าง</span>' : '<span class="pill p-rem">ถูกถอดไปใช้ · ค้าง</span>';
+      return '<span class="pill p-ok">ปิดงานแล้ว</span>';
+    }
+    function srcText(e) {
+      if (e.resolution === 'new') return `เบิกใหม่ WO <b>${esc(e.work_order_no || '-')}</b>`;
+      if (e.resolution === 'repaired') return 'ของที่ซ่อมแล้ว' + (e.work_order_no ? ` · WO ${esc(e.work_order_no)}` : '');
+      if (e.resolution === 'cannibal') return `จาก ${esc(e.source_train)} CAR ${esc(e.source_car)} · ${esc(eqLabel(e.source_equip))}`;
+      if (e.resolution === 'returned') return 'อุปกรณ์เดิม';
+      if (e.resolution === 'fixed') return 'ไม่เปลี่ยนอุปกรณ์';
+      return '-';
+    }
+    function resText(e) {
+      if (e.status === 'open') return kindPill(e) + (e.kind === 'removed' ? `<br><span class="sub">${esc(e.symptom || '')}</span>` : '');
+      return `${RES[e.resolution].icon} ${RES[e.resolution].th}${e.kind === 'removed' ? ' <span class="pill p-rem">ตำแหน่งที่ถูกถอด</span>' : ''}<br><span class="sub">${srcText(e)}</span>`;
+    }
+
+    // ===== ผังอุปกรณ์แบบภาพมุมบน (CAR #1 / CAR #2) — ไฟล์ภาพวางโฟลเดอร์เดียวกับหน้านี้ · CAR ที่กลับด้านใช้ภาพกลับด้าน (ตัวหนังสือตั้งตรง) =====
+    //  C = CAR หัวขบวนซ้าย, M = CAR กลาง, MR = CAR กลางกลับด้าน, CR = CAR หัวขบวนขวา
+    const CAR_PHOTOS = { C: 'tcs_car_cab.jpg', M: 'tcs_car_mid.jpg', MR: 'tcs_car_midr.jpg', CR: 'tcs_car_cabr.jpg' };
+    // [x, y, 1 = อุปกรณ์ที่ไม่มีในภาพ (วาดสัญลักษณ์เพิ่ม)] พิกัดบนภาพขนาด 1536 × 372
+    const CAR_POS = {"C":{"LCD1":[305,67,0],"LCD2":[784,62,0],"PI1":[868,60,0],"LCD3":[1294,59,0],"PI2":[1372,60,0],"PI4":[256,292,0],"LCD6":[317,290,0],"PI3":[716,292,0],"LCD5":[800,291,0],"LCD4":[1283,291,0],"SPK2":[364.5,175.5,0],"CCU1":[404.5,175.0,0],"SPK3":[517.5,176.0,0],"CAM1":[561,174,0],"CAM2":[675,174,0],"SPK4":[709.5,176.0,0],"CCU2":[748.5,175.5,0],"SPK5":[882.0,175.5,0],"CAM3":[922,174,0],"SPK6":[1062.0,175.5,0],"CAM4":[1102,174,0],"CCU3":[1220.0,176.0,0],"SPK7":[1260.5,178.0,0],"SPK8":[1433.0,176.0,0],"SPK1":[265.5,176.0,0],"TCCP":[147,77,0],"POEL":[196,79,0],"MTR":[144,126,0],"CTL":[203,120,0],"SPK9":[150.0,176.5,0],"CAM5":[185,227,0],"NVR":[207,271,0],"PSA3":[206,295,0],"VCC":[157,264,0],"CMON":[112,212,0],"LEDM":[70,177,0],"LEDC":[112,280,0],"FTN":[246,230,0],"PINJ":[246,254,0],"FTA1":[20,127,0],"FTA2":[20,227,0],"RANT":[150,13,0],"PSA1":[1466,80,0],"PSA2":[1466,104,0],"PSB":[157,290,0],"HS":[110,152,0]},"M":{"LCD1":[305,67,0],"LCD2":[784,62,0],"PI1":[868,60,0],"LCD3":[1294,59,0],"PI2":[1372,60,0],"PI4":[256,292,0],"LCD6":[317,290,0],"PI3":[716,292,0],"LCD5":[800,291,0],"LCD4":[1283,291,0],"SPK2":[355.5,176.0,0],"CCU1":[402.0,175.0,0],"SPK3":[517.5,176.0,0],"CAM1":[561,174,0],"CAM2":[675,174,0],"SPK4":[709.5,176.0,0],"CCU2":[748.5,175.5,0],"SPK5":[882.0,176.0,0],"CAM3":[922,174,0],"SPK6":[1062.0,176.0,0],"CAM4":[1102,174,0],"CCU3":[1220.0,175.0,0],"SPK7":[1260.0,178.0,0],"SPK8":[1433.5,176.0,0],"SPK1":[145.0,176.0,0],"POE":[150,69,0],"NVR":[195,69,0],"PSA1":[150,99,0],"PSA2":[196,99,0],"PSB":[173,125,0]},"CR":{"LCD1":[1231,305,0],"LCD2":[752,310,0],"PI1":[668,312,0],"LCD3":[242,313,0],"PI2":[164,312,0],"PI4":[1280,80,0],"LCD6":[1219,82,0],"PI3":[820,80,0],"LCD5":[736,81,0],"LCD4":[253,81,0],"SPK2":[1171.5,196.5,0],"CCU1":[1131.5,197.0,0],"SPK3":[1018.5,196.0,0],"CAM1":[975,198,0],"CAM2":[861,198,0],"SPK4":[826.5,196.0,0],"CCU2":[787.5,196.5,0],"SPK5":[654.0,196.5,0],"CAM3":[614,198,0],"SPK6":[474.0,196.5,0],"CAM4":[434,198,0],"CCU3":[316.0,196.0,0],"SPK7":[275.5,194.0,0],"SPK8":[103.0,196.0,0],"SPK1":[1270.5,196.0,0],"TCCP":[1389,295,0],"POEL":[1340,293,0],"MTR":[1392,246,0],"CTL":[1333,252,0],"SPK9":[1386.0,195.5,0],"CAM5":[1351,145,0],"NVR":[1329,101,0],"PSA3":[1330,77,0],"VCC":[1379,108,0],"CMON":[1424,160,0],"LEDM":[1466,195,0],"LEDC":[1424,92,0],"FTN":[1290,142,0],"PINJ":[1290,118,0],"FTA1":[1516,245,0],"FTA2":[1516,145,0],"RANT":[1386,359,0],"PSA1":[70,292,0],"PSA2":[70,268,0],"PSB":[1379,82,0],"HS":[1426,220,0]},"MR":{"LCD1":[1231,305,0],"LCD2":[752,310,0],"PI1":[668,312,0],"LCD3":[242,313,0],"PI2":[164,312,0],"PI4":[1280,80,0],"LCD6":[1219,82,0],"PI3":[820,80,0],"LCD5":[736,81,0],"LCD4":[253,81,0],"SPK2":[1180.5,196.0,0],"CCU1":[1134.0,197.0,0],"SPK3":[1018.5,196.0,0],"CAM1":[975,198,0],"CAM2":[861,198,0],"SPK4":[826.5,196.0,0],"CCU2":[787.5,196.5,0],"SPK5":[654.0,196.0,0],"CAM3":[614,198,0],"SPK6":[474.0,196.0,0],"CAM4":[434,198,0],"CCU3":[316.0,197.0,0],"SPK7":[276.0,194.0,0],"SPK8":[102.5,196.0,0],"SPK1":[1391.0,196.0,0],"POE":[1386,303,0],"NVR":[1341,303,0],"PSA1":[1386,273,0],"PSA2":[1340,273,0],"PSB":[1363,247,0]}};
+    let carPhotoOk = true;
+    function drawCarPhoto() {
+      const svg = $('carSvg'); svg.innerHTML = ''; svg.setAttribute('viewBox', '0 0 1536 372'); svg.classList.add('photo');
+      const info = CAR_INFO[selCar], o = ORIENT[info.t.cars.length][info.idx], P = CAR_POS[o];
+      const img = el('image', { href: CAR_PHOTOS[o], x: 0, y: 0, width: 1536, height: 372, preserveAspectRatio: 'none' }, svg);
+      img.addEventListener('error', () => { carPhotoOk = false; drawCar(); });
+      carLayout(selCar).items.forEach(([type, n]) => {
+        const code = eqCode(type, n), pos = P[code]; if (!pos) return;
+        const [cx, cy, extra] = pos, d = EQ_TYPES[type], k = selCar + '|' + code;
+        const op = openByPos[k], sel = selEq === code, cnt = countByPos[k] || 0;
+        const g = el('g', { class: 'eq', 'data-eq': code }, svg);
+        el('title', {}, g, eqLabel(code) + ' · ' + d.part + (cnt ? ` · เคยเสีย ${cnt} ครั้ง` : ''));
+        if (extra) {
+          const t = d.label + (['PSA', 'FTA'].includes(type) && n ? n : ''), w = t.length * 6.2 + 10;
+          el('rect', { x: cx - w / 2, y: cy - 8, width: w, height: 16, rx: 4, fill: d.fill, stroke: d.stroke, 'stroke-width': 1.2 }, g);
+          el('text', { x: cx, y: cy + 3.5, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: '#1f2937', 'pointer-events': 'none' }, g, t);
+        }
+        if (op) {
+          const col = op.kind === 'fault' ? '#dc2626' : '#d97706';
+          el('circle', { cx, cy, r: 14, fill: op.kind === 'fault' ? 'rgba(220,38,38,.22)' : 'rgba(217,119,6,.25)', stroke: col, 'stroke-width': 3 }, g);
+          el('text', { x: cx + 10, y: cy - 9, 'font-size': 14, 'font-weight': 700, fill: col, stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke', 'pointer-events': 'none' }, g, op.kind === 'fault' ? '✕' : '⇄');
+        }
+        if (sel) el('circle', { cx, cy, r: 17, fill: 'none', stroke: '#2563eb', 'stroke-width': 2.5, 'stroke-dasharray': '4 3' }, g);
+        if (cnt) {
+          el('circle', { cx: cx + 11, cy: cy + 10, r: 7, fill: '#475569', stroke: '#fff', 'stroke-width': 1.2, 'pointer-events': 'none' }, g);
+          el('text', { x: cx + 11, y: cy + 13.5, 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 700, fill: '#fff', 'pointer-events': 'none' }, g, cnt > 99 ? '99+' : cnt);
+        }
+        el('circle', { class: 'hit', cx, cy, r: 15, fill: 'transparent' }, g);
+        g.addEventListener('click', () => pickEq(code));
+      });
+    }
+
+    function drawCar() {
+      if (carPhotoOk) return drawCarPhoto();
+      const svg = $('carSvg'); svg.innerHTML = ''; svg.setAttribute('viewBox', '-72 -48 1504 316'); svg.classList.remove('photo');
+      const lay = carLayout(selCar), W = CAR_W, H = CAR_H;
+      const P = (x, y) => lay.rev ? [W - x, y < 0 ? y : H - y] : [x, y];   // ของบนหลังคาอยู่บนหลังคาเสมอ
+      if (lay.cab) {
+        const nx = lay.rev ? W : 0, s = lay.rev ? -1 : 1;
+        el('path', { d: `M${nx + s * 165} 0 H${lay.rev ? 0 : W} V${H} H${nx + s * 165} L${nx + s * 40} ${H - 8} Q${nx} ${H - 30} ${nx} ${H / 2} Q${nx} 30 ${nx + s * 40} 8 Z`, fill: '#fff', stroke: '#64748b', 'stroke-width': 2 }, svg);
+        el('rect', { x: lay.rev ? W - 175 : 70, y: 8, width: 105, height: H - 16, rx: 8, fill: '#fef9c3', opacity: .7 }, svg);
+        el('text', { x: lay.rev ? W - 200 : 200, y: H + 30, 'text-anchor': lay.rev ? 'end' : 'start', 'font-size': 15, fill: '#92400e', 'font-weight': 700 }, svg, 'ห้องคนขับ (CAB) · ' + (lay.rev ? 'Rail Antenna บนหลังคา / เสาอากาศ Firetide หน้ารถ →' : '← Rail Antenna บนหลังคา / เสาอากาศ Firetide หน้ารถ'));
+      } else {
+        el('rect', { x: 0, y: 0, width: W, height: H, rx: 10, fill: '#fff', stroke: '#64748b', 'stroke-width': 2 }, svg);
+      }
+      const ax0 = lay.cab ? (lay.rev ? 0 : 180) : 15, ax1 = lay.cab ? (lay.rev ? W - 180 : W) : W - 15;
+      el('rect', { x: Math.min(ax0, ax1) + 5, y: 62, width: Math.abs(ax1 - ax0) - 10, height: 86, fill: '#f1f5f9', stroke: '#e2e8f0' }, svg);
+      [0.27, 0.5, 0.75].forEach(f => {
+        const dx = lay.cab ? (lay.rev ? (W - 180) * f : 180 + (W - 180) * f) : W * f - 40;
+        el('rect', { x: dx, y: -6, width: 70, height: 10, fill: '#cbd5e1', rx: 2 }, svg);
+        el('rect', { x: dx, y: H - 4, width: 70, height: 10, fill: '#cbd5e1', rx: 2 }, svg);
+      });
+      el('text', { x: lay.rev ? 8 : W - 8, y: H + (lay.cab ? 52 : 30), 'text-anchor': lay.rev ? 'start' : 'end', 'font-size': 16, fill: '#64748b' }, svg, `CAR ${selCar}${lay.rev ? ' (กลับด้านตามใบตรวจ)' : ''} · ตัวเลขในวงกลมเทา = จำนวนครั้งที่เคยเสีย`);
+
+      lay.items.forEach(([type, n, x, y]) => {
+        const code = eqCode(type, n), d = EQ_TYPES[type], [cx, cy] = P(x, y), k = selCar + '|' + code;
+        const op = openByPos[k], sel = selEq === code, cnt = countByPos[k] || 0;
+        const g = el('g', { class: 'eq', 'data-eq': code }, svg);
+        el('title', {}, g, eqLabel(code) + (cnt ? ` · เคยเสีย ${cnt} ครั้ง` : ''));
+        const fill = op ? (op.kind === 'fault' ? '#fecaca' : '#fde68a') : d.fill;
+        const stroke = op ? (op.kind === 'fault' ? '#dc2626' : '#d97706') : (sel ? '#2563eb' : d.stroke);
+        const sw = op || sel ? 3 : 1.5;
+        if (d.diamond) el('rect', { x: cx - 10, y: cy - 10, width: 20, height: 20, transform: `rotate(45 ${cx} ${cy})`, fill, stroke, 'stroke-width': sw }, g);
+        else if (d.dome) el('path', { d: `M${cx - 14} ${cy + 2} A14 14 0 0 1 ${cx + 14} ${cy + 2} Z`, fill, stroke, 'stroke-width': sw }, g);
+        else el('rect', { x: cx - d.w / 2, y: cy - d.h / 2, width: d.w, height: d.h, rx: 3, fill, stroke, 'stroke-width': sw }, g);
+        if (sel && !op) el('circle', { cx, cy, r: Math.max(d.w, d.h) / 2 + 8, fill: 'none', stroke: '#2563eb', 'stroke-width': 2, 'stroke-dasharray': '4 3' }, g);
+        if (type !== 'CAM') {
+          const vert = d.h > d.w;
+          el('text', { x: cx, y: cy + 3.5, 'text-anchor': 'middle', 'font-size': type === 'LCD' ? 12 : (vert ? 8 : (d.w <= 26 ? 8.5 : 9.5)), 'font-weight': 700, fill: '#1f2937', 'pointer-events': 'none', ...(vert && type === 'LEDM' ? { transform: `rotate(-90 ${cx} ${cy})` } : {}) }, g, d.label);
+        }
+        if (n) {
+          const col = { LCD: '#7c3aed', PI: '#16a34a', SPK: '#111827', CCU: '#dc2626', CAM: '#16a34a' }[type] || '#9a3412';
+          if (['PSA', 'FTA'].includes(type)) el('text', { x: cx - d.w / 2 - 4, y: cy + 4, 'text-anchor': 'end', 'font-size': 12, 'font-weight': 700, fill: col, 'pointer-events': 'none' }, g, n);
+          else {
+            const oy = type === 'LCD' || type === 'PI' ? (cy < H / 2 ? -22 : 30) : (type === 'CAM' ? -20 : 28);
+            el('text', { x: cx, y: cy + oy, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: col, 'pointer-events': 'none' }, g, n);
+          }
+        }
+        if (cnt) {
+          const bx = cx + d.w / 2 + 4, by = cy + d.h / 2 + 2;
+          el('circle', { cx: bx, cy: by, r: 8, fill: '#475569', stroke: '#fff', 'stroke-width': 1.2, 'pointer-events': 'none' }, g);
+          el('text', { x: bx, y: by + 3.5, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, fill: '#fff', 'pointer-events': 'none' }, g, cnt > 99 ? '99+' : cnt);
+        }
+        if (op) el('text', { x: cx + d.w / 2 + 2, y: cy - d.h / 2 - 2, 'font-size': 16, 'font-weight': 700, fill: op.kind === 'fault' ? '#dc2626' : '#d97706', 'pointer-events': 'none' }, g, op.kind === 'fault' ? '✕' : '⇄');
+        el('rect', { x: cx - Math.max(d.w, 24) / 2 - 6, y: cy - Math.max(d.h, 24) / 2 - 6, width: Math.max(d.w, 24) + 12, height: Math.max(d.h, 24) + 12, fill: 'transparent', class: 'hit' }, g);   // พื้นที่แตะให้กว้างขึ้น
+        g.addEventListener('click', () => pickEq(code));
+      });
+    }
+
+    function renderEqLegend() {
+      $('eqLegend').innerHTML = Object.entries(EQ_TYPES).map(([k, d]) =>
+        `<span><i class="dot" style="background:${d.fill};border:1px solid ${d.stroke};border-radius:${d.diamond ? '2px' : '50%'}"></i>${d.label || 'กล้อง'} = ${d.short}</span>`).join('') +
+        '<span style="color:var(--bad);font-weight:700">✕ = เสีย</span><span style="color:var(--rem);font-weight:700">⇄ = ถูกถอดไปใช้</span><span>วงกลมเทามีตัวเลข = จำนวนครั้งที่เคยเสีย</span>';
+    }
+
+    function renderEqList() {
+      const items = [...carLayout(selCar).items].sort((a, b) => TYPE_ORDER.indexOf(a[0]) - TYPE_ORDER.indexOf(b[0]) || a[1] - b[1]);
+      $('eqList').innerHTML = `<div style="grid-column:1/-1;font-size:13px;color:var(--muted);font-weight:600;">อุปกรณ์ TCS ใน CAR ${selCar} — ${items.length} ตำแหน่ง (ตัวเลขด้านขวา = จำนวนครั้งที่เคยเสีย)</div>` +
+        items.map(([type, n]) => {
+          const code = eqCode(type, n), k = selCar + '|' + code, op = openByPos[k], c = countByPos[k] || 0;
+          return `<button class="eq-item ${op ? (op.kind === 'fault' ? 'bad' : 'rem') : ''} ${selEq === code ? 'sel' : ''}" onclick="pickEq('${code}')"><i class="dot" style="background:${op ? STATE_COLOR[op.kind === 'fault' ? 'bad' : 'rem'] : EQ_TYPES[type].fill};border:1px solid ${EQ_TYPES[type].stroke}"></i>${esc(eqLabel(code))}${c ? `<span class="n">×${c}</span>` : ''}</button>`;
+        }).join('');
+    }
+    function pickEq(code) { selEq = code; drawCar(); renderEqList(); renderPosPanel(); $('posPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+
+    function renderPosPanel() {
+      const pp = $('posPanel');
+      if (!selEq) { pp.classList.remove('open'); return; }
+      const k = selCar + '|' + selEq, op = openByPos[k];
+      const hist = events.filter(e => e.car_no === selCar && e.equip_code === selEq).sort((a, b) => b.reported_at.localeCompare(a.reported_at));
+      const nFault = hist.filter(e => e.kind === 'fault').length;
+      pp.classList.add('open');
+      pp.innerHTML = `
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <h4>${esc(eqLabel(selEq))} ${op ? kindPill(op) : '<span class="pill p-ok">ใช้งานได้</span>'}</h4>
+            <p class="sub">${esc(EQ_TYPES[eqType(selEq)].name)} · รหัสอุปกรณ์ <b>${esc(EQ_TYPES[eqType(selEq)].part)}</b> · ${esc(EQ_TYPES[eqType(selEq)].th)}</p>
+            <p class="sub">ขบวน ${selTrain} · CAR ${carIdx(selCar)} (${selCar}) · ตำแหน่ง <b>${selEq}</b> · <b>เสียที่ตำแหน่งนี้ ${nFault} ครั้ง</b></p>
+            ${op ? `<p class="sub" style="margin-top:4px;color:var(--ink)">${op.kind === 'fault' ? 'อาการ' : 'รายละเอียด'}: <b>${esc(op.symptom || '-')}</b> · แจ้งเมื่อ ${fmtDT(op.reported_at)} โดย ${esc(op.reported_by_name || '-')}</p>` : ''}
+          </div>
+          <div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;">
+            ${canRecord() ? (op ? `<button class="btn btn-ok" onclick="openClose(${op.id})">✔ ปิดงาน / บันทึกการแก้ไข</button>`
+                                 : `<button class="btn btn-danger" onclick="openReport('${selCar}','${selEq}')">⚠️ แจ้งเสีย</button>`) : ''}
+            <button class="btn btn-sm" onclick="selEq=null;drawCar();renderEqList();renderPosPanel();">✕</button>
+          </div>
+        </div>
+        <div class="tbl-wrap" style="margin-top:10px;"><table>
+          <thead><tr><th>แจ้งเสีย</th><th>อาการ</th><th>การแก้ไข / ที่มาอุปกรณ์</th><th>ปิดงาน</th><th class="num">ใช้เวลา</th></tr></thead>
+          <tbody>${hist.length ? hist.map(e => `<tr>
+            <td style="white-space:nowrap">${fmtDT(e.reported_at)}<br><span class="sub">${esc(e.reported_by_name || '')}</span></td>
+            <td>${esc(e.symptom || '-')}</td>
+            <td>${resText(e)}${e.serial_out || e.serial_in ? `<br><span class="sub">S/N ออก ${esc(e.serial_out || '-')} · เข้า ${esc(e.serial_in || '-')}</span>` : ''}${e.action_note ? `<br><span class="sub">${esc(e.action_note)}</span>` : ''}</td>
+            <td style="white-space:nowrap">${e.closed_at ? fmtDT(e.closed_at) + `<br><span class="sub">${esc(e.closed_by_name || '')}</span>` : '-'}</td>
+            <td class="num">${fmtDur((e.closed_at ? Date.parse(e.closed_at) : Date.now()) - Date.parse(e.reported_at))}</td></tr>`).join('')
+            : '<tr><td colspan="5" class="empty">ตำแหน่งนี้ยังไม่เคยเสีย</td></tr>'}</tbody>
+        </table></div>`;
+    }
+
+    // =====================================================================
+    //  แจ้งเสีย / ปิดงาน
+    // =====================================================================
+    function openModal(id) { $(id).classList.add('open'); }
+    function closeModal(id) { $(id).classList.remove('open'); }
+
+    function openReport(car, code) {
+      if (!canRecord()) return;
+      modalPos = { car, code };
+      $('rmPos').innerHTML = `ขบวน <b>${CAR_INFO[car].t.no}</b> · CAR ${carIdx(car)} (<b>${car}</b>) · <b>${esc(eqLabel(code))}</b>`;
+      $('rmSymptom').value = ''; $('rmAt').value = nowLocalInput(); $('rmErr').textContent = '';
+      openModal('reportModal'); setTimeout(() => $('rmSymptom').focus(), 50);
+    }
+    async function saveReport() {
+      if (busy) return;
+      const symptom = $('rmSymptom').value.trim(), at = inputToIso($('rmAt').value);
+      if (!symptom) { $('rmErr').textContent = 'กรุณาระบุอาการเสีย'; $('rmSymptom').focus(); return; }
+      if (!at) { $('rmErr').textContent = 'กรุณาระบุวันเวลา'; return; }
+      if (Date.parse(at) > Date.now() + 5 * 60e3) { $('rmErr').textContent = 'วันเวลาต้องไม่เกินปัจจุบัน'; return; }
+      busy = true; $('rmSave').disabled = true;
+      try {
+        const { data, error } = await sb.rpc('tcs_report_fault', { p_car: modalPos.car, p_equip: modalPos.code, p_symptom: symptom, p_at: at });
+        if (error) { $('rmErr').textContent = error.message; return; }
+        upsertEvents([].concat(data || []));
+        closeModal('reportModal');
+        toast(`⚠️ แจ้งเสีย ${eqLabel(modalPos.code)} CAR ${modalPos.car} แล้ว — ขบวน ${CAR_INFO[modalPos.car].t.no} ไม่พร้อมใช้งาน`, 'warn', 5000);
+        renderAll();
+      } finally { busy = false; $('rmSave').disabled = false; }
+    }
+
+    function openClose(id) {
+      if (!canRecord()) return;
+      const e = events.find(x => x.id === id); if (!e || e.status !== 'open') return;
+      modalEvent = e;
+      $('cmPos').innerHTML = `ขบวน <b>${e.train_no}</b> · CAR ${carIdx(e.car_no)} (<b>${e.car_no}</b>) · <b>${esc(eqLabel(e.equip_code))}</b><br><span class="sub">${e.kind === 'fault' ? 'อาการ' : 'รายละเอียด'}: ${esc(e.symptom || '-')} · แจ้งเมื่อ ${fmtDT(e.reported_at)}</span>`;
+      document.querySelectorAll('#cmOpts .res-opt').forEach(o => {
+        const r = o.dataset.r;
+        o.classList.toggle('hidden', (e.kind === 'fault' && r === 'returned') || (e.kind === 'removed' && r === 'fixed'));
+        o.querySelector('input').checked = false; o.classList.remove('on');
+      });
+      ['cmWo', 'cmSerialOut', 'cmSerialIn', 'cmNote'].forEach(i => $(i).value = '');
+      $('cmAt').value = nowLocalInput(); $('cmErr').textContent = '';
+      $('cmSrcTrain').innerHTML = '<option value="">— ขบวน —</option>' + TRAINS.map(t => `<option value="${t.no}">${t.no}</option>`).join('');
+      fillSrcCars(); onResChange();
+      openModal('closeModal');
+    }
+    document.addEventListener('change', ev => { if (ev.target.name === 'cmRes') onResChange(); });
+    function selectedRes() { const r = document.querySelector('input[name="cmRes"]:checked'); return r ? r.value : ''; }
+    function onResChange() {
+      const r = selectedRes();
+      document.querySelectorAll('#cmOpts .res-opt').forEach(o => o.classList.toggle('on', o.dataset.r === r));
+      $('cmWoField').style.display = (r === 'new' || r === 'repaired') ? '' : 'none';
+      $('cmWoLabel').textContent = r === 'new' ? 'หมายเลข Work Order ที่เบิกของใหม่ *' : 'หมายเลข Work Order (ถ้ามี)';
+      $('cmSrcField').style.display = r === 'cannibal' ? '' : 'none';
+    }
+    function fillSrcCars() {
+      const t = $('cmSrcTrain').value;
+      $('cmSrcCar').innerHTML = '<option value="">— CAR —</option>' + (t ? TRAIN_BY_NO[t].cars.map((c, i) => `<option value="${c}">CAR ${i + 1} · ${c}</option>`).join('') : '');
+      fillSrcEquip();
+    }
+    function fillSrcEquip() {
+      const c = $('cmSrcCar').value, type = modalEvent ? eqType(modalEvent.equip_code) : '';
+      let opts = '<option value="">— ตำแหน่ง —</option>';
+      if (c) {
+        const items = carLayout(c).items.filter(([ty]) => ty === type).map(([ty, n]) => eqCode(ty, n))
+          .filter(code => !(c === modalEvent.car_no && code === modalEvent.equip_code));
+        opts += items.map(code => { const busyPos = !!openByPos[c + '|' + code]; return `<option value="${code}" ${busyPos ? 'disabled' : ''}>${esc(eqLabel(code))}${busyPos ? ' (เสีย/ถูกถอดอยู่)' : ''}</option>`; }).join('');
+        if (!items.length) opts = '<option value="">CAR นี้ไม่มีอุปกรณ์ชนิดนี้</option>';
+      }
+      $('cmSrcEquip').innerHTML = opts;
+    }
+    async function saveClose() {
+      if (busy || !modalEvent) return;
+      const r = selectedRes(), at = inputToIso($('cmAt').value), wo = $('cmWo').value.trim();
+      const err = m => { $('cmErr').textContent = m; };
+      if (!r) return err('กรุณาเลือกวิธีแก้ไข');
+      if (r === 'new' && !wo) { $('cmWo').focus(); return err('กรุณาระบุหมายเลข Work Order ที่เบิกของใหม่'); }
+      if (r === 'cannibal' && (!$('cmSrcCar').value || !$('cmSrcEquip').value)) return err('กรุณาเลือกขบวน CAR และตำแหน่งที่ถอดมา');
+      if (!at) return err('กรุณาระบุวันเวลา');
+      if (Date.parse(at) < Date.parse(modalEvent.reported_at)) return err('เวลาแก้ไขเสร็จต้องไม่ก่อนเวลาแจ้งเสีย (' + fmtDT(modalEvent.reported_at) + ')');
+      if (Date.parse(at) > Date.now() + 5 * 60e3) return err('วันเวลาต้องไม่เกินปัจจุบัน');
+      busy = true; $('cmSave').disabled = true;
+      try {
+        const { data, error } = await sb.rpc('tcs_close_event', {
+          p_id: modalEvent.id, p_resolution: r, p_at: at,
+          p_work_order: (r === 'new' || r === 'repaired') ? wo : null,
+          p_src_car: r === 'cannibal' ? $('cmSrcCar').value : null, p_src_equip: r === 'cannibal' ? $('cmSrcEquip').value : null,
+          p_serial_out: $('cmSerialOut').value.trim() || null, p_serial_in: $('cmSerialIn').value.trim() || null, p_note: $('cmNote').value.trim() || null
+        });
+        if (error) return err(error.message);
+        upsertEvents([].concat(data || []));
+        closeModal('closeModal');
+        if (r === 'cannibal') { await loadEvents(); toast(`✔ ปิดงานแล้ว — ${$('cmSrcCar').value} ${eqLabel($('cmSrcEquip').value)} ขึ้นว่า "ถูกถอดไปใช้"`, 'warn', 6000); }
+        rebuildIndex();
+        const tno = modalEvent.train_no, nowOk = trainState(tno) === 'ok';
+        if (r !== 'cannibal') toast(nowOk ? `✔ ปิดงานเรียบร้อย — ขบวน ${tno} กลับมาพร้อมใช้งานแล้ว` : `✔ ปิดงานแล้ว — ขบวน ${tno} ยังมีรายการค้างอีก ${openOfTrain(tno).length} รายการ`, nowOk ? 'success' : 'warn', 5000);
+        else if (nowOk) toast(`✔ ขบวน ${tno} กลับมาพร้อมใช้งานแล้ว`, 'success', 5000);
+        renderAll();
+      } finally { busy = false; $('cmSave').disabled = false; }
+    }
+
+    async function deleteEvent(id) {
+      if (!isAdmin()) return;
+      const e = events.find(x => x.id === id); if (!e) return;
+      if (!DEMO_MODE && !confirm(`ลบรายการ #${id} (${e.train_no} CAR ${e.car_no} ${eqLabel(e.equip_code)}) ?\nใช้สำหรับลบรายการที่บันทึกผิดเท่านั้น ลบแล้วกู้คืนไม่ได้`)) return;
+      const { error } = await sb.from('tcs_events').delete().eq('id', id);
+      if (error) { toast('ลบไม่สำเร็จ: ' + error.message, 'error', 6000); return; }
+      events = events.filter(x => x.id !== id); toast('ลบรายการแล้ว', 'success'); renderAll();
+    }
+
+    // =====================================================================
+    //  บันทึกเหตุเสีย (Log)
+    // =====================================================================
+    function initFilters() {
+      const months = recentMonths(24);
+      $('fMonth').innerHTML = '<option value="ALL">ทุกเดือน</option>' + months.map(k => `<option value="${k}">${monthTh(k)}</option>`).join('');
+      $('fMonth').value = months[0];
+      $('fTrain').innerHTML = '<option value="ALL">ทุกขบวน</option>' + TRAINS.map(t => `<option>${t.no}</option>`).join('');
+      $('fRes').innerHTML = '<option value="ALL">ทุกวิธีแก้ไข</option><option value="removed">เฉพาะ "ถูกถอดไปใช้"</option>' + Object.entries(RES).map(([k, v]) => `<option value="${k}">${v.icon} ${v.th}</option>`).join('');
+      $('fType').innerHTML = '<option value="ALL">ทุกชนิดอุปกรณ์</option>' + TYPE_ORDER.map(k => `<option value="${k}">${EQ_TYPES[k].short} (${EQ_TYPES[k].part})</option>`).join('');
+      $('repMonth').innerHTML = months.map(k => `<option value="${k}">${monthTh(k)}</option>`).join('');
+    }
+    function monthRange(key) { const [y, m] = key.split('-').map(Number); return [dayStart(y, m, 1), m === 12 ? dayStart(y + 1, 1, 1) : dayStart(y, m + 1, 1)]; }
+    function filteredLog() {
+      const mo = $('fMonth').value, tr = $('fTrain').value, st = $('fStatus').value, rs = $('fRes').value, q = $('fText').value.trim().toLowerCase();
+      const [a, b] = mo === 'ALL' ? [0, Infinity] : monthRange(mo);
+      return events.filter(e => {
+        const s = Date.parse(e.reported_at), f = e.closed_at ? Date.parse(e.closed_at) : Infinity;
+        if (mo !== 'ALL' && !(s < b && f >= a)) return false;   // มีผลในเดือนนั้น
+        if (tr !== 'ALL' && e.train_no !== tr) return false;
+        if (st !== 'ALL' && e.status !== st) return false;
+        if (rs === 'removed' && e.kind !== 'removed') return false;
+        if ($('fType').value !== 'ALL' && eqType(e.equip_code) !== $('fType').value) return false;
+        if (rs !== 'ALL' && rs !== 'removed' && e.resolution !== rs) return false;
+        if (q && ![e.symptom, e.work_order_no, e.serial_in, e.serial_out, e.action_note, e.reported_by_name, e.closed_by_name, e.car_no, e.equip_code, eqLabel(e.equip_code)].join(' ').toLowerCase().includes(q)) return false;
+        return true;
+      }).sort((x, y) => y.reported_at.localeCompare(x.reported_at) || y.id - x.id);
+    }
+    function renderLog() {
+      const rows = filteredLog();
+      $('logBody').innerHTML = rows.length ? rows.map(e => `
+        <tr>
+          <td class="sub">${e.id}</td>
+          <td style="white-space:nowrap">${fmtDT(e.reported_at)}<br><span class="sub">${esc(e.reported_by_name || '')}</span></td>
+          <td style="white-space:nowrap;cursor:pointer" onclick="gotoPos('${e.car_no}','${e.equip_code}')"><b>${e.train_no}</b> · ${e.car_no}<br><span class="sub">CAR ${carIdx(e.car_no)} · ดูบนผัง ›</span></td>
+          <td>${esc(eqLabel(e.equip_code))}</td>
+          <td>${esc(e.symptom || '-')}</td>
+          <td>${e.status === 'open' ? kindPill(e) : `${RES[e.resolution].icon} ${RES[e.resolution].th}${e.kind === 'removed' ? '<br><span class="pill p-rem">ตำแหน่งที่ถูกถอด</span>' : ''}`}${e.action_note ? `<br><span class="sub">${esc(e.action_note)}</span>` : ''}</td>
+          <td>${e.status === 'open' ? '-' : srcText(e)}${e.serial_out || e.serial_in ? `<br><span class="sub">S/N ${esc(e.serial_out || '-')} → ${esc(e.serial_in || '-')}</span>` : ''}</td>
+          <td style="white-space:nowrap">${e.closed_at ? fmtDT(e.closed_at) + `<br><span class="sub">${esc(e.closed_by_name || '')}</span>` : '-'}</td>
+          <td class="num" style="white-space:nowrap">${fmtDur((e.closed_at ? Date.parse(e.closed_at) : Date.now()) - Date.parse(e.reported_at))}</td>
+          <td class="no-print" style="white-space:nowrap">${canRecord() && e.status === 'open' ? `<button class="btn btn-sm btn-ok" onclick="openClose(${e.id})">ปิดงาน</button> ` : ''}${isAdmin() ? `<button class="btn btn-sm" onclick="deleteEvent(${e.id})" title="ลบรายการที่บันทึกผิด">🗑</button>` : ''}</td>
+        </tr>`).join('') : '<tr><td colspan="10" class="empty">ไม่พบรายการ</td></tr>';
+      $('logCount').textContent = `${rows.length} รายการ`;
+    }
+
+    function csvCell(v) {
+      let s = String(v ?? '');
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;   // กันสูตรใน Excel
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    function downloadCsv(name, header, rows) {
+      const text = '\ufeff' + [header, ...rows].map(r => r.map(csvCell).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' })); a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+    const eventCsvRow = e => [e.id, fmtDT(e.reported_at), e.train_no, e.car_no, carIdx(e.car_no), e.equip_code, eqLabel(e.equip_code),
+      e.kind === 'fault' ? 'เสีย' : 'ถูกถอดไปใช้', e.symptom || '', e.status === 'open' ? 'ค้าง' : 'ปิดงาน', e.resolution ? RES[e.resolution].th : '',
+      e.work_order_no || '', e.source_train ? `${e.source_train} ${e.source_car} ${e.source_equip}` : '', e.serial_out || '', e.serial_in || '', e.action_note || '',
+      e.closed_at ? fmtDT(e.closed_at) : '', e.closed_at ? ((Date.parse(e.closed_at) - Date.parse(e.reported_at)) / 3600e3).toFixed(2) : '',
+      e.reported_by_name || '', e.closed_by_name || ''];
+    const EVENT_CSV_HEAD = ['#', 'แจ้งเสีย', 'ขบวน', 'เลข CAR', 'CAR ที่', 'รหัสตำแหน่ง', 'อุปกรณ์', 'ประเภท', 'อาการ', 'สถานะ', 'วิธีแก้ไข', 'Work Order', 'ถอดมาจาก', 'S/N ออก', 'S/N เข้า', 'รายละเอียด', 'ปิดงาน', 'ใช้เวลา (ชม.)', 'ผู้แจ้ง', 'ผู้ปิดงาน'];
+    function exportLogCsv() { downloadCsv(`TCS_fault_log_${$('fMonth').value}.csv`, EVENT_CSV_HEAD, filteredLog().map(eventCsvRow)); }
+
+    // =====================================================================
+    //  รายงานประจำเดือน (ความพร้อมนับเป็น "วัน")
+    // =====================================================================
+    function computeMonth(key) {
+      const [y, m] = key.split('-').map(Number);
+      const dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      const today = bkk(Date.now()), todayKey = `${today.y}-${p2(today.m)}`;
+      const lastDay = key < todayKey ? dim : key === todayKey ? today.d : 0;
+      const [ms, me2] = monthRange(key);
+      const inMonth = events.filter(e => Date.parse(e.reported_at) < me2 && (e.closed_at ? Date.parse(e.closed_at) : Infinity) >= ms);
+      const perTrain = {};
+      TRAINS.forEach(t => {
+        const evs = inMonth.filter(e => e.train_no === t.no);
+        const days = [];
+        for (let d = 1; d <= dim; d++) {
+          if (d > lastDay) { days.push('f'); continue; }
+          const a = dayStart(y, m, d), b = a + 86400e3;
+          const hit = evs.filter(e => Date.parse(e.reported_at) < b && (e.closed_at ? Date.parse(e.closed_at) : Infinity) > a);
+          days.push(!hit.length ? 'o' : hit.some(e => e.kind === 'fault') ? 'x' : 'r');
+        }
+        const down = days.filter(s => s === 'x' || s === 'r').length;
+        perTrain[t.no] = {
+          days, down, end: me2, avail: lastDay ? (lastDay - down) / lastDay : null,
+          newFaults: evs.filter(e => e.kind === 'fault' && Date.parse(e.reported_at) >= ms).length,
+          closed: evs.filter(e => e.closed_at && Date.parse(e.closed_at) < me2 && Date.parse(e.closed_at) >= ms).length,
+          openEnd: evs.filter(e => !e.closed_at || Date.parse(e.closed_at) >= me2).length,
+          evs
+        };
+      });
+      const trainDays = 25 * lastDay, downDays = Object.values(perTrain).reduce((s, p) => s + p.down, 0);
+      const reported = inMonth.filter(e => e.kind === 'fault' && Date.parse(e.reported_at) >= ms);
+      const closedIn = inMonth.filter(e => e.closed_at && Date.parse(e.closed_at) >= ms && Date.parse(e.closed_at) < me2);
+      const closedFaults = closedIn.filter(e => e.kind === 'fault');
+      const mttr = closedFaults.length ? closedFaults.reduce((s, e) => s + Date.parse(e.closed_at) - Date.parse(e.reported_at), 0) / closedFaults.length : null;
+      return { y, m, dim, lastDay, ms, me: me2, inMonth, perTrain, trainDays, downDays, avail: trainDays ? (trainDays - downDays) / trainDays : null, reported, closedIn, mttr,
+        openEnd: inMonth.filter(e => !e.closed_at || Date.parse(e.closed_at) >= me2) };
+    }
+    const pct = v => v == null ? '-' : (v * 100).toFixed(2) + '%';
+    // สถานะของขบวน ณ สิ้นช่วงรายงาน (เดือนปัจจุบัน = ตอนนี้): ซ่อมเสร็จครบแล้ว = พร้อมใช้งาน
+    function endStatePill(p, current) {
+      const open = p.evs.filter(e => !e.closed_at || Date.parse(e.closed_at) >= p.end);
+      const pre = current === undefined ? '' : current ? 'ตอนนี้: ' : 'สิ้นเดือน: ';
+      if (!open.length) return `<span class="pill p-ok">✔ ${pre}พร้อมใช้งาน</span>`;
+      return open.some(e => e.kind === 'fault') ? `<span class="pill p-bad">${pre}ไม่พร้อม — เสียค้าง ${open.length}</span>` : `<span class="pill p-rem">${pre}ไม่พร้อม — ถูกถอดไปใช้</span>`;
+    }
+
+    function renderReport() {
+      const key = $('repMonth').value, R = computeMonth(key);
+      $('repTitle').textContent = `📊 รายงานความพร้อมระบบ TCS ประจำเดือน ${monthTh(key)}`;
+      $('repSub').textContent = R.lastDay
+        ? `ข้อมูลวันที่ 1–${R.lastDay} ${monthTh(key)} · ${R.lastDay < R.dim ? 'เดือนปัจจุบัน (ยังไม่ครบเดือน) · ' : ''}ความพร้อม = วัน-ขบวนที่พร้อม ÷ วัน-ขบวนทั้งหมด (25 ขบวน × ${R.lastDay} วัน)`
+        : 'ยังไม่ถึงเดือนนี้';
+      const kp = (k, v, c) => `<div class="rk"><div class="k">${k}</div><div class="v" ${c ? `style="color:${c}"` : ''}>${v}</div></div>`;
+      renderReady(key, R, kp);
+      $('repKpis').innerHTML =
+        kp('ความพร้อมรวม (Availability)', pct(R.avail), R.avail == null ? '' : R.avail >= .98 ? 'var(--ok)' : R.avail >= .95 ? 'var(--rem)' : 'var(--bad)') +
+        kp('วัน-ขบวนที่ไม่พร้อม', `${R.downDays} / ${R.trainDays}`) +
+        kp('แจ้งเสียใหม่ในเดือน', R.reported.length + ' ครั้ง') +
+        kp('ปิดงานในเดือน', R.closedIn.length + ' รายการ') +
+        kp(R.lastDay < R.dim ? 'ค้างอยู่ขณะนี้' : 'ค้าง ณ สิ้นเดือน', R.openEnd.length + ' รายการ', R.openEnd.length ? 'var(--bad)' : '') +
+        kp('เวลาซ่อมเฉลี่ย (MTTR)', fmtDur(R.mttr));
+
+      // ปฏิทิน
+      let h = '<tr><th></th>' + Array.from({ length: R.dim }, (_, i) => `<th>${i + 1}</th>`).join('') + '<th style="padding-left:8px;text-align:right">พร้อม</th></tr>';
+      TRAINS.forEach(t => {
+        const p = R.perTrain[t.no];
+        h += `<tr><td class="t">${t.no}</td>` + p.days.map((s, i) => `<td class="c ${s === 'o' ? '' : s}" title="${t.no} วันที่ ${i + 1}: ${{ o: 'พร้อม', x: 'ไม่พร้อม (อุปกรณ์เสีย)', r: 'ไม่พร้อม (ถูกถอดไปใช้)', f: '-' }[s]}"></td>`).join('') + `<td class="p">${pct(p.avail)}</td></tr>`;
+      });
+      $('heat').innerHTML = h;
+
+      $('repStCol').textContent = R.lastDay < R.dim ? 'สถานะปัจจุบัน' : 'สถานะ ณ สิ้นเดือน';
+      $('repTrains').innerHTML = TRAINS.map(t => {
+        const p = R.perTrain[t.no], v = p.avail == null ? 0 : p.avail * 100;
+        return `<tr><td><b>${t.no}</b> <span class="sub">${t.six ? '6' : '4'} CAR</span></td><td>${endStatePill(p)}</td><td class="num">${p.down}</td>
+          <td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i style="width:${v}%;background:${v >= 98 ? 'var(--ok)' : v >= 90 ? 'var(--rem)' : 'var(--bad)'}"></i></div><span style="font-weight:700;min-width:62px;text-align:right">${pct(p.avail)}</span></div></td>
+          <td class="num">${p.newFaults}</td><td class="num">${p.closed}</td><td class="num" ${p.openEnd ? 'style="color:var(--bad);font-weight:700"' : ''}>${p.openEnd}</td></tr>`;
+      }).join('');
+
+      const rc = {}; R.closedIn.forEach(e => { rc[e.resolution] = (rc[e.resolution] || 0) + 1; });
+      const tot = R.closedIn.length;
+      $('repRes').innerHTML = Object.entries(RES).map(([k, v]) => `<tr><td>${v.icon} ${v.th}</td><td class="num">${rc[k] || 0}</td><td class="num">${tot ? Math.round((rc[k] || 0) * 100 / tot) : 0}%</td></tr>`).join('') +
+        `<tr><td><b>รวม</b></td><td class="num"><b>${tot}</b></td><td></td></tr>`;
+
+      const tc = {}; R.reported.forEach(e => { const t = eqType(e.equip_code); tc[t] = (tc[t] || 0) + 1; });
+      const tl = Object.entries(tc).sort((a, b) => b[1] - a[1]);
+      $('repTypes').innerHTML = tl.length ? tl.map(([k, n]) => `<tr><td>${EQ_TYPES[k].name}<br><span class="sub">${EQ_TYPES[k].part} · ${EQ_TYPES[k].th}</span></td><td class="num">${n}</td></tr>`).join('') : '<tr><td colspan="2" class="empty">ไม่มีการแจ้งเสียในเดือนนี้</td></tr>';
+
+      // ตำแหน่งที่เสียซ้ำ
+      const pos = {};
+      events.filter(e => e.kind === 'fault' && Date.parse(e.reported_at) < R.me).forEach(e => {
+        const k = e.car_no + '|' + e.equip_code; const p = pos[k] || (pos[k] = { car: e.car_no, code: e.equip_code, train: e.train_no, all: 0, month: 0, last: '' });
+        p.all++; if (Date.parse(e.reported_at) >= R.ms) p.month++; if (e.reported_at > p.last) p.last = e.reported_at;
+      });
+      const rep = Object.values(pos).filter(p => p.all >= 2).sort((a, b) => b.all - a.all || b.month - a.month).slice(0, 20);
+      $('repRepeat').innerHTML = rep.length ? rep.map(p => `<tr style="cursor:pointer" onclick="gotoPos('${p.car}','${p.code}')"><td><b>${p.train}</b></td><td>${p.car} <span class="sub">(CAR ${carIdx(p.car)})</span></td><td>${esc(eqLabel(p.code))}</td><td class="num">${p.month}</td><td class="num" style="font-weight:700;color:var(--bad)">${p.all}</td><td>${fmtD(p.last)}</td></tr>`).join('')
+        : '<tr><td colspan="6" class="empty">ยังไม่มีตำแหน่งที่เสียซ้ำ (2 ครั้งขึ้นไป)</td></tr>';
+
+      // แยกตามขบวน
+      const blocks = TRAINS.filter(t => R.perTrain[t.no].evs.length).map(t => {
+        const p = R.perTrain[t.no];
+        const rows = p.evs.sort((a, b) => a.reported_at.localeCompare(b.reported_at)).map(e => {
+          const carried = Date.parse(e.reported_at) < R.ms, endOpen = !e.closed_at || Date.parse(e.closed_at) >= R.me;
+          return `<tr>
+            <td style="white-space:nowrap">${fmtDT(e.reported_at)}${carried ? '<br><span class="pill p-gray">ยกมาจากเดือนก่อน</span>' : ''}</td>
+            <td style="white-space:nowrap"><b>${e.car_no}</b> <span class="sub">CAR ${carIdx(e.car_no)}</span></td>
+            <td>${esc(eqLabel(e.equip_code))}${e.kind === 'removed' ? '<br><span class="pill p-rem">ถูกถอดไปใช้</span>' : ''}</td>
+            <td>${esc(e.symptom || '-')}</td>
+            <td>${endOpen ? `<span class="pill p-bad">${R.lastDay < R.dim ? 'ยังค้างอยู่' : 'ค้าง ณ สิ้นเดือน'}</span>` : `${RES[e.resolution].icon} ${RES[e.resolution].th}<br><span class="sub">${srcText(e)}</span>`}${e.action_note && !endOpen ? `<br><span class="sub">${esc(e.action_note)}</span>` : ''}</td>
+            <td style="white-space:nowrap">${!endOpen ? fmtDT(e.closed_at) : '-'}</td>
+            <td class="num" style="white-space:nowrap">${!endOpen ? fmtDur(Date.parse(e.closed_at) - Date.parse(e.reported_at)) : '-'}</td></tr>`;
+        }).join('');
+        return `<div class="train-block"><div class="hd">🚆 ${t.no} <span class="sub" style="font-weight:600">${t.six ? '6' : '4'} CAR</span>
+            ${endStatePill(p, R.lastDay < R.dim)}
+            <span class="pill p-gray">ความพร้อมทั้งเดือน ${pct(p.avail)}</span>
+            <span class="pill p-gray">ไม่พร้อม ${p.down} วัน</span><span class="pill p-gray">${p.evs.length} รายการ</span></div>
+          <div class="tbl-wrap"><table><thead><tr><th>แจ้งเสีย</th><th>CAR</th><th>อุปกรณ์</th><th>อาการ</th><th>การแก้ไข / ที่มาอุปกรณ์</th><th>ปิดงาน</th><th class="num">ใช้เวลา</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+      });
+      $('repByTrain').innerHTML = blocks.length ? blocks.join('') : '<p class="empty">ไม่มีอุปกรณ์เสียในเดือนนี้ — ทุกขบวนพร้อมใช้งาน 🎉</p>';
+      $('repPrinted').textContent = `พิมพ์เมื่อ ${fmtDT(Date.now())} โดย ${me ? (me.display_name || me.email) : ''}`;
+    }
+
+    // สรุปความพร้อมหลังการแก้ไข: นับเฉพาะสถานะ ณ สิ้นเดือน (เดือนปัจจุบัน = ตอนนี้) ไม่นับช่วงที่เคยเสีย
+    function readySummary(R) {
+      const list = TRAINS.map(t => {
+        const p = R.perTrain[t.no];
+        const open = p.evs.filter(e => !e.closed_at || Date.parse(e.closed_at) >= R.me);
+        const fixed = p.evs.filter(e => e.closed_at && Date.parse(e.closed_at) >= R.ms && Date.parse(e.closed_at) < R.me);
+        const last = fixed.reduce((m, e) => e.closed_at > m ? e.closed_at : m, '');
+        return { t, ready: !open.length, repaired: !open.length && fixed.length > 0, fixed, last, open };
+      });
+      const ready = list.filter(x => x.ready), repaired = list.filter(x => x.repaired);
+      return { list, ready, repaired, clean: ready.filter(x => !x.repaired), down: list.filter(x => !x.ready) };
+    }
+    function renderReady(key, R, kp) {
+      if (!R.lastDay) { $('repReady').innerHTML = ''; return; }
+      const S = readySummary(R), cur = R.lastDay < R.dim, when = cur ? 'ณ ปัจจุบัน' : 'ณ สิ้นเดือน';
+      const pctReady = S.ready.length / 25;
+      const rows = S.repaired.sort((a, b) => a.t.n - b.t.n).map(x => {
+        const rc = {}; x.fixed.forEach(e => { rc[e.resolution] = (rc[e.resolution] || 0) + 1; });
+        return `<tr><td><b>${x.t.no}</b></td><td class="num">${x.fixed.length}</td>
+          <td style="font-size:12.5px">${Object.entries(rc).map(([k, n]) => `${RES[k].icon} ${RES[k].th} ×${n}`).join('<br>')}</td>
+          <td style="white-space:nowrap">${fmtDT(x.last)}</td></tr>`;
+      }).join('');
+      $('repReady').innerHTML = `
+        <h4>✔ สรุปความพร้อมหลังการแก้ไข ${when}</h4>
+        <p class="sub">นับเฉพาะสถานะของขบวนหลังซ่อมเสร็จ — ขบวนที่เคยเสียแต่แก้ไขแล้วนับเป็น "พร้อมใช้งาน" ไม่หักช่วงเวลาที่เคยเสีย</p>
+        <div class="ready-top">
+          <div><div class="ready-big">${S.ready.length}<small> / 25 ขบวน</small></div><div class="sub" style="margin-top:4px">พร้อมใช้งาน ${when} = <b style="color:var(--ok)">${(pctReady * 100).toFixed(2)}%</b></div></div>
+          <div class="ready-stats">
+            ${kp('พร้อมใช้งานตลอดเดือน (ไม่มีเสีย)', S.clean.length + ' ขบวน')}
+            ${kp('ซ่อมเสร็จแล้ว พร้อมใช้งาน', S.repaired.length + ' ขบวน', 'var(--ok)')}
+            ${kp('ยังไม่พร้อม ' + when, S.down.length + ' ขบวน', S.down.length ? 'var(--bad)' : '')}
+          </div>
+        </div>
+        <div class="ready-grid">${S.list.map(x => `<div class="rt ${x.ready ? (x.repaired ? 'fix' : 'ok') : 'no'}">${x.t.no}<small>${x.ready ? (x.repaired ? '✔ ซ่อมแล้ว พร้อม' : '✔ พร้อม') : '✕ ไม่พร้อม'}</small></div>`).join('')}</div>
+        ${S.repaired.length ? `<div class="tbl-wrap" style="margin-top:10px;background:#fff;border-radius:8px;"><table>
+          <thead><tr><th>ขบวนที่ซ่อมเสร็จและพร้อมใช้งาน</th><th class="num">รายการที่แก้ไขในเดือน</th><th>วิธีแก้ไข</th><th>พร้อมใช้งานตั้งแต่</th></tr></thead>
+          <tbody>${rows}</tbody></table></div>` : '<p class="sub" style="margin-top:8px">เดือนนี้ไม่มีขบวนที่ต้องซ่อม</p>'}`;
+    }
+
+    function exportReportCsv() {
+      const key = $('repMonth').value, R = computeMonth(key);
+      const RS = readySummary(R);
+      const rows = [['สรุป', monthTh(key)], ['พร้อมใช้งานหลังการแก้ไข (ขบวน)', `${RS.ready.length}/25`], ['พร้อมใช้งานหลังการแก้ไข (%)', (RS.ready.length * 4).toFixed(2) + '%'],
+        ['ซ่อมเสร็จแล้ว พร้อมใช้งาน', RS.repaired.map(x => x.t.no).join(' ')], ['ยังไม่พร้อม', RS.down.map(x => x.t.no).join(' ')], [], ['ความพร้อมรวม (รายวัน)', pct(R.avail)], ['วัน-ขบวนไม่พร้อม', `${R.downDays}/${R.trainDays}`], ['แจ้งเสียใหม่', R.reported.length], ['ปิดงาน', R.closedIn.length], ['ค้างสิ้นเดือน', R.openEnd.length], ['MTTR (ชม.)', R.mttr == null ? '' : (R.mttr / 3600e3).toFixed(2)], [],
+        ['ขบวน', 'วันไม่พร้อม', 'ความพร้อม', 'เสียใหม่', 'ปิดงาน', 'ค้าง', ...Array.from({ length: R.dim }, (_, i) => 'วันที่ ' + (i + 1))]];
+      TRAINS.forEach(t => { const p = R.perTrain[t.no]; rows.push([t.no, p.down, pct(p.avail), p.newFaults, p.closed, p.openEnd, ...p.days.map(s => ({ o: 'พร้อม', x: 'เสีย', r: 'ถูกถอด', f: '' }[s]))]); });
+      rows.push([], EVENT_CSV_HEAD);
+      R.inMonth.sort((a, b) => a.train_no.localeCompare(b.train_no) || a.reported_at.localeCompare(b.reported_at)).forEach(e => rows.push(eventCsvRow(e)));
+      downloadCsv(`TCS_report_${key}.csv`, ['รายงานความพร้อมระบบ TCS'], rows);
+    }
+
+    function renderCatalog() {
+      let tot = { cab: 0, mid: 0, s6: 0, s4: 0, all: 0 };
+      $('catBody').innerHTML = TYPE_ORDER.map(k => {
+        const d = EQ_TYPES[k], s6 = 2 * d.cab + 4 * d.mid, s4 = 2 * d.cab + 2 * d.mid, all = 15 * s6 + 10 * s4;
+        tot.cab += d.cab; tot.mid += d.mid; tot.s6 += s6; tot.s4 += s4; tot.all += all;
+        const open = events.filter(e => e.status === 'open' && eqType(e.equip_code) === k).length;
+        const n = events.filter(e => e.kind === 'fault' && eqType(e.equip_code) === k).length;
+        return `<tr style="cursor:pointer" onclick="$('fType').value='${k}';$('fMonth').value='ALL';switchTab('log')">
+          <td><span class="tag">${esc(d.part)}</span></td>
+          <td><span style="display:inline-flex;gap:6px;align-items:center"><i class="dot" style="background:${d.fill};border:1px solid ${d.stroke}"></i><b>${esc(d.name)}</b></span><br><span class="sub">${esc(d.th)}</span></td>
+          <td style="font-size:13px">${esc(d.where)}</td>
+          <td class="num">${s6}</td><td class="num">${s4}</td><td class="num"><b>${all.toLocaleString()}</b></td>
+          <td class="num" ${open ? 'style="color:var(--bad);font-weight:700"' : ''}>${open}</td><td class="num">${n}</td></tr>`;
+      }).join('') + `<tr style="background:var(--surface-alt)"><td colspan="3"><b>รวมทุกรายการ (ตำแหน่ง)</b></td><td class="num"><b>${tot.s6}</b></td><td class="num"><b>${tot.s4}</b></td><td class="num"><b>${tot.all.toLocaleString()}</b></td><td></td><td></td></tr>`;
+    }
+
+    // =====================================================================
+    //  ผู้ใช้งาน (Admin)
+    // =====================================================================
+    function renderUsers() {
+      if (!isAdmin()) return;
+      $('usersBody').innerHTML = profiles.sort((a, b) => (a.is_active === b.is_active ? 0 : a.is_active ? 1 : -1) || String(a.email).localeCompare(b.email)).map(p => `
+        <tr>
+          <td><input class="input" id="un_${p.id}" value="${esc(p.display_name)}" style="min-width:140px"></td>
+          <td>${esc(p.email)}${p.id === me.id ? ' <span class="pill p-blue">คุณ</span>' : ''}</td>
+          <td><select class="select" id="ur_${p.id}">${Object.entries(ROLE_TH).map(([k, v]) => `<option value="${k}" ${p.role === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+          <td><label style="display:flex;gap:6px;align-items:center;white-space:nowrap"><input type="checkbox" id="ua_${p.id}" ${p.is_active ? 'checked' : ''}> ${p.is_active ? 'ใช้งานได้' : '<b style="color:var(--rem)">รออนุมัติ</b>'}</label></td>
+          <td><button class="btn btn-sm btn-primary" onclick="saveUser('${p.id}')">บันทึก</button></td>
+        </tr>`).join('');
+    }
+    async function saveUser(id) {
+      const row = { display_name: $('un_' + id).value.trim(), role: $('ur_' + id).value, is_active: $('ua_' + id).checked };
+      const { data, error } = await sb.from('tcs_profiles').update(row).eq('id', id).select();
+      if (error) { toast('บันทึกไม่สำเร็จ: ' + error.message, 'error', 6000); return; }
+      const i = profiles.findIndex(p => p.id === id); if (i >= 0) profiles[i] = { ...profiles[i], ...(data && data[0] ? data[0] : row) };
+      toast('✔ บันทึกสิทธิ์ผู้ใช้แล้ว', 'success'); renderUsers();
+    }
+    function openPwModal() { $('pw1').value = ''; $('pw2').value = ''; $('pwErr').textContent = ''; openModal('pwModal'); }
+    async function savePw() {
+      const a = $('pw1').value, b = $('pw2').value;
+      if (a.length < 8) { $('pwErr').textContent = 'รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร'; return; }
+      if (a !== b) { $('pwErr').textContent = 'รหัสผ่านทั้งสองช่องไม่ตรงกัน'; return; }
+      const { error } = await sb.auth.updateUser({ password: a });
+      if (error) { $('pwErr').textContent = error.message; return; }
+      closeModal('pwModal'); toast('✔ เปลี่ยนรหัสผ่านแล้ว', 'success');
+    }
+
+    // =====================================================================
+    //  โหลดข้อมูล / Realtime / แท็บ
+    // =====================================================================
+    async function loadEvents() {
+      const all = []; const size = 1000;
+      for (let from = 0; ; from += size) {
+        const { data, error } = await sb.from('tcs_events').select('*').order('id', { ascending: true }).range(from, from + size - 1);
+        if (error) throw error;
+        all.push(...data); if (data.length < size) break;
+      }
+      events = all; rebuildIndex();
+    }
+    function upsertEvents(rows) {
+      rows.forEach(r => { const i = events.findIndex(e => e.id === r.id); if (i >= 0) events[i] = r; else events.push(r); });
+      rebuildIndex();
+    }
+    async function loadProfiles() {
+      if (!isAdmin()) { profiles = []; return; }
+      const { data } = await sb.from('tcs_profiles').select('*'); profiles = data || [];
+    }
+    function renderAll() {
+      rebuildIndex(); renderYardState(); if (selTrain) renderDetail();
+      if (activeTab === 'log') renderLog();
+      if (activeTab === 'report') renderReport();
+      if (activeTab === 'users') renderUsers();
+      if (activeTab === 'catalog') renderCatalog();
+    }
+    let reloadTimer = null;
+    function scheduleReload() {
+      clearTimeout(reloadTimer);
+      reloadTimer = setTimeout(async () => { try { await loadEvents(); if (activeTab === 'users') await loadProfiles(); renderAll(); } catch (e) {} }, 300);
+    }
+    function startRealtime() {
+      if (channel) return;
+      channel = sb.channel('tcs-events')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'tcs_events' }, scheduleReload)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'tcs_profiles' }, () => { if (isAdmin()) scheduleReload(); })
+        .subscribe();
+    }
+    async function switchTab(tab) {
+      if (tab === 'users' && !isAdmin()) tab = 'map';
+      activeTab = tab;
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
+      try { history.replaceState(null, '', '#' + tab); } catch (e) {}
+      if (tab === 'log') renderLog();
+      if (tab === 'report') renderReport();
+      if (tab === 'catalog') renderCatalog();
+      if (tab === 'users') { await loadProfiles(); renderUsers(); }
+    }
+
+    // =====================================================================
+    //  Login / Session (เก็บใน sessionStorage + หมดเวลาอัตโนมัติ)
+    // =====================================================================
+    const authStorage = {
+      getItem: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+      setItem: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} },
+      removeItem: k => { try { sessionStorage.removeItem(k); } catch (e) {} }
+    };
+    function getSbConfig() {
+      if (SUPABASE_URL && SUPABASE_ANON_KEY) return { url: SUPABASE_URL.replace(/\/+$/, ''), key: SUPABASE_ANON_KEY };
+      try { return { url: (localStorage.getItem('SB_URL') || '').replace(/\/+$/, ''), key: localStorage.getItem('SB_KEY') || '' }; } catch (e) { return { url: '', key: '' }; }
+    }
+    function expiredReason() {
+      const a = Number(authStorage.getItem('RL_LOGIN_AT')), l = Number(authStorage.getItem('RL_LAST_ACTIVE')), n = Date.now();
+      if (!a || !l) return 'กรุณาเข้าสู่ระบบใหม่';
+      if (n - a > MAX_SESSION_HOURS * 3600e3) return `ครบเวลาใช้งานสูงสุด ${MAX_SESSION_HOURS} ชั่วโมง กรุณาเข้าสู่ระบบใหม่`;
+      if (n - l > IDLE_TIMEOUT_MIN * 60e3) return `ออกจากระบบอัตโนมัติ เนื่องจากไม่มีการใช้งานเกิน ${IDLE_TIMEOUT_MIN} นาที`;
+      return null;
+    }
+    let lastWrite = 0;
+    function touch() { if (!me || expiredReason()) return; const n = Date.now(); if (n - lastWrite < 10000) return; lastWrite = n; authStorage.setItem('RL_LAST_ACTIVE', String(n)); }
+    ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'wheel'].forEach(ev => window.addEventListener(ev, touch, { passive: true }));
+    setInterval(() => { if (me) { const r = expiredReason(); if (r) forceLogout(r); } }, 15000);
+
+    function goPortal(msg, kind) {
+      try { if (msg) sessionStorage.setItem('RL_PORTAL_MSG', JSON.stringify({ t: msg, k: kind || 'warn' })); } catch (e) {}
+      location.replace(PORTAL_URL);
+    }
+    function showScreen(w) {
+      if (w === 'login' && PORTAL_URL) { $('bootScreen').style.display = 'flex'; setTimeout(() => goPortal(), 0); return; }
+      $('bootScreen').style.display = w === 'boot' ? 'flex' : 'none';
+      $('loginScreen').style.display = w === 'login' ? 'flex' : 'none';
+      $('app').style.display = w === 'app' ? 'block' : 'none';
+    }
+    function loginMsg(t, k = 'info') {
+      if (PORTAL_URL) { try { if (t) sessionStorage.setItem('RL_PORTAL_MSG', JSON.stringify({ t, k })); else sessionStorage.removeItem('RL_PORTAL_MSG'); } catch (e) {} }
+      const m = $('loginMsg'); m.textContent = t || ''; m.className = 'msg ' + (t ? 'show ' + k : ''); }
+    async function doLogin() {
+      if (!sb) return;
+      const email = $('loginEmail').value.trim(), password = $('loginPassword').value;
+      if (!email || !password) { loginMsg('กรุณากรอกอีเมลและรหัสผ่าน', 'warn'); return; }
+      $('btnLogin').disabled = true; loginMsg('กำลังเข้าสู่ระบบ...');
+      try {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) { loginMsg(/Invalid login/i.test(error.message) ? 'อีเมลหรือรหัสผ่านไม่ถูกต้อง' : error.message, 'error'); return; }
+        $('loginPassword').value = '';
+        const n = String(Date.now()); authStorage.setItem('RL_LOGIN_AT', n); authStorage.setItem('RL_LAST_ACTIVE', n);
+        await enter(data.user);
+      } finally { $('btnLogin').disabled = false; }
+    }
+    async function enter(user) {
+      const { data: prof, error } = await sb.from('tcs_profiles').select('*').eq('id', user.id).maybeSingle();
+      if (error || !prof || !prof.is_active) {
+        // ใช้ Login ร่วมกับระบบอื่น: ไม่มีสิทธิ์ TCS ก็ไม่ต้องออกจากระบบ แค่กลับหน้าหลัก
+        if (PORTAL_URL && !DEMO_MODE) {
+          goPortal(error ? 'เชื่อมต่อฐานข้อมูล TCS ไม่สำเร็จ: ' + error.message : 'บัญชีนี้ยังไม่ได้รับสิทธิ์ใช้งานระบบ TCS กรุณาติดต่อผู้ดูแลระบบ TCS', error ? 'error' : 'warn');
+          return;
+        }
+        await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+        showScreen('login');
+        loginMsg(error ? 'เชื่อมต่อฐานข้อมูลไม่สำเร็จ: ' + error.message + ' (รัน tcs_setup.sql แล้วหรือยัง?)' : 'บัญชีนี้ยังไม่ได้รับอนุมัติ กรุณาติดต่อผู้ดูแลระบบ', error ? 'error' : 'warn');
+        return;
+      }
+      me = prof;
+      $('userName').textContent = prof.display_name || prof.email;
+      $('rolePill').textContent = ROLE_TH[prof.role]; $('rolePill').className = 'role-pill ' + prof.role;
+      $('navUsers').style.display = isAdmin() ? '' : 'none';
+      try { await loadEvents(); } catch (e) { toast('โหลดข้อมูลไม่สำเร็จ: ' + e.message, 'error', 8000); }
+      showScreen('app');
+      initFilters(); drawYard(); renderEqLegend(); $('eqLegendBox').open = window.innerWidth > 640;
+      renderYardState();
+      const tab = (location.hash || '').slice(1);
+      switchTab(['map', 'log', 'report', 'catalog', 'users'].includes(tab) ? tab : 'map');
+      startRealtime();
+    }
+    function clearState() {
+      if (channel) { sb.removeChannel(channel); channel = null; }
+      me = null; events = []; profiles = []; selTrain = selCar = selEq = null;
+      authStorage.removeItem('RL_LOGIN_AT'); authStorage.removeItem('RL_LAST_ACTIVE');
+      $('yardSvg').innerHTML = ''; $('dBody').style.display = 'none'; $('lowerGrid').style.display = 'none';
+      $('dTitle').textContent = 'เลือกขบวนจากผังด้านบน'; $('dSub').textContent = '';
+      document.querySelectorAll('.modal-bg.open').forEach(m => m.classList.remove('open'));
+      showScreen('login');
+    }
+    async function doLogout() {
+      if (PORTAL_URL) { me = null; await sb.auth.signOut({ scope: 'local' }).catch(() => {}); demoSignOutAll(); authStorage.removeItem('RL_LOGIN_AT'); authStorage.removeItem('RL_LAST_ACTIVE'); goPortal('ออกจากระบบเรียบร้อยแล้ว', 'info'); return; }
+      clearState(); loginMsg(''); await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+    }
+    async function forceLogout(r) {
+      if (!me) return;
+      if (PORTAL_URL) { me = null; await sb.auth.signOut({ scope: 'local' }).catch(() => {}); demoSignOutAll(); authStorage.removeItem('RL_LOGIN_AT'); authStorage.removeItem('RL_LAST_ACTIVE'); goPortal(r, 'warn'); return; }
+      clearState(); loginMsg(r, 'warn'); sb.auth.signOut({ scope: 'local' }).catch(() => {});
+    }
+    function demoSignOutAll() { if (DEMO_MODE) { try { sessionStorage.removeItem('RL_DEMO_USER'); sessionStorage.removeItem('TCS_DEMO_USER'); } catch (e) {} } }
+
+
+    // =====================================================================
+    //  โหมดตัวอย่าง (DEMO_MODE) — จำลองฐานข้อมูลในเบราว์เซอร์ กฎเดียวกับฟังก์ชันใน tcs_setup.sql
+    // =====================================================================
+    function validPos(car, code) { return !!CAR_INFO[car] && carLayout(car).items.some(([t, n]) => eqCode(t, n) === code); }
+    function makeDemoClient() {
+      const USERS = [
+        { id: 'u-admin', email: 'admin@demo', display_name: 'หัวหน้างาน (ตัวอย่าง)', role: 'admin', is_active: true },
+        { id: 'u-tech', email: 'tech@demo', display_name: 'ช่างสมชาย (ตัวอย่าง)', role: 'tech', is_active: true },
+        { id: 'u-view', email: 'view@demo', display_name: 'ผู้บริหาร (ตัวอย่าง)', role: 'viewer', is_active: true },
+        { id: 'u-new', email: 'new@demo', display_name: 'ช่างใหม่', role: 'viewer', is_active: false }
+      ];
+      const db = { tcs_profiles: USERS, tcs_events: seedDemoEvents() };
+      let cur = null;
+      try { cur = USERS.find(u => u.id === sessionStorage.getItem('TCS_DEMO_USER')) || null; } catch (e) {}
+      const name = () => cur ? cur.display_name : '';
+      const canRec = () => cur && (cur.role === 'admin' || cur.role === 'tech');
+      const res = (data, error) => Promise.resolve({ data, error: error ? { message: error } : null });
+      const nextId = () => db.tcs_events.reduce((m, e) => Math.max(m, e.id), 0) + 1;
+      const openAt = (car, code) => db.tcs_events.find(e => e.car_no === car && e.equip_code === code && e.status === 'open');
+      function q(table) {
+        const st = { filters: [], mode: 'select', row: null, single: false, from: 0, to: Infinity };
+        const run = () => {
+          let rows = db[table].filter(r => st.filters.every(([k, v]) => String(r[k]) === String(v)));
+          if (table === 'tcs_profiles' && !(cur && cur.role === 'admin')) rows = rows.filter(r => cur && r.id === cur.id);
+          if (st.mode === 'update') {
+            if (!(cur && cur.role === 'admin')) return { data: null, error: { message: 'ไม่มีสิทธิ์' } };
+            rows.forEach(r => Object.assign(r, st.row)); return { data: rows.map(r => ({ ...r })), error: null };
+          }
+          if (st.mode === 'delete') {
+            if (!(cur && cur.role === 'admin')) return { data: null, error: { message: 'ไม่มีสิทธิ์' } };
+            const ids = new Set(rows); db[table] = db[table].filter(r => !ids.has(r)); return { data: null, error: null };
+          }
+          rows = rows.slice().sort((a, b) => (a.id > b.id ? 1 : -1)).slice(st.from, st.to + 1).map(r => ({ ...r }));
+          return { data: st.single ? (rows[0] || null) : rows, error: null };
+        };
+        const b = {
+          select() { return b; }, eq(k, v) { st.filters.push([k, v]); return b; }, order() { return b; },
+          range(a, z) { st.from = a; st.to = z; return b; }, maybeSingle() { st.single = true; return b; },
+          update(row) { st.mode = 'update'; st.row = row; return b; }, delete() { st.mode = 'delete'; return b; },
+          then(ok, bad) { return Promise.resolve(run()).then(ok, bad); }
+        };
+        return b;
+      }
+      const rpc = (fn, a) => {
+        if (!canRec()) return res(null, 'บัญชีนี้ไม่มีสิทธิ์บันทึก (ต้องเป็นช่างหรือผู้ดูแลระบบ)');
+        const now = Date.now();
+        if (fn === 'tcs_report_fault') {
+          if (!validPos(a.p_car, a.p_equip)) return res(null, 'ตำแหน่งอุปกรณ์ไม่ถูกต้อง');
+          if (Date.parse(a.p_at) > now + 300e3) return res(null, 'เวลาที่แจ้งเสียต้องไม่เกินเวลาปัจจุบัน');
+          if (openAt(a.p_car, a.p_equip)) return res(null, 'ตำแหน่งนี้มีรายการที่ยังไม่ปิดงานอยู่แล้ว');
+          const e = { id: nextId(), train_no: CAR_INFO[a.p_car].t.no, car_no: a.p_car, equip_code: a.p_equip, kind: 'fault', symptom: a.p_symptom, reported_at: a.p_at, reported_by_name: name(), status: 'open' };
+          db.tcs_events.push(e); return res({ ...e });
+        }
+        if (fn === 'tcs_close_event') {
+          const v = db.tcs_events.find(e => e.id === a.p_id);
+          if (!v) return res(null, 'ไม่พบรายการ');
+          if (v.status !== 'open') return res(null, 'รายการนี้ปิดงานไปแล้ว');
+          if (Date.parse(a.p_at) < Date.parse(v.reported_at)) return res(null, 'เวลาปิดงานต้องไม่ก่อนเวลาแจ้งเสีย');
+          if (v.kind === 'fault' && a.p_resolution === 'returned') return res(null, 'เลือก "ได้ของเดิมคืน" ได้เฉพาะตำแหน่งที่ถูกถอดไปใช้');
+          if (v.kind === 'removed' && a.p_resolution === 'fixed') return res(null, 'ตำแหน่งที่ถูกถอดไปใช้ ต้องใส่อุปกรณ์กลับเข้าไป');
+          if (a.p_resolution === 'new' && !(a.p_work_order || '').trim()) return res(null, 'กรุณาระบุหมายเลข Work Order ที่เบิกของใหม่');
+          let srcTrain = null;
+          if (a.p_resolution === 'cannibal') {
+            if (!validPos(a.p_src_car, a.p_src_equip)) return res(null, 'ตำแหน่งต้นทางไม่ถูกต้อง');
+            if (eqType(a.p_src_equip) !== eqType(v.equip_code)) return res(null, 'ต้องถอดอุปกรณ์ชนิดเดียวกัน');
+            if (openAt(a.p_src_car, a.p_src_equip)) return res(null, 'อุปกรณ์ต้นทางนั้นเสียหรือถูกถอดไปแล้ว เลือกตำแหน่งอื่น');
+            srcTrain = CAR_INFO[a.p_src_car].t.no;
+            db.tcs_events.push({ id: nextId(), train_no: srcTrain, car_no: a.p_src_car, equip_code: a.p_src_equip, kind: 'removed', status: 'open',
+              symptom: `ถูกถอดไปใช้ที่ขบวน ${v.train_no} CAR ${v.car_no} (${v.equip_code})`, reported_at: a.p_at, reported_by_name: name(), linked_event_id: v.id });
+          }
+          Object.assign(v, { status: 'closed', closed_at: a.p_at, closed_by_name: name(), resolution: a.p_resolution, work_order_no: a.p_work_order || null,
+            source_train: srcTrain, source_car: srcTrain ? a.p_src_car : null, source_equip: srcTrain ? a.p_src_equip : null,
+            serial_out: a.p_serial_out, serial_in: a.p_serial_in, action_note: a.p_note });
+          return res({ ...v });
+        }
+        return res(null, 'unknown');
+      };
+      const listeners = [];
+      return {
+        demo: true,
+        auth: {
+          getSession: () => res({ session: cur ? { user: { id: cur.id } } : null }),
+          signInWithPassword: ({ email }) => { cur = USERS.find(u => u.email === email) || null; try { sessionStorage.setItem('TCS_DEMO_USER', cur ? cur.id : ''); } catch (e) {} return res(cur ? { user: { id: cur.id } } : null, cur ? null : 'Invalid login credentials'); },
+          signOut: () => { cur = null; try { sessionStorage.removeItem('TCS_DEMO_USER'); } catch (e) {} return res(null); },
+          updateUser: () => res({}),
+          onAuthStateChange: f => { listeners.push(f); return { data: { subscription: { unsubscribe() {} } } }; }
+        },
+        from: q, rpc,
+        channel: () => ({ on() { return this; }, subscribe() { return this; } }),
+        removeChannel: () => {}
+      };
+    }
+
+    // ข้อมูลสมมติ: ย้อนหลังประมาณ 3 เดือน (สุ่มแบบคงที่ ทุกครั้งที่เปิดได้ผลเหมือนเดิม)
+    function seedDemoEvents() {
+      let seed = 20261218; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+      const pick = a => a[Math.floor(rnd() * a.length)];
+      const SYM = {
+        SPK: ['ไม่มีเสียงประกาศ', 'เสียงแตก/เสียงเบา', 'มีเสียงจี่รบกวน'], LCD: ['จอดับ', 'ภาพค้าง ไม่อัปเดตสถานี', 'จอกะพริบ'],
+        PI: ['กดเรียกแล้วไม่ติด', 'ไม่มีเสียงสนทนา', 'ไฟสถานะไม่ขึ้น'], CAM: ['ภาพไม่ขึ้นที่จอ CCTV', 'ภาพมัว/มีจุดดำ', 'ภาพหลุดเป็นช่วงๆ'],
+        CCU: ['CCU ไม่บูต', 'สื่อสารกับ VCC ไม่ได้', 'PID ใน CAR ไม่แสดงผล'], NVR: ['ไม่บันทึกภาพ', 'HDD error'], VCC: ['VCC ไม่บูต', 'แจ้ง fault บน TCCP'],
+        TCCP: ['หน้าจอค้าง', 'ปุ่มประกาศไม่ทำงาน'], POE: ['พอร์ตไม่จ่ายไฟ', 'Link down'], POEL: ['พอร์ตไม่จ่ายไฟ', 'Link down'], PSA: ['ไม่มีไฟออก 24V'],
+        PSB: ['ไม่มีไฟออก 48V'], HS: ['ไม่มีเสียงในหูโทรศัพท์'], MTR: ['วิทยุติดต่อศูนย์ไม่ได้', 'วิทยุไม่เปิดเครื่อง'], CMON: ['จอ CCTV ดับ', 'ภาพบนจอไม่ขึ้น'], CTL: ['สลับภาพกล้องไม่ได้'], LEDM: ['ป้ายหน้ารถไม่ติดบางส่วน'],
+        LEDC: ['ป้ายหน้ารถไม่เปลี่ยนข้อความ'], RANT: ['สัญญาณอ่อน'], FTN: ['Mesh link หลุด'], FTA: ['สัญญาณ Mesh อ่อน'], PINJ: ['Node ไม่ได้รับไฟ']
+      };
+      const WEIGHT = ['SPK', 'SPK', 'SPK', 'LCD', 'LCD', 'LCD', 'PI', 'PI', 'CAM', 'CAM', 'CCU', 'NVR', 'POE', 'PSA', 'VCC', 'TCCP', 'MTR', 'CMON', 'LEDM', 'FTN', 'HS'];
+      const NAMES = ['ช่างสมชาย (ตัวอย่าง)', 'ช่างวิชัย', 'ช่างอนันต์'];
+      const out = []; const busy = {}; let id = 1;
+      const now = Date.now(), start = now - 92 * 86400e3;
+      const push = e => { e.id = id++; out.push(e); return e; };
+      // ตำแหน่งที่เสียซ้ำ (ให้เห็นสถิติ)
+      const plan = [];
+      [[1052, 'SPK3', 5], [2031, 'LCD2', 3], [1083, 'PI1', 3], [1121, 'CCU2', 2]].forEach(([car, code, n]) => {
+        for (let i = 0; i < n; i++) plan.push({ car: String(car), code, t: start + (i + 0.3) * (88 / n) * 86400e3 + rnd() * 3 * 86400e3 });
+      });
+      for (let i = 0; i < 46; i++) {
+        const t = pick(TRAINS), car = pick(t.cars), type = pick(WEIGHT);
+        const items = carLayout(car).items.filter(([ty]) => ty === type);
+        if (!items.length) { i--; continue; }
+        const [ty, n] = pick(items);
+        plan.push({ car, code: eqCode(ty, n), t: start + rnd() * 90 * 86400e3 });
+      }
+      plan.sort((a, b) => a.t - b.t);
+      plan.forEach(p => {
+        const k = p.car + '|' + p.code;
+        if (busy[k] && busy[k] > p.t) return;
+        const type = eqType(p.code), recent = now - p.t < 6 * 86400e3;
+        const dur = (type === 'SPK' || type === 'PI' ? 2 : 6) * 3600e3 + rnd() * (rnd() < .2 ? 6 : 1.5) * 86400e3;
+        const e = push({ train_no: CAR_INFO[p.car].t.no, car_no: p.car, equip_code: p.code, kind: 'fault', symptom: pick(SYM[type] || ['ใช้งานไม่ได้']),
+          reported_at: new Date(p.t).toISOString(), reported_by_name: pick(NAMES), status: 'open' });
+        const end = p.t + dur;
+        if (end > now || (recent && rnd() < .75)) { busy[k] = Infinity; return; }
+        busy[k] = end;
+        const r = rnd(), wo = () => `WO-2569-${String(Math.floor(400 + rnd() * 600)).padStart(4, '0')}`;
+        const res = r < .38 ? 'fixed' : r < .68 ? 'new' : r < .84 ? 'repaired' : 'cannibal';
+        Object.assign(e, { status: 'closed', closed_at: new Date(end).toISOString(), closed_by_name: pick(NAMES), resolution: res,
+          action_note: { fixed: pick(['รีเซ็ตอุปกรณ์แล้วใช้งานได้', 'ขันขั้วต่อ/เสียบสายใหม่', 'เปลี่ยนฟิวส์', 'ปรับตั้งค่าใหม่']), new: 'เปลี่ยนอุปกรณ์ใหม่', repaired: 'ใช้อุปกรณ์ที่ส่งซ่อมกลับมา', cannibal: 'ถอดจากขบวนจอดซ่อมมาใช้ก่อน' }[res] });
+        if (res === 'new') { e.work_order_no = wo(); e.serial_out = 'SN' + Math.floor(rnd() * 1e6); e.serial_in = 'SN' + Math.floor(rnd() * 1e6); }
+        if (res === 'repaired' && rnd() < .5) e.work_order_no = wo();
+        if (res === 'cannibal') {
+          const donor = pick(TRAINS.filter(t => t.no !== e.train_no));
+          const cars = donor.cars.filter(c => carLayout(c).items.some(([ty]) => ty === type));
+          const dcar = pick(cars), [dty, dn] = pick(carLayout(dcar).items.filter(([ty]) => ty === type)), dcode = eqCode(dty, dn), dk = dcar + '|' + dcode;
+          if (busy[dk] && busy[dk] > end) { e.resolution = 'new'; e.work_order_no = wo(); return; }
+          Object.assign(e, { source_train: donor.no, source_car: dcar, source_equip: dcode });
+          const rem = push({ train_no: donor.no, car_no: dcar, equip_code: dcode, kind: 'removed', symptom: `ถูกถอดไปใช้ที่ขบวน ${e.train_no} CAR ${e.car_no} (${e.equip_code})`,
+            reported_at: e.closed_at, reported_by_name: e.closed_by_name, status: 'open', linked_event_id: e.id });
+          const back = end + (2 + rnd() * 6) * 86400e3;
+          if (back > now) { busy[dk] = Infinity; return; }
+          busy[dk] = back;
+          Object.assign(rem, { status: 'closed', closed_at: new Date(back).toISOString(), closed_by_name: pick(NAMES), resolution: rnd() < .5 ? 'new' : 'repaired', work_order_no: wo(), action_note: 'ใส่อุปกรณ์คืนตำแหน่งที่ถูกถอด' });
+        }
+      });
+      // เหตุเสียที่ยังค้างอยู่ตอนนี้ (ให้เห็นขบวนที่ไม่พร้อม)
+      [['1093', 'LCD4', 'จอดับ', 1.2], ['2061', 'CAM5', 'ภาพไม่ขึ้นที่จอ CCTV', 0.4], ['1132', 'PI3', 'กดเรียกแล้วไม่ติด', 2.5]].forEach(([car, code, sym, d]) => {
+        if (busy[car + '|' + code]) return;
+        push({ train_no: CAR_INFO[car].t.no, car_no: car, equip_code: code, kind: 'fault', symptom: sym, reported_at: new Date(now - d * 86400e3).toISOString(), reported_by_name: pick(NAMES), status: 'open' });
+      });
+      return out.sort((a, b) => a.id - b.id);
+    }
+
+    function demoLogin(email) { $('loginEmail').value = email; $('loginPassword').value = 'demo'; doLogin(); }
+
+    async function init() {
+      if (!PORTAL_URL) document.querySelectorAll('.portal-link').forEach(a => a.style.display = 'none');
+      if (DEMO_MODE) {
+        sb = makeDemoClient();
+        $('demoBox').style.display = ''; $('demoBanner').style.display = '';
+        $('loginEmail').closest('.login-card').querySelectorAll('.real-login').forEach(e => e.style.display = 'none');
+        const { data: { session } } = await sb.auth.getSession();
+        if (session) { const n = String(Date.now()); if (!authStorage.getItem('RL_LOGIN_AT')) authStorage.setItem('RL_LOGIN_AT', n); authStorage.setItem('RL_LAST_ACTIVE', n); await enter(session.user); } else showScreen('login');
+        return;
+      }
+      const { url, key } = getSbConfig();
+      if (!url || !key) { showScreen('login'); loginMsg('ระบบยังไม่ได้ตั้งค่าการเชื่อมต่อฐานข้อมูล (ใส่ SUPABASE_URL และ SUPABASE_ANON_KEY ในไฟล์ config.js)', 'warn'); return; }
+      if (!window.supabase) { showScreen('login'); loginMsg('โหลดไลบรารี Supabase ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต', 'error'); return; }
+      sb = window.supabase.createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'rl-auth', storage: authStorage } });
+      sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && me) setTimeout(() => forceLogout('ออกจากระบบแล้ว'), 0); });
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        const ex = session ? expiredReason() : null;
+        if (session && ex) { await sb.auth.signOut({ scope: 'local' }).catch(() => {}); showScreen('login'); loginMsg(ex, 'warn'); }
+        else if (session) await enter(session.user);
+        else showScreen('login');
+      } catch (e) { showScreen('login'); loginMsg('เชื่อมต่อ Supabase ไม่สำเร็จ: ' + e.message, 'error'); }
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && me) { const r = expiredReason(); if (r) forceLogout(r); else scheduleReload(); }
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-bg.open').forEach(m => m.classList.remove('open')); });
+    init();
+  </script>
+</body>
+</html>
