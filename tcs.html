@@ -56,7 +56,7 @@
     .hdr-actions .btn-danger { background: var(--bad); border-color: var(--bad); }
     .user-badge { font-size: 13px; color: #cbd5e1; white-space: nowrap; }
     .role-pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #1e40af; margin-left: 6px; color: #fff; }
-    .role-pill.tech { background: #0f766e; } .role-pill.viewer { background: #475569; }
+    .role-pill.superadmin { background: #9E0B22; } .role-pill.tech { background: #0f766e; } .role-pill.viewer { background: #475569; }
     .nav { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 64px; z-index: 30; }
     .nav-inner { max-width: 1440px; margin: 0 auto; padding: 0 24px; display: flex; gap: 4px; overflow-x: auto; }
     .nav-tab { border: 0; background: none; padding: 13px 14px; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
@@ -409,7 +409,7 @@
             <h3 style="margin:0;">👥 ผู้ใช้งานและสิทธิ์</h3>
             <button class="btn btn-primary" onclick="openNewUser()">+ เพิ่มผู้ใช้ใหม่</button>
           </div>
-          <p class="sub">ดูอย่างเดียว = ดูผังและรายงาน · ช่าง = แจ้งเสีย / ปิดงานได้ · ผู้ดูแลระบบ = ทุกอย่าง รวมถึงลบรายการและจัดการผู้ใช้</p>
+          <p class="sub">ดูอย่างเดียว = ดูผังและรายงาน · ช่าง = แจ้งเสีย / ปิดงานได้ · ผู้ดูแลระบบ = จัดการข้อมูลได้ทั้งหมด รวมถึงลบรายการ · <b>Super Admin</b> = สิทธิ์สูงสุด เพิ่ม/อนุมัติ/กำหนดสิทธิ์ผู้ใช้ได้</p>
           <div class="tbl-wrap" style="margin-top:12px;"><table><thead><tr><th>ชื่อ</th><th>อีเมล</th><th>สิทธิ์</th><th>อนุมัติใช้งาน</th><th></th><th></th></tr></thead><tbody id="usersBody"></tbody></table></div>
           <p class="sub" style="margin-top:12px;">บัญชีเดียวใช้ได้ทุกระบบ (Login ที่หน้าหลัก) · ผู้ใช้ที่เพิ่มจากระบบคลังจะขึ้นที่นี่เป็น "รออนุมัติ" — ติ๊กอนุมัติแล้วกดบันทึก · ปุ่ม 🔑 ใช้ตั้งรหัสผ่านใหม่ให้ผู้ใช้ที่ลืมรหัสผ่าน</p>
         </div>
@@ -485,9 +485,9 @@
         <div class="field"><label>อีเมล (ใช้ Login) *</label><input class="input" type="email" id="nuEmail" placeholder="เช่น somchai@company.com" autocomplete="off"></div>
         <div class="field"><label>ชื่อ-นามสกุล / แผนก *</label><input class="input" id="nuName" placeholder="เช่น นายสมชาย (ช่าง TCS)"></div>
         <div class="field"><label>รหัสผ่านเริ่มต้น * (อย่างน้อย 8 ตัวอักษร)</label><input class="input" type="text" id="nuPw" autocomplete="off"></div>
-        <div class="field"><label>สิทธิ์ระบบ TCS</label><select class="select" id="nuTcs"><option value="viewer">ดูอย่างเดียว</option><option value="tech" selected>ช่าง</option><option value="admin">ผู้ดูแลระบบ</option></select></div>
-        <div class="field"><label>สิทธิ์ระบบคลังอะไหล่</label><select class="select" id="nuInv"><option value="">ไม่ให้สิทธิ์ (รออนุมัติ)</option><option value="user">User ทั่วไป</option><option value="admin">Admin</option></select>
-          <div class="sub" style="margin-top:4px;">มีผลเฉพาะเมื่อคุณเป็น Admin ของระบบคลังด้วย ถ้าไม่ใช่ จะเป็น "รออนุมัติ" ให้ Admin คลังเปิดเอง</div></div>
+        <div class="field"><label>สิทธิ์ระบบ TCS</label><select class="select" id="nuTcs"><option value="viewer">ดูอย่างเดียว</option><option value="tech" selected>ช่าง</option><option value="admin">ผู้ดูแลระบบ</option><option value="superadmin">Super Admin (จัดการผู้ใช้ได้)</option></select></div>
+        <div class="field"><label>สิทธิ์ระบบคลังอะไหล่</label><select class="select" id="nuInv"><option value="">ไม่ให้สิทธิ์ (รออนุมัติ)</option><option value="user">User ทั่วไป</option><option value="admin">Admin</option><option value="superadmin">Super Admin</option></select>
+          <div class="sub" style="margin-top:4px;">มีผลเฉพาะเมื่อคุณเป็น Super Admin ของระบบคลังด้วย ถ้าไม่ใช่ จะเป็น "รออนุมัติ"</div></div>
         <div class="err" id="nuErr"></div>
       </div>
       <div class="modal-ft"><button class="btn" onclick="closeModal('newUserModal')">ยกเลิก</button><button class="btn btn-primary" id="nuSave" onclick="saveNewUser()">สร้างบัญชี</button></div>
@@ -597,7 +597,7 @@
       cannibal: { th: 'ถอดจากขบวนอื่นมาใช้', icon: '🔁' },
       returned: { th: 'ได้อุปกรณ์เดิมคืน', icon: '↩️' }
     };
-    const ROLE_TH = { admin: 'ผู้ดูแลระบบ', tech: 'ช่าง', viewer: 'ดูอย่างเดียว' };
+    const ROLE_TH = { superadmin: 'Super Admin', admin: 'ผู้ดูแลระบบ', tech: 'ช่าง', viewer: 'ดูอย่างเดียว' };
     const TH_MONTH = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
 
     // ===== state =====
@@ -608,8 +608,9 @@
 
     const $ = id => document.getElementById(id);
     function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
-    const canRecord = () => !!me && me.is_active && (me.role === 'admin' || me.role === 'tech');
-    const isAdmin = () => !!me && me.is_active && me.role === 'admin';
+    const canRecord = () => !!me && me.is_active && ['superadmin', 'admin', 'tech'].includes(me.role);
+    const isAdmin = () => !!me && me.is_active && (me.role === 'admin' || me.role === 'superadmin');   // จัดการข้อมูล TCS
+    const isSuper = () => !!me && me.is_active && me.role === 'superadmin';                           // จัดการผู้ใช้และสิทธิ์
     function toast(msg, kind = 'info', ms = 3500) {
       const e = document.createElement('div'); e.className = 'toast ' + kind; e.textContent = msg;
       $('toastHost').appendChild(e); setTimeout(() => { e.classList.add('hide'); setTimeout(() => e.remove(), 300); }, ms);
@@ -1413,7 +1414,7 @@
     //  ผู้ใช้งาน (Admin)
     // =====================================================================
     function renderUsers() {
-      if (!isAdmin()) return;
+      if (!isSuper()) return;
       $('usersBody').innerHTML = profiles.sort((a, b) => (a.is_active === b.is_active ? 0 : a.is_active ? 1 : -1) || String(a.email).localeCompare(b.email)).map(p => `
         <tr>
           <td><input class="input" id="un_${p.id}" value="${esc(p.display_name)}" style="min-width:140px"></td>
@@ -1425,6 +1426,7 @@
         </tr>`).join('');
     }
     async function saveUser(id) {
+      if (!isSuper()) return;
       const row = { display_name: $('un_' + id).value.trim(), role: $('ur_' + id).value, is_active: $('ua_' + id).checked };
       const { data, error } = await sb.from('tcs_profiles').update(row).eq('id', id).select();
       if (error) { toast('บันทึกไม่สำเร็จ: ' + error.message, 'error', 6000); return; }
@@ -1432,7 +1434,7 @@
       toast('✔ บันทึกสิทธิ์ผู้ใช้แล้ว', 'success'); renderUsers();
     }
     function openNewUser() {
-      if (!isAdmin()) return;
+      if (!isSuper()) return;
       ['nuEmail', 'nuName', 'nuPw'].forEach(id => $(id).value = ''); $('nuTcs').value = 'tech'; $('nuInv').value = ''; $('nuErr').textContent = '';
       openModal('newUserModal'); setTimeout(() => $('nuEmail').focus(), 50);
     }
@@ -1453,7 +1455,7 @@
     }
     let resetTarget = null;
     function openResetPw(id) {
-      const p = profiles.find(x => x.id === id); if (!p || !isAdmin()) return;
+      const p = profiles.find(x => x.id === id); if (!p || !isSuper()) return;
       resetTarget = id; $('rpWho').textContent = `${p.display_name || ''} (${p.email})`; $('rpPw').value = ''; $('rpErr').textContent = '';
       openModal('resetPwModal'); setTimeout(() => $('rpPw').focus(), 50);
     }
@@ -1491,7 +1493,7 @@
       rebuildIndex();
     }
     async function loadProfiles() {
-      if (!isAdmin()) { profiles = []; return; }
+      if (!isSuper()) { profiles = []; return; }
       const { data } = await sb.from('tcs_profiles').select('*'); profiles = data || [];
     }
     function renderAll() {
@@ -1510,11 +1512,11 @@
       if (channel) return;
       channel = sb.channel('tcs-events')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'tcs_events' }, scheduleReload)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'tcs_profiles' }, () => { if (isAdmin()) scheduleReload(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'tcs_profiles' }, () => { if (isSuper()) scheduleReload(); })
         .subscribe();
     }
     async function switchTab(tab) {
-      if (tab === 'users' && !isAdmin()) tab = 'map';
+      if (tab === 'users' && !isSuper()) tab = 'map';
       activeTab = tab;
       document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
@@ -1591,7 +1593,7 @@
       me = prof;
       $('userName').textContent = prof.display_name || prof.email;
       $('rolePill').textContent = ROLE_TH[prof.role]; $('rolePill').className = 'role-pill ' + prof.role;
-      $('navUsers').style.display = isAdmin() ? '' : 'none';
+      $('navUsers').style.display = isSuper() ? '' : 'none';
       try { await loadEvents(); } catch (e) { toast('โหลดข้อมูลไม่สำเร็จ: ' + e.message, 'error', 8000); }
       showScreen('app');
       initFilters(); drawYard(); renderEqLegend(); $('eqLegendBox').open = window.innerWidth > 640;
@@ -1627,6 +1629,7 @@
     function validPos(car, code) { return !!CAR_INFO[car] && carLayout(car).items.some(([t, n]) => eqCode(t, n) === code); }
     function makeDemoClient() {
       const USERS = [
+        { id: 'u-super', email: 'super@demo', display_name: 'ผู้จัดการระบบ (ตัวอย่าง)', role: 'superadmin', is_active: true },
         { id: 'u-admin', email: 'admin@demo', display_name: 'หัวหน้างาน (ตัวอย่าง)', role: 'admin', is_active: true },
         { id: 'u-tech', email: 'tech@demo', display_name: 'ช่างสมชาย (ตัวอย่าง)', role: 'tech', is_active: true },
         { id: 'u-view', email: 'view@demo', display_name: 'ผู้บริหาร (ตัวอย่าง)', role: 'viewer', is_active: true },
@@ -1636,7 +1639,9 @@
       let cur = null;
       try { cur = USERS.find(u => u.id === sessionStorage.getItem('TCS_DEMO_USER')) || null; } catch (e) {}
       const name = () => cur ? cur.display_name : '';
-      const canRec = () => cur && (cur.role === 'admin' || cur.role === 'tech');
+      const canRec = () => cur && ['superadmin', 'admin', 'tech'].includes(cur.role);
+      const isSup = () => cur && cur.role === 'superadmin';
+      const isAdm = () => cur && (cur.role === 'admin' || cur.role === 'superadmin');
       const res = (data, error) => Promise.resolve({ data, error: error ? { message: error } : null });
       const nextId = () => db.tcs_events.reduce((m, e) => Math.max(m, e.id), 0) + 1;
       const openAt = (car, code) => db.tcs_events.find(e => e.car_no === car && e.equip_code === code && e.status === 'open');
@@ -1644,13 +1649,13 @@
         const st = { filters: [], mode: 'select', row: null, single: false, from: 0, to: Infinity };
         const run = () => {
           let rows = db[table].filter(r => st.filters.every(([k, v]) => String(r[k]) === String(v)));
-          if (table === 'tcs_profiles' && !(cur && cur.role === 'admin')) rows = rows.filter(r => cur && r.id === cur.id);
+          if (table === 'tcs_profiles' && !isAdm()) rows = rows.filter(r => cur && r.id === cur.id);
           if (st.mode === 'update') {
-            if (!(cur && cur.role === 'admin')) return { data: null, error: { message: 'ไม่มีสิทธิ์' } };
+            if (!(table === 'tcs_profiles' ? isSup() : isAdm())) return { data: null, error: { message: 'ไม่มีสิทธิ์' } };
             rows.forEach(r => Object.assign(r, st.row)); return { data: rows.map(r => ({ ...r })), error: null };
           }
           if (st.mode === 'delete') {
-            if (!(cur && cur.role === 'admin')) return { data: null, error: { message: 'ไม่มีสิทธิ์' } };
+            if (!isAdm()) return { data: null, error: { message: 'ไม่มีสิทธิ์' } };
             const ids = new Set(rows); db[table] = db[table].filter(r => !ids.has(r)); return { data: null, error: null };
           }
           rows = rows.slice().sort((a, b) => (a.id > b.id ? 1 : -1)).slice(st.from, st.to + 1).map(r => ({ ...r }));
@@ -1666,7 +1671,7 @@
       }
       const rpc = (fn, a) => {
         if (fn === 'portal_create_user' || fn === 'tcs_admin_set_password') {
-          if (!(cur && cur.role === 'admin')) return res(null, 'เฉพาะผู้ดูแลระบบเท่านั้น');
+          if (!isSup()) return res(null, 'เฉพาะ Super Admin เท่านั้นที่จัดการผู้ใช้ได้');
           if (fn === 'tcs_admin_set_password') return res(null);
           const em = String(a.p_email).toLowerCase();
           if (USERS.some(u => u.email === em)) return res(null, 'อีเมลนี้มีบัญชีอยู่แล้ว');

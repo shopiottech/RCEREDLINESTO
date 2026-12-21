@@ -265,7 +265,8 @@
         </div>
         <div class="demo-box hidden" id="demoBox">
           <p>หน้าตัวอย่าง (ข้อมูลสมมติ) · Demo — เลือกบทบาทเพื่อทดลอง</p>
-          <button class="btn" onclick="demoLogin('admin')">👑 หัวหน้างาน — เข้าได้ทั้ง 2 ระบบ<br><span class="en">Supervisor · both systems</span></button>
+          <button class="btn" onclick="demoLogin('super')">👑 Super Admin — สิทธิ์สูงสุด จัดการผู้ใช้ได้<br><span class="en">Super Admin · full control incl. users</span></button>
+          <button class="btn" onclick="demoLogin('admin')">🛠️ Admin — จัดการข้อมูลได้ แต่จัดการผู้ใช้ไม่ได้<br><span class="en">Admin · data only, no user management</span></button>
           <button class="btn" onclick="demoLogin('tech')">🔧 ช่าง TCS — เข้าได้เฉพาะ TCS<br><span class="en">TCS technician · TCS only</span></button>
           <button class="btn" onclick="demoLogin('store')">📦 เจ้าหน้าที่คลัง — คลัง + ดูรายงาน TCS<br><span class="en">Store officer · inventory + TCS viewer</span></button>
         </div>
@@ -379,7 +380,7 @@
         th: 'ระบบบริหารจัดการอะไหล่คงคลัง', en: 'Spare Parts Inventory Management',
         dTh: 'รับเข้า เบิกจ่าย ปรับยอด และติดตามอะไหล่ระบบสื่อสาร 5 คลัง พร้อมผังลานจัดเก็บ',
         dEn: 'Receive, issue and track communication spare parts across 5 warehouses.',
-        roles: { admin: ['ผู้ดูแลระบบ', 'Administrator'], user: ['ผู้ใช้งาน', 'User'] },
+        roles: { superadmin: ['Super Admin', 'สิทธิ์สูงสุด'], admin: ['ผู้ดูแลระบบ', 'Administrator'], user: ['ผู้ใช้งาน', 'User'] },
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/><path d="M7.5 5.5l9 5"/></svg>'
       },
       {
@@ -387,7 +388,7 @@
         th: 'ระบบรายงานความพร้อมระบบ TCS', en: 'TCS Readiness Reporting',
         dTh: 'ผังขบวน 25 ขบวน บันทึกอุปกรณ์เสีย/แก้ไขรายตำแหน่ง และรายงานความพร้อมประจำเดือน',
         dEn: 'Train-borne communication faults, repairs and monthly availability for 25 trains.',
-        roles: { admin: ['ผู้ดูแลระบบ', 'Administrator'], tech: ['ช่าง', 'Technician'], viewer: ['ดูอย่างเดียว', 'Viewer'] },
+        roles: { superadmin: ['Super Admin', 'สิทธิ์สูงสุด'], admin: ['ผู้ดูแลระบบ', 'Administrator'], tech: ['ช่าง', 'Technician'], viewer: ['ดูอย่างเดียว', 'Viewer'] },
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="14" height="10" rx="3"/><path d="M5 14h14"/><circle cx="9" cy="17" r=".6" fill="currentColor"/><circle cx="15" cy="17" r=".6" fill="currentColor"/><path d="M8 22l1.5-3M16 22l-1.5-3"/><path d="M9.5 5.2a4 4 0 0 1 5 0"/><path d="M7.4 3a7 7 0 0 1 9.2 0"/></svg>'
       }
     ];
@@ -588,6 +589,7 @@
 
     // ---------- โหมดตัวอย่าง ----------
     const DEMO_PERSONAS = {
+      super: { email: 'super@demo', inv: { role: 'superadmin', active: true, name: 'ผู้จัดการระบบ' }, tcs: { role: 'superadmin', active: true, name: 'ผู้จัดการระบบ' }, tcsUser: 'u-super' },
       admin: { email: 'supervisor@demo', inv: { role: 'admin', active: true, name: 'หัวหน้างาน' }, tcs: { role: 'admin', active: true, name: 'หัวหน้างาน' }, tcsUser: 'u-admin' },
       tech: { email: 'tech@demo', inv: { role: 'user', active: false, name: 'ช่างสมชาย' }, tcs: { role: 'tech', active: true, name: 'ช่างสมชาย' }, tcsUser: 'u-tech' },
       store: { email: 'store@demo', inv: { role: 'user', active: true, name: 'เจ้าหน้าที่คลัง' }, tcs: { role: 'viewer', active: true, name: 'เจ้าหน้าที่คลัง' }, tcsUser: 'u-view' }

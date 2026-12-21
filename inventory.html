@@ -1825,6 +1825,7 @@
             <select id="newUserRole" class="select">
               <option value="user">User ทั่วไป (ดูข้อมูล)</option>
               <option value="admin">Admin (จัดการข้อมูลได้ทั้งหมด)</option>
+              <option value="superadmin">Super Admin (สิทธิ์สูงสุด จัดการผู้ใช้ได้)</option>
             </select>
           </div>
           <div class="form-field">
@@ -1838,8 +1839,9 @@
               <option value="viewer">ดูอย่างเดียว</option>
               <option value="tech">ช่าง (แจ้งเสีย / ปิดงาน)</option>
               <option value="admin">ผู้ดูแลระบบ TCS</option>
+              <option value="superadmin">Super Admin TCS</option>
             </select>
-            <div style="font-size:12px;color:var(--muted);margin-top:4px;">มีผลเฉพาะเมื่อคุณเป็นผู้ดูแลระบบ TCS ด้วย ถ้าไม่ใช่ จะเป็น "รออนุมัติ" ให้ Admin TCS เปิดเอง</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">มีผลเฉพาะเมื่อคุณเป็น Super Admin ของระบบ TCS ด้วย ถ้าไม่ใช่ จะเป็น "รออนุมัติ"</div>
           </div>
         </div>
         <p style="font-size:12px;color:var(--muted);margin:14px 0 0;">บัญชีที่สร้างจากหน้านี้จะได้รับอนุมัติทันที แนะนำให้ผู้ใช้เปลี่ยนรหัสผ่านเองหลังเข้าสู่ระบบครั้งแรก (ปุ่ม 🔑 มุมขวาบน)</p>
@@ -2027,12 +2029,16 @@ CREATE TABLE IF NOT EXISTS public.app_profiles (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   email TEXT,
   display_name TEXT NOT NULL DEFAULT '',
-  role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('admin', 'user')),
+  role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('superadmin', 'admin', 'user')),
   is_active BOOLEAN NOT NULL DEFAULT FALSE,
   can_export BOOLEAN NOT NULL DEFAULT FALSE,
   can_print BOOLEAN NOT NULL DEFAULT FALSE,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- ระดับสิทธิ์: superadmin (สูงสุด: จัดการผู้ใช้/สิทธิ์ได้) &gt; admin (จัดการข้อมูลได้ทั้งหมด แต่จัดการผู้ใช้ไม่ได้) &gt; user
+ALTER TABLE public.app_profiles DROP CONSTRAINT IF EXISTS app_profiles_role_check;
+ALTER TABLE public.app_profiles ADD CONSTRAINT app_profiles_role_check CHECK (role IN ('superadmin', 'admin', 'user'));
 
 -- 4. ฟังก์ชันตรวจสิทธิ์ (ใช้ใน RLS)
 CREATE OR REPLACE FUNCTION public.is_active_user()
@@ -2042,7 +2048,13 @@ $$;
 
 CREATE OR REPLACE FUNCTION public.is_admin()
 RETURNS BOOLEAN LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT EXISTS (SELECT 1 FROM public.app_profiles WHERE id = auth.uid() AND is_active AND role = 'admin');
+  SELECT EXISTS (SELECT 1 FROM public.app_profiles WHERE id = auth.uid() AND is_active AND role IN ('admin', 'superadmin'));
+$$;
+
+-- Super Admin เท่านั้นที่จัดการผู้ใช้และสิทธิ์ได้
+CREATE OR REPLACE FUNCTION public.is_super_admin()
+RETURNS BOOLEAN LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT EXISTS (SELECT 1 FROM public.app_profiles WHERE id = auth.uid() AND is_active AND role = 'superadmin');
 $$;
 
 -- 5. สร้างโปรไฟล์อัตโนมัติเมื่อมีบัญชีใหม่ (เริ่มต้น = ยังไม่อนุมัติ, ไม่มีสิทธิ์ใดๆ)
@@ -2066,22 +2078,22 @@ INSERT INTO public.app_profiles (id, email, display_name)
 SELECT id, email, split_part(email, '@', 1) FROM auth.users
 ON CONFLICT (id) DO NOTHING;
 
--- 6. กันไม่ให้ระบบเหลือ Admin เป็นศูนย์
+-- 6. กันไม่ให้ระบบเหลือ Super Admin เป็นศูนย์ (ยังไม่เคยตั้ง Super Admin = ยังไม่บังคับ)
 CREATE OR REPLACE FUNCTION public.guard_last_admin()
 RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
   v_losing BOOLEAN := FALSE;
 BEGIN
-  IF OLD.role = 'admin' AND OLD.is_active THEN
+  IF OLD.role = 'superadmin' AND OLD.is_active THEN
     IF TG_OP = 'DELETE' THEN
       v_losing := TRUE;
     ELSE
-      v_losing := (NEW.role &lt;&gt; 'admin' OR NOT NEW.is_active);
+      v_losing := (NEW.role &lt;&gt; 'superadmin' OR NOT NEW.is_active);
     END IF;
     IF v_losing AND NOT EXISTS (
-      SELECT 1 FROM public.app_profiles WHERE role = 'admin' AND is_active AND id &lt;&gt; OLD.id
+      SELECT 1 FROM public.app_profiles WHERE role = 'superadmin' AND is_active AND id &lt;&gt; OLD.id
     ) THEN
-      RAISE EXCEPTION 'ต้องมีผู้ดูแลระบบ (Admin) ที่ใช้งานได้อย่างน้อย 1 บัญชี';
+      RAISE EXCEPTION 'ต้องมี Super Admin ที่ใช้งานได้อย่างน้อย 1 บัญชี';
     END IF;
   END IF;
   IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
@@ -2163,11 +2175,11 @@ BEGIN
 END;
 $$;
 
--- 9. ฟังก์ชันสำหรับ Admin: ตั้งรหัสผ่านใหม่ให้ผู้ใช้ / ลบบัญชี
+-- 9. ฟังก์ชันสำหรับ Super Admin: ตั้งรหัสผ่านใหม่ให้ผู้ใช้ / ลบบัญชี
 CREATE OR REPLACE FUNCTION public.admin_set_password(p_user_id UUID, p_new_password TEXT)
 RETURNS VOID LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, extensions AS $$
 BEGIN
-  IF NOT public.is_admin() THEN RAISE EXCEPTION 'เฉพาะผู้ดูแลระบบเท่านั้น'; END IF;
+  IF NOT public.is_super_admin() THEN RAISE EXCEPTION 'เฉพาะ Super Admin เท่านั้นที่จัดการผู้ใช้ได้'; END IF;
   IF p_new_password IS NULL OR length(p_new_password) &lt; 8 THEN
     RAISE EXCEPTION 'รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร';
   END IF;
@@ -2181,7 +2193,7 @@ $$;
 CREATE OR REPLACE FUNCTION public.admin_delete_user(p_user_id UUID)
 RETURNS VOID LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
-  IF NOT public.is_admin() THEN RAISE EXCEPTION 'เฉพาะผู้ดูแลระบบเท่านั้น'; END IF;
+  IF NOT public.is_super_admin() THEN RAISE EXCEPTION 'เฉพาะ Super Admin เท่านั้นที่จัดการผู้ใช้ได้'; END IF;
   IF p_user_id = auth.uid() THEN RAISE EXCEPTION 'ไม่สามารถลบบัญชีของตัวเองได้'; END IF;
   DELETE FROM auth.users WHERE id = p_user_id;
 END;
@@ -2328,6 +2340,7 @@ GRANT EXECUTE ON FUNCTION public.admin_set_password(UUID, TEXT)      TO authenti
 GRANT EXECUTE ON FUNCTION public.admin_delete_user(UUID)             TO authenticated;
 GRANT EXECUTE ON FUNCTION public.sync_id_sequences()                 TO authenticated;
 GRANT EXECUTE ON FUNCTION public.is_admin()                          TO authenticated;
+GRANT EXECUTE ON FUNCTION public.is_super_admin()                    TO authenticated;
 GRANT EXECUTE ON FUNCTION public.is_active_user()                    TO authenticated;
 
 -- 13. เปิด Row Level Security: ต้อง login + ได้รับอนุมัติก่อนจึงเห็นข้อมูล, แก้ไขได้เฉพาะ Admin
@@ -2352,7 +2365,7 @@ CREATE POLICY tx_admin  ON public.spare_parts_transactions FOR ALL    TO authent
 DROP POLICY IF EXISTS prof_select ON public.app_profiles;
 DROP POLICY IF EXISTS prof_update ON public.app_profiles;
 CREATE POLICY prof_select ON public.app_profiles FOR SELECT TO authenticated USING (id = auth.uid() OR public.is_admin());
-CREATE POLICY prof_update ON public.app_profiles FOR UPDATE TO authenticated USING (public.is_admin()) WITH CHECK (public.is_admin());
+CREATE POLICY prof_update ON public.app_profiles FOR UPDATE TO authenticated USING (public.is_super_admin()) WITH CHECK (public.is_super_admin());
 
 -- 14. เปิด Realtime (ส่งการเปลี่ยนแปลงตามสิทธิ์ RLS ของแต่ละคน)
 DO $$
@@ -2430,12 +2443,12 @@ GRANT EXECUTE ON FUNCTION public.keep_alive() TO anon;
 NOTIFY pgrst, 'reload schema';
 
 -- =====================================================================
--- 15. ตั้ง Admin คนแรก (ทำครั้งเดียว)
+-- 15. ตั้ง Super Admin คนแรก (ทำครั้งเดียว) — Super Admin เท่านั้นที่เพิ่ม/อนุมัติ/กำหนดสิทธิ์ผู้ใช้ได้
 --     1) Supabase &gt; Authentication &gt; Users &gt; Add user &gt; ใส่อีเมล/รหัสผ่าน (ติ๊ก Auto Confirm User)
 --     2) เปลี่ยนอีเมลด้านล่างเป็นอีเมลนั้น แล้วรันเฉพาะคำสั่งนี้ (ลบ -- หน้าบรรทัดออก)
 -- =====================================================================
 -- UPDATE public.app_profiles
---    SET role = 'admin', is_active = TRUE, can_export = TRUE, can_print = TRUE, display_name = 'ผู้ดูแลระบบ'
+--    SET role = 'superadmin', is_active = TRUE, can_export = TRUE, can_print = TRUE
 --  WHERE email = 'admin@yourcompany.com';
 </div>
       </div>
@@ -2603,7 +2616,7 @@ NOTIFY pgrst, 'reload schema';
       return {
         id: r.id, email: r.email || '',
         displayName: r.display_name || String(r.email || '').split('@')[0],
-        role: r.role === 'admin' ? 'admin' : 'user',
+        role: (r.role === 'admin' || r.role === 'superadmin') ? r.role : 'user',
         isActive: !!r.is_active, canExport: !!r.can_export, canPrint: !!r.can_print
       };
     }
@@ -2687,7 +2700,8 @@ NOTIFY pgrst, 'reload schema';
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    function isAdmin() { return !!currentUser && currentUser.role === 'admin' && currentUser.isActive; }
+    function isAdmin() { return !!currentUser && (currentUser.role === 'admin' || currentUser.role === 'superadmin') && currentUser.isActive; }   // จัดการข้อมูล
+    function isSuperAdmin() { return !!currentUser && currentUser.role === 'superadmin' && currentUser.isActive; }                              // จัดการผู้ใช้และสิทธิ์
 
     function dateKey(d) {
       const m = String(d || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
@@ -3073,7 +3087,7 @@ NOTIFY pgrst, 'reload schema';
     function getSavedTab() {
       const t = decodeURIComponent((location.hash || '').replace(/^#/, ''));
       if (!TAB_IDS.includes(t)) return 'dashboard';
-      if (ADMIN_TABS.includes(t) && !isAdmin()) return 'dashboard';
+      if (ADMIN_TABS.includes(t) && !isSuperAdmin()) return 'dashboard';
       if (t === 'yard' && selectedWarehouse !== WH5) return 'dashboard';
       return t;
     }
@@ -3716,13 +3730,16 @@ NOTIFY pgrst, 'reload schema';
 
       document.getElementById('currentUserName').textContent = currentUser.displayName;
       const rp = document.getElementById('currentUserRolePill');
-      rp.textContent = admin ? 'ADMIN' : 'USER';
+      const sup = isSuperAdmin();
+      rp.textContent = sup ? 'SUPER ADMIN' : admin ? 'ADMIN' : 'USER';
       rp.className = `role-pill ${admin ? 'admin' : 'user'}`;
+      if (sup) rp.style.background = '#9E0B22'; else rp.style.background = '';
 
       document.getElementById('permBanner').className = `perm-banner ${admin ? 'admin-mode' : ''}`;
       document.getElementById('permBannerTitle').textContent = `ผู้ใช้งานปัจจุบัน: ${currentUser.displayName} (${currentUser.email})`;
       document.getElementById('permBannerDesc').textContent = admin
-        ? 'สิทธิ์ผู้ดูแลระบบ (Admin): จัดการเพิ่ม/ลบ/แก้ไขข้อมูลอะไหล่และประวัติได้ทุกรายการ รวมถึงอนุมัติและกำหนดสิทธิ์ผู้ใช้'
+        ? (sup ? 'สิทธิ์สูงสุด (Super Admin): จัดการข้อมูลอะไหล่และประวัติได้ทุกรายการ รวมถึงเพิ่ม/อนุมัติ/กำหนดสิทธิ์ผู้ใช้'
+               : 'สิทธิ์ผู้ดูแลระบบ (Admin): จัดการเพิ่ม/ลบ/แก้ไขข้อมูลอะไหล่และประวัติได้ทุกรายการ (การจัดการผู้ใช้ทำได้เฉพาะ Super Admin)')
         : 'สิทธิ์ผู้ใช้งานทั่วไป (User): ดูข้อมูลได้อย่างเดียว และใช้ปุ่ม Export / Print ได้ตามที่ Admin กำหนด';
       document.getElementById('permBannerChips').innerHTML = `
         <span class="perm-chip on">✔ ดูข้อมูล (View)</span>
@@ -3730,7 +3747,8 @@ NOTIFY pgrst, 'reload schema';
         <span class="perm-chip ${canPrint ? 'on' : 'off'}">${canPrint ? '✔' : '✕'} สั่งพิมพ์รายงาน (Print)</span>
         <span class="perm-chip ${admin ? 'on' : 'off'}">${admin ? '✔' : '✕'} จัดการแก้ไขข้อมูล (Admin CRUD)</span>`;
 
-      ['btnAddInventory', 'btnAddPurchase', 'btnAddBroken', 'btnAddIssue', 'btnAddUserAccount'].forEach(id => {
+      { const b = document.getElementById('btnAddUserAccount'); if (b) b.style.display = sup ? 'inline-flex' : 'none'; }
+      ['btnAddInventory', 'btnAddPurchase', 'btnAddBroken', 'btnAddIssue'].forEach(id => {
         const btn = document.getElementById(id);
         if (btn) btn.style.display = admin ? 'inline-flex' : 'none';
       });
@@ -3740,9 +3758,9 @@ NOTIFY pgrst, 'reload schema';
       });
       ['navTabRbac', 'navTabSupabase'].forEach(id => {
         const t = document.getElementById(id);
-        if (t) t.style.display = admin ? '' : 'none';
+        if (t) t.style.display = sup ? '' : 'none';
       });
-      if (!admin && (activeTab === 'rbac' || activeTab === 'supabase')) switchTab('dashboard');
+      if (!sup && (activeTab === 'rbac' || activeTab === 'supabase')) switchTab('dashboard');
 
       ['btnExportInventory', 'btnExportPurchase', 'btnExportBroken', 'btnExportIssue', 'btnExportAdjust'].forEach(id => {
         const btn = document.getElementById(id);
@@ -3755,7 +3773,7 @@ NOTIFY pgrst, 'reload schema';
 
       const nav = document.getElementById('navCountPending');
       if (nav) {
-        const pending = admin ? USERS.filter(u => !u.isActive).length : 0;
+        const pending = sup ? USERS.filter(u => !u.isActive).length : 0;
         nav.textContent = pending;
         nav.style.display = pending > 0 ? '' : 'none';
       }
@@ -4080,7 +4098,7 @@ NOTIFY pgrst, 'reload schema';
     }
 
     function requestDeleteUser(id) {
-      if (!isAdmin()) return;
+      if (!isSuperAdmin()) return;
       const u = USERS.find(x => x.id === id);
       if (!u) return;
       if (u.id === currentUser.id) { alert('❌ คุณไม่สามารถลบบัญชีที่กำลังใช้งานอยู่ได้'); return; }
@@ -4574,7 +4592,7 @@ NOTIFY pgrst, 'reload schema';
     // =====================================================================
     function renderRbacTable() {
       const tbody = document.getElementById('rbacTableBody');
-      if (!isAdmin()) { tbody.innerHTML = ''; return; }
+      if (!isSuperAdmin()) { tbody.innerHTML = ''; return; }
       const list = USERS.slice().sort((a, b) => (a.isActive - b.isActive) || a.email.localeCompare(b.email));
       if (list.length === 0) {
         tbody.innerHTML = `<tr><td colspan="7" class="empty-state m-full">ยังไม่มีผู้ใช้</td></tr>`;
@@ -4582,7 +4600,7 @@ NOTIFY pgrst, 'reload schema';
       }
       tbody.innerHTML = list.map(u => {
         const self = u.id === currentUser.id;
-        const isRowAdmin = u.role === 'admin';
+        const isRowAdmin = u.role === 'admin' || u.role === 'superadmin';
         const uid = escapeHtml(u.id);
         return `
           <tr>
@@ -4591,7 +4609,8 @@ NOTIFY pgrst, 'reload schema';
             <td class="m-half" data-label="ระดับสิทธิ์">
               <select class="select" style="min-height:30px;padding:3px 8px;" ${self ? 'disabled title="ไม่สามารถเปลี่ยนระดับสิทธิ์ของตัวเองได้"' : ''} onchange="updateProfile('${uid}', { role: this.value })">
                 <option value="user" ${!isRowAdmin ? 'selected' : ''}>USER</option>
-                <option value="admin" ${isRowAdmin ? 'selected' : ''}>ADMIN</option>
+                <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>ADMIN</option>
+                <option value="superadmin" ${u.role === 'superadmin' ? 'selected' : ''}>SUPER ADMIN</option>
               </select>
             </td>
             <td class="m-half" data-label="สถานะบัญชี">
@@ -4619,7 +4638,7 @@ NOTIFY pgrst, 'reload schema';
     }
 
     async function updateProfile(id, patch) {
-      if (!isAdmin()) return;
+      if (!isSuperAdmin()) return;
       if (id === currentUser.id && ('role' in patch || 'is_active' in patch)) { renderRbacTable(); return; }
       try {
         const rows = await must(sb.from('app_profiles').update(patch).eq('id', id).select());
@@ -4632,7 +4651,7 @@ NOTIFY pgrst, 'reload schema';
     }
 
     function openUserModal() {
-      if (!isAdmin()) return;
+      if (!isSuperAdmin()) return;
       ['newUsername', 'newUserDisplay', 'newUserPassword'].forEach(id => { document.getElementById(id).value = ''; });
       document.getElementById('newUserRole').value = 'user';
       document.getElementById('newUserTcsRole').value = '';
@@ -4640,7 +4659,7 @@ NOTIFY pgrst, 'reload schema';
     }
 
     async function saveNewUser() {
-      if (!isAdmin() || isSaving) return;
+      if (!isSuperAdmin() || isSaving) return;
       const email = document.getElementById('newUsername').value.trim();
       const disp = document.getElementById('newUserDisplay').value.trim();
       const role = document.getElementById('newUserRole').value;
@@ -4697,7 +4716,7 @@ NOTIFY pgrst, 'reload schema';
     function openChangePasswordModal(target) {
       if (!currentUser) return;
       const isSelf = target === 'self' || target === currentUser.id;
-      if (!isSelf && !isAdmin()) return;
+      if (!isSelf && !isSuperAdmin()) return;
       const u = isSelf ? currentUser : USERS.find(x => x.id === target);
       if (!u) return;
       document.getElementById('changePasswordUserIdx').value = isSelf ? 'self' : u.id;
@@ -4721,7 +4740,7 @@ NOTIFY pgrst, 'reload schema';
           const { error } = await sb.auth.updateUser({ password: p1 });
           if (error) throw new Error(translateAuthError(error.message));
         } else {
-          if (!isAdmin()) return;
+          if (!isSuperAdmin()) return;
           await must(sb.rpc('admin_set_password', { p_user_id: target, p_new_password: p1 }));
         }
         closeModal('changePasswordModal');
