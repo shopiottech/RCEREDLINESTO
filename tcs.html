@@ -405,10 +405,13 @@
       <!-- ===================== ผู้ใช้งาน ===================== -->
       <section class="view" id="view-users">
         <div class="card">
-          <h3>👥 ผู้ใช้งานและสิทธิ์</h3>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h3 style="margin:0;">👥 ผู้ใช้งานและสิทธิ์</h3>
+            <button class="btn btn-primary" onclick="openNewUser()">+ เพิ่มผู้ใช้ใหม่</button>
+          </div>
           <p class="sub">ดูอย่างเดียว = ดูผังและรายงาน · ช่าง = แจ้งเสีย / ปิดงานได้ · ผู้ดูแลระบบ = ทุกอย่าง รวมถึงลบรายการและจัดการผู้ใช้</p>
-          <div class="tbl-wrap" style="margin-top:12px;"><table><thead><tr><th>ชื่อ</th><th>อีเมล</th><th>สิทธิ์</th><th>อนุมัติใช้งาน</th><th></th></tr></thead><tbody id="usersBody"></tbody></table></div>
-          <p class="sub" style="margin-top:12px;">เพิ่มผู้ใช้ใหม่: Supabase › Authentication › Users › <b>Add user</b> (ติ๊ก Auto Confirm User) แล้วกลับมาอนุมัติและกำหนดสิทธิ์ที่หน้านี้</p>
+          <div class="tbl-wrap" style="margin-top:12px;"><table><thead><tr><th>ชื่อ</th><th>อีเมล</th><th>สิทธิ์</th><th>อนุมัติใช้งาน</th><th></th><th></th></tr></thead><tbody id="usersBody"></tbody></table></div>
+          <p class="sub" style="margin-top:12px;">บัญชีเดียวใช้ได้ทุกระบบ (Login ที่หน้าหลัก) · ผู้ใช้ที่เพิ่มจากระบบคลังจะขึ้นที่นี่เป็น "รออนุมัติ" — ติ๊กอนุมัติแล้วกดบันทึก · ปุ่ม 🔑 ใช้ตั้งรหัสผ่านใหม่ให้ผู้ใช้ที่ลืมรหัสผ่าน</p>
         </div>
       </section>
     </main>
@@ -473,6 +476,32 @@
         <div class="err" id="pwErr"></div>
       </div>
       <div class="modal-ft"><button class="btn" onclick="closeModal('pwModal')">ยกเลิก</button><button class="btn btn-primary" onclick="savePw()">บันทึก</button></div>
+    </div>
+  </div>
+  <div class="modal-bg" id="newUserModal">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-hd"><h3>👤 เพิ่มผู้ใช้ใหม่</h3><button class="btn btn-sm" onclick="closeModal('newUserModal')">✕</button></div>
+      <div class="modal-bd">
+        <div class="field"><label>อีเมล (ใช้ Login) *</label><input class="input" type="email" id="nuEmail" placeholder="เช่น somchai@company.com" autocomplete="off"></div>
+        <div class="field"><label>ชื่อ-นามสกุล / แผนก *</label><input class="input" id="nuName" placeholder="เช่น นายสมชาย (ช่าง TCS)"></div>
+        <div class="field"><label>รหัสผ่านเริ่มต้น * (อย่างน้อย 8 ตัวอักษร)</label><input class="input" type="text" id="nuPw" autocomplete="off"></div>
+        <div class="field"><label>สิทธิ์ระบบ TCS</label><select class="select" id="nuTcs"><option value="viewer">ดูอย่างเดียว</option><option value="tech" selected>ช่าง</option><option value="admin">ผู้ดูแลระบบ</option></select></div>
+        <div class="field"><label>สิทธิ์ระบบคลังอะไหล่</label><select class="select" id="nuInv"><option value="">ไม่ให้สิทธิ์ (รออนุมัติ)</option><option value="user">User ทั่วไป</option><option value="admin">Admin</option></select>
+          <div class="sub" style="margin-top:4px;">มีผลเฉพาะเมื่อคุณเป็น Admin ของระบบคลังด้วย ถ้าไม่ใช่ จะเป็น "รออนุมัติ" ให้ Admin คลังเปิดเอง</div></div>
+        <div class="err" id="nuErr"></div>
+      </div>
+      <div class="modal-ft"><button class="btn" onclick="closeModal('newUserModal')">ยกเลิก</button><button class="btn btn-primary" id="nuSave" onclick="saveNewUser()">สร้างบัญชี</button></div>
+    </div>
+  </div>
+  <div class="modal-bg" id="resetPwModal">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-hd"><h3>🔑 ตั้งรหัสผ่านใหม่ให้ผู้ใช้</h3><button class="btn btn-sm" onclick="closeModal('resetPwModal')">✕</button></div>
+      <div class="modal-bd">
+        <p class="sub" id="rpWho" style="margin-top:0;"></p>
+        <div class="field"><label>รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)</label><input class="input" type="text" id="rpPw" autocomplete="off"></div>
+        <div class="err" id="rpErr"></div>
+      </div>
+      <div class="modal-ft"><button class="btn" onclick="closeModal('resetPwModal')">ยกเลิก</button><button class="btn btn-primary" onclick="saveResetPw()">บันทึก</button></div>
     </div>
   </div>
   <div id="toastHost"></div>
@@ -1392,6 +1421,7 @@
           <td><select class="select" id="ur_${p.id}">${Object.entries(ROLE_TH).map(([k, v]) => `<option value="${k}" ${p.role === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
           <td><label style="display:flex;gap:6px;align-items:center;white-space:nowrap"><input type="checkbox" id="ua_${p.id}" ${p.is_active ? 'checked' : ''}> ${p.is_active ? 'ใช้งานได้' : '<b style="color:var(--rem)">รออนุมัติ</b>'}</label></td>
           <td><button class="btn btn-sm btn-primary" onclick="saveUser('${p.id}')">บันทึก</button></td>
+          <td>${p.id === me.id ? '' : `<button class="btn btn-sm" title="ตั้งรหัสผ่านใหม่" onclick="openResetPw('${p.id}')">🔑</button>`}</td>
         </tr>`).join('');
     }
     async function saveUser(id) {
@@ -1400,6 +1430,39 @@
       if (error) { toast('บันทึกไม่สำเร็จ: ' + error.message, 'error', 6000); return; }
       const i = profiles.findIndex(p => p.id === id); if (i >= 0) profiles[i] = { ...profiles[i], ...(data && data[0] ? data[0] : row) };
       toast('✔ บันทึกสิทธิ์ผู้ใช้แล้ว', 'success'); renderUsers();
+    }
+    function openNewUser() {
+      if (!isAdmin()) return;
+      ['nuEmail', 'nuName', 'nuPw'].forEach(id => $(id).value = ''); $('nuTcs').value = 'tech'; $('nuInv').value = ''; $('nuErr').textContent = '';
+      openModal('newUserModal'); setTimeout(() => $('nuEmail').focus(), 50);
+    }
+    async function saveNewUser() {
+      const email = $('nuEmail').value.trim(), name = $('nuName').value.trim(), pw = $('nuPw').value;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('nuErr').textContent = 'กรุณากรอกอีเมลให้ถูกต้อง'; return; }
+      if (!name) { $('nuErr').textContent = 'กรุณากรอกชื่อ-นามสกุล / แผนก'; return; }
+      if (pw.length < 8) { $('nuErr').textContent = 'รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร'; return; }
+      $('nuSave').disabled = true;
+      try {
+        const { data, error } = await sb.rpc('portal_create_user', { p_email: email, p_password: pw, p_name: name, p_inv_role: $('nuInv').value || null, p_tcs_role: $('nuTcs').value });
+        if (error) { $('nuErr').textContent = /schema cache|Could not find/i.test(error.message) ? 'ยังไม่ได้รัน tcs_setup.sql เวอร์ชันล่าสุดใน Supabase' : error.message; return; }
+        closeModal('newUserModal');
+        const r = await sb.from('tcs_profiles').select('*'); if (r.data) profiles = r.data; renderUsers();
+        const invNote = $('nuInv').value ? (data && data.inv ? ' · เปิดสิทธิ์ระบบคลังแล้ว' : ' · ระบบคลังยังรออนุมัติ (คุณไม่ใช่ Admin คลัง)') : '';
+        toast(`✔ สร้างบัญชี ${email} แล้ว — Login ที่หน้าหลักได้ทันที${invNote}`, 'success', 8000);
+      } finally { $('nuSave').disabled = false; }
+    }
+    let resetTarget = null;
+    function openResetPw(id) {
+      const p = profiles.find(x => x.id === id); if (!p || !isAdmin()) return;
+      resetTarget = id; $('rpWho').textContent = `${p.display_name || ''} (${p.email})`; $('rpPw').value = ''; $('rpErr').textContent = '';
+      openModal('resetPwModal'); setTimeout(() => $('rpPw').focus(), 50);
+    }
+    async function saveResetPw() {
+      const pw = $('rpPw').value;
+      if (pw.length < 8) { $('rpErr').textContent = 'รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร'; return; }
+      const { error } = await sb.rpc('tcs_admin_set_password', { p_user_id: resetTarget, p_new_password: pw });
+      if (error) { $('rpErr').textContent = error.message; return; }
+      closeModal('resetPwModal'); toast('✔ ตั้งรหัสผ่านใหม่แล้ว แจ้งผู้ใช้ให้เปลี่ยนเองหลัง Login', 'success', 6000);
     }
     function openPwModal() { $('pw1').value = ''; $('pw2').value = ''; $('pwErr').textContent = ''; openModal('pwModal'); }
     async function savePw() {
@@ -1602,6 +1665,14 @@
         return b;
       }
       const rpc = (fn, a) => {
+        if (fn === 'portal_create_user' || fn === 'tcs_admin_set_password') {
+          if (!(cur && cur.role === 'admin')) return res(null, 'เฉพาะผู้ดูแลระบบเท่านั้น');
+          if (fn === 'tcs_admin_set_password') return res(null);
+          const em = String(a.p_email).toLowerCase();
+          if (USERS.some(u => u.email === em)) return res(null, 'อีเมลนี้มีบัญชีอยู่แล้ว');
+          const u = { id: 'u-' + Date.now(), email: em, display_name: a.p_name, role: a.p_tcs_role || 'viewer', is_active: !!a.p_tcs_role };
+          USERS.push(u); return res({ id: u.id, email: em, inv: false, tcs: true });
+        }
         if (!canRec()) return res(null, 'บัญชีนี้ไม่มีสิทธิ์บันทึก (ต้องเป็นช่างหรือผู้ดูแลระบบ)');
         const now = Date.now();
         if (fn === 'tcs_report_fault') {

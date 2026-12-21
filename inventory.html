@@ -1831,6 +1831,16 @@
             <label>รหัสผ่านเริ่มต้น * (อย่างน้อย 8 ตัว)</label>
             <input type="password" id="newUserPassword" class="input" placeholder="ตั้งรหัสผ่าน" autocomplete="new-password">
           </div>
+          <div class="form-field" style="grid-column: 1 / -1;">
+            <label>สิทธิ์ระบบรายงานความพร้อม TCS</label>
+            <select id="newUserTcsRole" class="select">
+              <option value="">ไม่ให้สิทธิ์ (รออนุมัติ)</option>
+              <option value="viewer">ดูอย่างเดียว</option>
+              <option value="tech">ช่าง (แจ้งเสีย / ปิดงาน)</option>
+              <option value="admin">ผู้ดูแลระบบ TCS</option>
+            </select>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">มีผลเฉพาะเมื่อคุณเป็นผู้ดูแลระบบ TCS ด้วย ถ้าไม่ใช่ จะเป็น "รออนุมัติ" ให้ Admin TCS เปิดเอง</div>
+          </div>
         </div>
         <p style="font-size:12px;color:var(--muted);margin:14px 0 0;">บัญชีที่สร้างจากหน้านี้จะได้รับอนุมัติทันที แนะนำให้ผู้ใช้เปลี่ยนรหัสผ่านเองหลังเข้าสู่ระบบครั้งแรก (ปุ่ม 🔑 มุมขวาบน)</p>
       </div>
@@ -4625,6 +4635,7 @@ NOTIFY pgrst, 'reload schema';
       if (!isAdmin()) return;
       ['newUsername', 'newUserDisplay', 'newUserPassword'].forEach(id => { document.getElementById(id).value = ''; });
       document.getElementById('newUserRole').value = 'user';
+      document.getElementById('newUserTcsRole').value = '';
       document.getElementById('userModal').classList.add('open');
     }
 
@@ -4640,7 +4651,20 @@ NOTIFY pgrst, 'reload schema';
 
       isSaving = true;
       try {
-        // ใช้ client ชั่วคราวสมัครบัญชี เพื่อไม่ให้ session ของ Admin ถูกแทนที่
+        // วิธีหลัก: ฟังก์ชัน portal_create_user (tcs_setup.sql) — ใช้ได้แม้ปิดการสมัครเอง และกำหนดสิทธิ์ TCS ได้ในครั้งเดียว
+        const tcsRole = document.getElementById('newUserTcsRole').value || null;
+        const rc = await sb.rpc('portal_create_user', { p_email: email, p_password: pass, p_name: disp, p_inv_role: role, p_tcs_role: tcsRole });
+        if (!rc.error) {
+          const prof = await must(sb.from('app_profiles').select('*').eq('id', rc.data.id));
+          (prof || []).forEach(applyProfileRow);
+          closeModal('userModal');
+          applyRolePermissions();
+          const tNote = tcsRole ? (rc.data.tcs ? ' · เปิดสิทธิ์ TCS แล้ว' : ' · ระบบ TCS ยังรออนุมัติ (คุณไม่ใช่ Admin TCS)') : '';
+          toast('✔ สร้างบัญชีเรียบร้อย ผู้ใช้ Login ที่หน้าหลักได้ทันที' + tNote, 'success', 8000);
+          return;
+        }
+        if (!/schema cache|Could not find/i.test(rc.error.message || '')) throw new Error(rc.error.message);
+        // สำรอง (ยังไม่ได้รัน tcs_setup.sql): ใช้ client ชั่วคราวสมัครบัญชี เพื่อไม่ให้ session ของ Admin ถูกแทนที่
         const { url, key } = getSbConfig();
         const tmp = window.supabase.createClient(url, key, {
           auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'sp-signup-tmp' }
