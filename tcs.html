@@ -152,6 +152,13 @@
     /* modal */
     .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, .5); display: none; align-items: flex-start; justify-content: center; z-index: 80; padding: 30px 12px; overflow-y: auto; }
     .modal-bg.open { display: flex; }
+    .imp-tbl td, .imp-tbl th { font-size: 13px; vertical-align: top; }
+    .imp-tbl tr.skip td { opacity: .45; }
+    .pchip { display: inline-block; border-radius: 6px; padding: 1px 6px; margin: 1px 2px 1px 0; font-size: 12px; font-weight: 700; color: #fff; white-space: nowrap; }
+    .pchip.red { background: #DC2626; } .pchip.purple { background: #7C3AED; } .pchip.other { background: #64748B; }
+    .imp-msg { font-size: 12px; line-height: 1.45; } .imp-msg .e { color: #B91C1C; } .imp-msg .w { color: #A16207; } .imp-msg .ok { color: #047857; }
+    .imp-sum { display: flex; gap: 18px; flex-wrap: wrap; margin: 10px 0; font-size: 14px; } .imp-sum b { font-size: 18px; }
+    .drop { border: 2px dashed var(--border-strong); border-radius: 12px; padding: 22px; text-align: center; background: #FAFAFB; }
     .modal { background: #fff; border-radius: 14px; width: 100%; max-width: 620px; box-shadow: 0 20px 50px rgba(0, 0, 0, .25); }
     .modal-hd { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; gap: 10px; }
     .modal-hd h3 { margin: 0; font-size: 17px; }
@@ -330,6 +337,7 @@
             <select class="select" id="fType" onchange="renderLog()"></select>
             <input class="input" id="fText" placeholder="ค้นหา อาการ / WO / Serial / ชื่อ" oninput="renderLog()" style="flex:1;min-width:180px;">
             <button class="btn btn-sm" onclick="exportLogCsv()">⬇ CSV</button>
+            <button class="btn btn-sm btn-primary" id="btnImport" onclick="openImport()" style="display:none;">📥 นำเข้า Excel</button>
           </div>
           <div class="tbl-wrap"><table>
             <thead><tr><th>#</th><th>แจ้งเสีย</th><th>ขบวน / CAR</th><th>อุปกรณ์</th><th>อาการ</th><th>สถานะ / การแก้ไข</th><th>ที่มาอุปกรณ์</th><th>ปิดงาน</th><th class="num">ใช้เวลา</th><th class="no-print"></th></tr></thead>
@@ -476,6 +484,31 @@
         <div class="err" id="pwErr"></div>
       </div>
       <div class="modal-ft"><button class="btn" onclick="closeModal('pwModal')">ยกเลิก</button><button class="btn btn-primary" onclick="savePw()">บันทึก</button></div>
+    </div>
+  </div>
+  <div class="modal-bg" id="importModal">
+    <div class="modal" style="max-width:1120px;">
+      <div class="modal-hd"><h3>📥 นำเข้าประวัติลำโพงเสียจาก Excel</h3><button class="btn btn-sm" onclick="closeModal('importModal')">✕</button></div>
+      <div class="modal-bd" style="max-height:72vh;overflow:auto;">
+        <div class="drop" id="impDrop">
+          <div style="font-weight:700;margin-bottom:6px;">เลือกไฟล์ Excel (.xlsx) รูปแบบตารางลำโพง Car1–Car6</div>
+          <div class="sub" style="margin:0 0 12px;">เซลล์ที่ระบายสี (สีใดก็ได้ เช่น แดง / ม่วง) = ลำโพงที่เสีย · คอลัมน์ Check Date = วันที่ตรวจพบ · Fixed Date = วันที่แก้ไขเสร็จ</div>
+          <input type="file" id="impFile" accept=".xlsx" onchange="handleImportFile(this.files[0])">
+          <button class="btn btn-sm" id="impSampleBtn" style="display:none;margin-left:8px;" onclick="loadImportSample()">ใช้ข้อมูลจากไฟล์ T01.xlsx</button>
+        </div>
+        <div class="grid2" style="margin-top:14px;gap:12px;">
+          <div class="field"><label>บันทึกวิธีแก้ไขเป็น</label><select class="select" id="impRes" onchange="refreshImport()"><option value="new">📦 เปลี่ยนของใหม่จากคลัง</option><option value="repaired">♻️ เปลี่ยนด้วยของที่ซ่อมแล้ว</option><option value="fixed">🔧 ซ่อมได้ ไม่ต้องเปลี่ยน</option></select></div>
+          <div class="field"><label>Work Order (ถ้ามี)</label><input class="input" id="impWO" value="ข้อมูลย้อนหลัง"></div>
+          <div class="field"><label>อาการที่บันทึก</label><input class="input" id="impSymRed" value="ลำโพงเสีย"></div>
+        </div>
+        <div id="impResult"></div>
+        <div style="margin-top:22px;border-top:1px solid var(--border-strong);padding-top:14px;">
+          <div style="font-weight:700;">ประวัติการนำเข้า</div>
+          <div class="sub" style="margin:2px 0 8px;">ยกเลิกแล้วจะลบเฉพาะรายการที่มาจากการนำเข้าครั้งนั้น รายการที่ช่างบันทึกเองไม่ถูกลบ</div>
+          <div id="impHist"></div>
+        </div>
+      </div>
+      <div class="modal-ft"><span class="sub" id="impFoot" style="margin:0 auto 0 0;"></span><button class="btn" onclick="closeModal('importModal')">ปิด</button><button class="btn btn-primary" id="impSave" onclick="doImport()" disabled>บันทึก</button></div>
     </div>
   </div>
   <div class="modal-bg" id="newUserModal">
@@ -1160,8 +1193,19 @@
     // =====================================================================
     //  บันทึกเหตุเสีย (Log)
     // =====================================================================
+    function monthsSpan() {   // ย้อนหลังถึงเดือนแรกที่มีข้อมูล (อย่างน้อย 24 เดือน) — รองรับข้อมูลย้อนหลังที่นำเข้า
+      const t = bkk(Date.now()); let n = 24;
+      events.forEach(e => { const b = bkk(e.reported_at); n = Math.max(n, (t.y - b.y) * 12 + (t.m - b.m) + 1); });
+      return recentMonths(Math.min(n, 240));
+    }
+    function refreshMonthLists() {
+      const months = monthsSpan(), fm = $('fMonth').value, rm = $('repMonth').value;
+      $('fMonth').innerHTML = '<option value="ALL">ทุกเดือน</option>' + months.map(k => `<option value="${k}">${monthTh(k)}</option>`).join('');
+      $('repMonth').innerHTML = months.map(k => `<option value="${k}">${monthTh(k)}</option>`).join('');
+      if (fm) $('fMonth').value = fm; if (rm) $('repMonth').value = rm;
+    }
     function initFilters() {
-      const months = recentMonths(24);
+      const months = monthsSpan();
       $('fMonth').innerHTML = '<option value="ALL">ทุกเดือน</option>' + months.map(k => `<option value="${k}">${monthTh(k)}</option>`).join('');
       $('fMonth').value = months[0];
       $('fTrain').innerHTML = '<option value="ALL">ทุกขบวน</option>' + TRAINS.map(t => `<option>${t.no}</option>`).join('');
@@ -1433,6 +1477,246 @@
       const i = profiles.findIndex(p => p.id === id); if (i >= 0) profiles[i] = { ...profiles[i], ...(data && data[0] ? data[0] : row) };
       toast('✔ บันทึกสิทธิ์ผู้ใช้แล้ว', 'success'); renderUsers();
     }
+    // =====================================================================
+    //  นำเข้าประวัติลำโพงเสียจาก Excel (เฉพาะ Super Admin)
+    //  รูปแบบ: แถวหัว Car1..Car6 + แถว "Speaker No." / แถวข้อมูล = ขบวน + เซลล์ระบายสี = ลำโพงเสีย + Check Date / Fixed Date
+    // =====================================================================
+    let impRows = [], impFileName = '';
+    const EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+    async function loadImportHistory() {
+      const { data, error } = await sb.from('tcs_imports').select('*').order('id', { ascending: false }).range(0, 199);
+      if (error) { $('impHist').innerHTML = '<p class="sub">โหลดประวัติไม่ได้ — ให้รัน tcs_setup.sql เวอร์ชันล่าสุดใน Supabase ก่อน</p>'; return; }
+      const list = (data || []).slice().sort((a, b) => b.id - a.id);
+      $('impHist').innerHTML = !list.length ? '<p class="sub">ยังไม่มีการนำเข้า</p>' : `<div class="tbl-wrap"><table class="imp-tbl">
+        <thead><tr><th>เมื่อ</th><th>ไฟล์</th><th>ผู้นำเข้า</th><th class="num">นำเข้า</th><th class="num">ข้าม (ซ้ำ)</th><th>สถานะ</th></tr></thead>
+        <tbody>${list.map(h => `<tr class="${h.cancelled_at ? 'skip' : ''}"><td>${fmtDT(h.imported_at)}</td><td>${esc(h.file_name || '-')}</td><td>${esc(h.imported_by_name || '-')}</td><td class="num">${h.inserted}</td><td class="num">${h.skipped}</td>
+          <td>${h.cancelled_at ? `ยกเลิกแล้ว ${fmtDT(h.cancelled_at)} โดย ${esc(h.cancelled_by_name || '-')} (ลบ ${h.cancelled_count})` : `<button class="btn btn-sm" style="color:#B91C1C;" onclick="cancelImport(${Number(h.id)}, ${Number(h.inserted)}, this)">↩ ยกเลิกการนำเข้านี้</button>`}</td></tr>`).join('')}</tbody></table></div>`;
+    }
+    async function cancelImport(id, n, btn) {
+      if (!isSuper()) return;
+      if (!DEMO_MODE && !confirm(`ยกเลิกการนำเข้าครั้งนี้?\nรายการที่นำเข้าในครั้งนี้ (${n} รายการ) จะถูกลบถาวร และรายงานย้อนหลังจะคำนวณใหม่`)) return;
+      btn.disabled = true;
+      const { data, error } = await sb.rpc('tcs_cancel_import', { p_id: id });
+      if (error) { toast('ยกเลิกไม่สำเร็จ: ' + error.message, 'error', 8000); btn.disabled = false; return; }
+      await loadEvents(); refreshMonthLists(); renderAll(); if (impRows.length) refreshImport();
+      await loadImportHistory();
+      toast(`✔ ยกเลิกการนำเข้าแล้ว ลบ ${data} รายการ`, 'success', 7000);
+    }
+    function openImport() {
+      if (!isSuper()) return;
+      $('impHist').innerHTML = ''; loadImportHistory();
+      impRows = []; impSkip = {}; impFileName = ''; $('impFile').value = ''; $('impResult').innerHTML = ''; $('impFoot').textContent = ''; $('impSave').disabled = true; $('impSave').textContent = 'บันทึก';
+      $('impSampleBtn').style.display = DEMO_MODE ? '' : 'none';
+      openModal('importModal');
+    }
+    function loadExcelJS() {
+      if (window.ExcelJS) return Promise.resolve();
+      return new Promise((ok, bad) => { const sc = document.createElement('script'); sc.src = EXCELJS_URL; sc.onload = ok; sc.onerror = () => bad(new Error('โหลดตัวอ่าน Excel ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต')); document.head.appendChild(sc); });
+    }
+    const cellText = v => {
+      if (v == null) return '';
+      if (v instanceof Date) return v.toISOString();
+      if (typeof v === 'object') { if (v.richText) return v.richText.map(x => x.text).join(''); if (v.result != null) return cellText(v.result); if (v.text != null) return String(v.text); }
+      return String(v).trim();
+    };
+    function parseDates(v) {
+      const out = [];
+      const push = (y, m, d) => { if (y < 100) y += 2000; if (y > 2400) y -= 543; if (m >= 1 && m <= 12 && d >= 1 && d <= 31 && y >= 2015 && y <= 2100) out.push({ y, m, d }); };
+      if (v instanceof Date) { push(v.getUTCFullYear(), v.getUTCMonth() + 1, v.getUTCDate()); return out; }
+      if (v && typeof v === 'object' && v.result instanceof Date) return parseDates(v.result);
+      if (typeof v === 'number' && v > 20000 && v < 80000) { const d = new Date(Math.round((v - 25569) * 86400e3)); push(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()); return out; }
+      const t = cellText(v), re = /(\d{1,2})\s*[-\/.]\s*(\d{1,2})\s*[-\/.]\s*(\d{2,4})/g; let m;
+      while ((m = re.exec(t))) push(+m[3], +m[2], +m[1]);
+      return out;
+    }
+    function fillInfo(cell) {
+      const f = cell && cell.fill;
+      if (!f || f.type !== 'pattern' || !f.pattern || f.pattern === 'none') return { key: 'none', color: null };
+      const c = f.fgColor || {};
+      if (c.argb) {
+        const hex = c.argb.slice(-6), r = parseInt(hex.slice(0, 2), 16), g = parseInt(hex.slice(2, 4), 16), b = parseInt(hex.slice(4, 6), 16);
+        const color = (r >= 200 && g <= 130 && b <= 130) ? 'red' : (b >= 200 && r >= 140 && g <= 200 && b - g >= 40) ? 'purple' : null;
+        return { key: hex.toUpperCase(), color };
+      }
+      if (c.theme != null) return { key: `T${c.theme}:${c.tint || 0}`, color: null };   // สีพื้นจากธีม = ไม่ใช่ช่องเสีย
+      if (c.indexed != null) return { key: `I${c.indexed}`, color: c.indexed === 10 ? 'red' : null };
+      return { key: 'none', color: null };
+    }
+    async function handleImportFile(file) {
+      if (!file) return;
+      $('impResult').innerHTML = '<p class="sub">กำลังอ่านไฟล์...</p>';
+      try {
+        await loadExcelJS();
+        const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
+        let parsed = null, why = '';
+        for (const ws of wb.worksheets) { try { parsed = parseSheet(ws); if (parsed.length) break; } catch (e) { why = e.message; } }
+        if (!parsed || !parsed.length) throw new Error(why || 'ไม่พบตารางรูปแบบ Car / Speaker No. ในไฟล์นี้');
+        impFileName = file.name; impRows = parsed; impSkip = {}; refreshImport();
+      } catch (e) { impRows = []; $('impResult').innerHTML = `<p class="imp-msg"><span class="e">✖ ${esc(e.message)}</span></p>`; $('impSave').disabled = true; }
+    }
+    function parseSheet(ws) {
+      let spkRow = 0;
+      ws.eachRow((row, r) => { if (!spkRow) row.eachCell((c) => { if (/speaker\s*no/i.test(cellText(c.value))) spkRow = r; }); });
+      if (!spkRow) throw new Error('ไม่พบแถว "Speaker No." ในไฟล์');
+      const maxC = ws.columnCount;
+      const hdrText = c => [1, 2, 3].map(k => spkRow - k + 1 > 0 ? cellText(ws.getCell(spkRow - k + 1, c).value) : '').join(' ') + ' ' + cellText(ws.getCell(spkRow - 1 > 0 ? spkRow - 1 : 1, c).value);
+      // หาคอลัมน์ Speaker failed / Check Date / Fixed Date / Driver Cab Fixed Date
+      let cCount = 0, cCheck = 0, cFix = 0, cCab = 0, cNote = 0; const cTrain = 1;
+      for (let c = 1; c <= maxC; c++) {
+        const h = hdrText(c);
+        if (/^\s*หมายเหตุ/.test(h.trim())) cNote = c;
+        else if (/speaker\s*fail/i.test(h)) cCount = c;
+        else if (/check\s*date/i.test(h)) cCheck = c;
+        else if (/(driver|cab).*fix|fix.*(driver|cab)/i.test(h)) cCab = c;
+        else if (/fix(ed)?\s*date/i.test(h)) cFix = c;
+      }
+      if (!cCheck || !cFix) throw new Error('ไม่พบคอลัมน์ Check Date หรือ Fixed Date');
+      const lastC = Math.min(...[cCount, cCheck, cFix].filter(Boolean)) - 1;
+      // แบ่ง CAR ของแต่ละแถวตามเลขลำโพงในแถวนั้น (ขบวน 6 ตู้ / 4 ตู้ วางคอลัมน์ต่างกันได้): เลขกลับเป็น 1 = CAR ถัดไป
+      const num = v => { const n = parseInt(cellText(v), 10); return n >= 1 && n <= 9 ? n : 0; };
+      const rowCols = r => {
+        let src = spkRow; for (let c = 2; c <= lastC; c++) if (num(ws.getCell(r, c).value)) { src = r; break; }
+        const out = []; let car = 0, prev = 99;
+        for (let c = 2; c <= lastC; c++) { const n = num(ws.getCell(src, c).value); if (!n) continue; if (n <= prev) car++; prev = n; out.push({ c, car, spk: n }); }
+        return out;
+      };
+      const data = [];
+      for (let r = spkRow + 1; r <= ws.rowCount; r++) {
+        const tv = cellText(ws.getCell(r, cTrain).value), m = /^T?0?(\d{1,2})$/i.exec(tv);
+        if (m) data.push({ r, n: +m[1] });
+      }
+      return data.map(d => {
+        const rc = rowCols(d.r);
+        const marks = rc.filter(k => fillInfo(ws.getCell(d.r, k.c)).color).map(k => ({ car: k.car, spk: k.spk, color: 'red' }));
+        const notes = rc.map(k => ({ ...k, t: cellText(ws.getCell(d.r, k.c).value) })).filter(k => k.t && !/^\d+$/.test(k.t)).map(k => ({ car: k.car, spk: k.spk, t: k.t }));
+        const cv = cCount ? cellText(ws.getCell(d.r, cCount).value) : '';
+        return { rowNo: d.r, trainN: d.n, marks, notes, nCars: rc.length ? rc[rc.length - 1].car : 0, sheetCount: cv === '' ? NaN : parseInt(cv, 10),
+                 checks: parseDates(ws.getCell(d.r, cCheck).value), fixes: parseDates(ws.getCell(d.r, cFix).value),
+                 cabFixes: cCab ? parseDates(ws.getCell(d.r, cCab).value) : [], cabText: cCab ? cellText(ws.getCell(d.r, cCab).value) : '', remark: cNote ? cellText(ws.getCell(d.r, cNote).value).slice(0, 200) : '' };
+      });
+    }
+    function loadImportSample() {   // ข้อมูลจากไฟล์ T01.xlsx ของผู้ใช้ (ขบวน 1) — ใช้ในหน้าตัวอย่าง
+      const M = list => list.map(([car, spk]) => ({ car, spk, color: 'red' }));
+      const D = s => parseDates(s);
+      impFileName = 'T01.xlsx (ตัวอย่าง)'; impSkip = {};
+      impRows = [
+        { rowNo: 4, trainN: 1, sheetCount: 12, checks: [], fixes: D('16-01-2023'), cabFixes: [], marks: M([[1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [2, 2], [2, 8], [3, 5], [4, 1], [4, 4], [4, 6], [4, 7]]) },
+        { rowNo: 5, trainN: 1, sheetCount: 11, checks: D('16-01-2023'), fixes: D('20-01-2023'), cabFixes: [], marks: M([[1, 1], [3, 4], [3, 7], [4, 2], [5, 3], [5, 6], [5, 7], [5, 8], [6, 3], [6, 5], [6, 8]]) },
+        { rowNo: 6, trainN: 1, sheetCount: 1, checks: D('27-03-2022'), fixes: D('24-05-2023'), cabFixes: [], marks: M([[3, 6]]) },
+        { rowNo: 7, trainN: 1, sheetCount: 1, checks: D('24-05-2023, 08-06-2023, 18-07-2023'), fixes: D('29-06-2023'), cabFixes: [], marks: M([[2, 4]]) },
+        { rowNo: 8, trainN: 1, sheetCount: 9, checks: D('18-07-2025'), fixes: D('18-07-2025'), cabFixes: [], marks: M([[1, 2], [1, 8], [2, 7], [3, 2], [4, 2], [4, 5], [5, 7], [6, 1], [6, 6]]) }
+      ];
+      refreshImport();
+    }
+    const ymdNum = o => o.y * 10000 + o.m * 100 + o.d;
+    const ymdTxt = o => `${p2(o.d)}/${p2(o.m)}/${o.y + 543}`;
+    const bkkIso = (o, h) => new Date(Date.UTC(o.y, o.m - 1, o.d, h) - OFF).toISOString();
+    function analyzeImport() {
+      const today = bkk(Date.now()), todayN = ymdNum(today);
+      // แถวที่มีแค่ Fixed Date ต่อจากแถวขบวนเดียวกันที่ยังไม่มี Fixed Date = น่าจะเป็นวันที่แก้ไขของแถวบน
+      const orphan = {};
+      impRows.forEach((r, i) => { const p = impRows[i - 1]; if (p && !r.marks.length && !r.checks.length && r.fixes.length && p.trainN === r.trainN && p.marks.length && !p.fixes.length) { orphan[r.rowNo] = p.rowNo; orphan['p' + p.rowNo] = r; } });
+      return impRows.map(r => {
+        const err = [], warn = [], items = [];
+        if (!r.marks.length && !(r.sheetCount > 0) && !orphan[r.rowNo]) return { ...r, skip: true, err, warn: [], items, newItems: [], checks: r.checks };
+        if (orphan[r.rowNo]) return { ...r, err: [`แถวนี้มีแค่ Fixed Date — น่าจะเป็นของแถว ${orphan[r.rowNo]} ให้ย้ายขึ้นไปในไฟล์`], warn, items, newItems: [], checks: r.checks, t: TRAINS[r.trainN - 1] };
+        if (r.nCars && TRAINS[r.trainN - 1] && r.nCars !== TRAINS[r.trainN - 1].cars.length) err.push(`แถวนี้มี ${r.nCars} CAR แต่ขบวนนี้มี ${TRAINS[r.trainN - 1].cars.length} CAR`);
+        const t = TRAINS[r.trainN - 1];
+        if (!t) err.push(`ไม่พบขบวนหมายเลข ${r.trainN}`);
+        const checks = [...r.checks].sort((a, b) => ymdNum(a) - ymdNum(b)), fix = r.fixes[0];
+        let noCheck = false;
+        const cab0 = (r.cabFixes || [])[0];
+        if (!checks.length && fix) {
+          const early = cab0 && ymdNum(cab0) < ymdNum(fix) ? cab0 : fix;
+          checks.push(early); noCheck = true;
+          warn.push(early === fix ? 'ไม่มีวันที่ตรวจพบ (Check Date) — ใช้วันที่แก้ไขแทน (นับไม่พร้อม 1 วัน)' : `ไม่มีวันที่ตรวจพบ (Check Date) — ใช้วันที่แก้ไขที่เร็วที่สุด ${ymdTxt(early)} แทน`);
+        }
+        (r.notes || []).forEach(k => warn.push(`ช่อง Car${k.car}-${k.spk} มีหมายเหตุ "${k.t}"` + (r.marks.some(m => m.car === k.car && m.spk === k.spk) ? ' (นับเป็นเสีย เพราะระบายสี)' : '')));
+        if (!checks.length) err.push('ไม่มีวันที่ตรวจพบ (Check Date)');
+        if (!fix) err.push(orphan['p' + r.rowNo] ? `ไม่มี Fixed Date — แถว ${orphan['p' + r.rowNo].rowNo} ด้านล่างมีวันที่ ${ymdTxt(orphan['p' + r.rowNo].fixes[0])} น่าจะเป็นของแถวนี้` : 'ไม่มีวันที่แก้ไข (Fixed Date)');
+        const chk = checks[0];
+        if (chk && fix && ymdNum(fix) < ymdNum(chk)) err.push('วันที่แก้ไขอยู่ก่อนวันที่ตรวจพบ');
+        if (fix && ymdNum(fix) > todayN) err.push('วันที่แก้ไขอยู่ในอนาคต');
+        const cabFix = (r.cabFixes || [])[0];
+        if (cabFix && fix && ymdNum(cabFix) !== ymdNum(fix) && r.marks.some(m => m.spk === 9)) warn.push(`ลำโพงห้องคนขับ (ตำแหน่ง 9) ใช้วันที่แก้ไข ${ymdTxt(cabFix)} จากคอลัมน์ Driver Cab Fixed Date`);
+        if (cabFix && chk && !noCheck && ymdNum(cabFix) < ymdNum(chk) && r.marks.some(m => m.spk === 9)) warn.push('Driver Cab Fixed Date อยู่ก่อนวันที่ตรวจพบ — ใช้ Fixed Date แทน');
+        if (checks.length > 1) warn.push(`มีวันที่ตรวจพบ ${checks.length} วัน — ใช้วันแรก ${ymdTxt(chk)}`);
+        if (fix && checks.some(c => ymdNum(c) > ymdNum(fix))) warn.push('มีวันที่ตรวจพบหลังวันที่แก้ไข');
+        let gap = 0;
+        if (chk && fix) { gap = Math.round((Date.UTC(fix.y, fix.m - 1, fix.d) - Date.UTC(chk.y, chk.m - 1, chk.d)) / 86400e3); if (gap > 60) warn.push(`ใช้เวลาแก้ไข ${gap} วัน — ` + ((gap === 365 || gap === 366 || (fix.m === chk.m && fix.d === chk.d)) ? 'น่าจะพิมพ์ปีผิด (ห่างกันพอดี 1 ปี)' : 'โปรดตรวจปีของวันที่ให้ถูกต้อง')); }
+        const marks = r.marks;   // ทุกสีที่ระบาย = เสีย
+        const cabHint = r.cabText ? ' — ถ้าเป็นลำโพงห้องคนขับ ให้ระบายช่อง 9 ของ CAR หัว/ท้าย' : '';
+        if (!marks.length) err.push(`Speaker failed = ${r.sheetCount} แต่ไม่ได้ระบายสีช่องลำโพง${cabHint}`);
+        else if (Number.isFinite(r.sheetCount) && r.sheetCount !== r.marks.length) warn.push(`จำนวนในไฟล์ (${r.sheetCount}) ไม่ตรงกับเซลล์ที่ระบายสี (${r.marks.length})${r.sheetCount > r.marks.length ? cabHint : ''}`);
+        if ((r.cabFixes || []).length && !marks.some(k => k.spk === 9)) warn.push('มี Driver Cab Fixed Date แต่ไม่ได้ระบายช่องลำโพงตำแหน่ง 9');
+        if (t) marks.forEach(k => {
+          const car = t.cars[k.car - 1], code = 'SPK' + k.spk;
+          if (!car) { err.push(`ขบวน ${t.no} มีแค่ ${t.cars.length} CAR แต่พบ Car${k.car}`); return; }
+          if (!validPos(car, code)) { err.push(`CAR ${k.car} ไม่มีลำโพงตำแหน่งที่ ${k.spk}`); return; }
+          const dup = chk && events.some(e => e.car_no === car && e.equip_code === code && ymdNum(bkk(e.reported_at)) === ymdNum(chk));
+          items.push({ car, carIdx: k.car, code, color: k.color, dup, fix: (k.spk === 9 && cabFix) ? (chk && ymdNum(cabFix) < ymdNum(chk) ? (fix || chk) : cabFix) : fix });
+        });
+        const newItems = items.filter(i => !i.dup);
+        if (items.length && !newItems.length) warn.push('ทุกตำแหน่งเคยนำเข้าแล้ว (ข้าม)');
+        else if (items.some(i => i.dup)) warn.push(`${items.filter(i => i.dup).length} ตำแหน่งเคยนำเข้าแล้ว (ข้าม)`);
+        return { ...r, checks, noCheck, t, chk, fix, gap, err, warn, items, newItems };
+      });
+    }
+    let impAnalyzed = [], impSkip = {};
+    function refreshImport() {
+      if (!impRows.length) return;
+      impAnalyzed = analyzeImport();
+      impAnalyzed.forEach(a => { if (!(a.rowNo in impSkip)) impSkip[a.rowNo] = !!a.skip || a.gap > 60; });
+      const res = $('impRes').value;
+      $('impResult').innerHTML = `
+        <div class="imp-sum">
+          <span>ไฟล์: <b style="font-size:14px;">${esc(impFileName)}</b></span>
+          <span>แถว <b>${impAnalyzed.length}</b></span>
+          <span style="color:#B91C1C;">ต้องแก้ <b>${impAnalyzed.filter(a => !a.skip && a.err.length).length}</b></span>
+          <span style="color:#A16207;">ควรตรวจ <b>${impAnalyzed.filter(a => !a.skip && !a.err.length && a.warn.length).length}</b></span>
+          <span style="color:#64748B;">ข้าม <b>${impAnalyzed.filter(a => a.skip).length}</b></span>
+          <span>พร้อมนำเข้า <b id="impNRow">0</b> แถว / <b id="impNItem">0</b> รายการลำโพง</span>
+        </div>
+        <button class="btn btn-sm" id="impAll" style="margin-bottom:8px;" onclick="impAnalyzed.forEach(a => { if (!a.skip && !a.err.length) impSkip[a.rowNo] = false; }); refreshImport()">☑ เลือกทุกแถวที่นำเข้าได้</button>
+        <div class="tbl-wrap"><table class="imp-tbl">
+          <thead><tr><th>นำเข้า</th><th>แถว</th><th>ขบวน</th><th>ตรวจพบ</th><th>แก้ไขเสร็จ</th><th>ลำโพงที่เสีย (CAR · ตำแหน่ง)</th><th class="num">จำนวน</th><th>ผลตรวจสอบ</th></tr></thead>
+          <tbody>${impAnalyzed.map(a => {
+            if (a.skip) return `<tr class="skip"><td></td><td>${a.rowNo}</td><td><b>${TRAINS[a.trainN - 1] ? TRAINS[a.trainN - 1].no : a.trainN}</b></td><td colspan="4" class="sub">ไม่มีลำโพงเสีย (Speaker failed = 0 / ไม่ได้ระบายสี)</td><td class="imp-msg">– ข้าม</td></tr>`;
+            const bad = a.err.length > 0;
+            return `<tr class="${bad || impSkip[a.rowNo] ? 'skip' : ''}">
+              <td><input type="checkbox" ${bad ? 'disabled' : impSkip[a.rowNo] ? '' : 'checked'} onchange="impSkip[${a.rowNo}]=!this.checked;refreshImport()"></td>
+              <td>${a.rowNo}</td><td><b>${a.t ? a.t.no : a.trainN}</b></td>
+              <td>${a.chk ? ymdTxt(a.chk) + (a.noCheck ? '<br><span class="sub" style="margin:0;">(ไม่มีในไฟล์)</span>' : '') : '-'}</td><td>${a.fix ? ymdTxt(a.fix) : '-'}</td>
+              <td>${a.items.map(i => `<span class="pchip red" title="Car No. ${i.car}" style="${i.dup ? 'text-decoration:line-through;opacity:.5' : ''}">C${i.carIdx}·${i.code.replace('SPK', 'S')}</span>`).join('')}</td>
+              <td class="num">${a.items.length}${Number.isFinite(a.sheetCount) ? ` / ${a.sheetCount}` : ''}</td>
+              <td class="imp-msg">${a.err.map(x => `<div class="e">✖ ${esc(x)}</div>`).join('')}${a.warn.map(x => `<div class="w">⚠ ${esc(x)}</div>`).join('')}${!a.err.length && !a.warn.length ? '<div class="ok">✔ ถูกต้อง</div>' : ''}${a.remark ? `<div>📝 ${esc(a.remark)}</div>` : ''}</td></tr>`;
+          }).join('')}</tbody></table></div>
+        <p class="sub">แต่ละตำแหน่งจะบันทึกเป็น "เสีย → ปิดงานแล้ว (${esc(RES[res].th)})" ตั้งแต่วันที่ตรวจพบถึงวันที่แก้ไข และถูกนับในรายงานความพร้อมรายวันของเดือนนั้นๆ ·
+          แถวที่ใช้เวลาแก้ไขเกิน 60 วันจะไม่ถูกติ๊กไว้ก่อน ให้ตรวจวันที่แล้วติ๊กเองถ้าถูกต้อง · ตำแหน่งที่ขีดฆ่า = เคยนำเข้าแล้ว</p>`;
+      const sel = impAnalyzed.filter(a => !a.skip && !a.err.length && !impSkip[a.rowNo] && a.newItems.length);
+      const n = sel.reduce((s, a) => s + a.newItems.length, 0);
+      $('impNRow').textContent = sel.length; $('impNItem').textContent = n;
+      $('impSave').disabled = !n; $('impSave').textContent = n ? `บันทึก ${n} รายการ` : 'บันทึก';
+      $('impFoot').textContent = n ? `ขบวนที่เกี่ยวข้อง: ${[...new Set(sel.map(a => a.t.no))].join(', ')}` : '';
+    }
+    async function doImport() {
+      const sel = impAnalyzed.filter(a => !a.skip && !a.err.length && !impSkip[a.rowNo] && a.newItems.length);
+      const res = $('impRes').value, wo = $('impWO').value.trim(), symR = $('impSymRed').value.trim();
+      const rows = [];
+      sel.forEach(a => a.newItems.forEach(i => rows.push({
+        car: i.car, equip: i.code, reported_at: bkkIso(a.chk, 8), closed_at: bkkIso(i.fix, 16),
+        symptom: symR, resolution: res, work_order: wo,
+        note: `นำเข้าจาก Excel (${impFileName} แถว ${a.rowNo})` + (a.remark ? ` · ${a.remark}` : '') + (a.noCheck ? ' · ไม่มีวันที่ตรวจพบในไฟล์ ใช้วันที่แก้ไขแทน' : '') + (a.checks.length > 1 ? ` · วันที่ตรวจพบในไฟล์: ${a.checks.map(ymdTxt).join(', ')}` : '')
+      })));
+      if (!rows.length || !isSuper()) return;
+      $('impSave').disabled = true;
+      const { data, error } = await sb.rpc('tcs_import_events', { p_rows: rows, p_file: impFileName });
+      if (error) { toast('นำเข้าไม่สำเร็จ: ' + (/schema cache|Could not find/i.test(error.message) ? 'ยังไม่ได้รัน tcs_setup.sql เวอร์ชันล่าสุด' : error.message), 'error', 8000); $('impSave').disabled = false; return; }
+      closeModal('importModal'); impSkip = {};
+      await loadEvents(); refreshMonthLists(); renderAll();
+      toast(`✔ นำเข้า ${data.inserted} รายการ${data.skipped ? ` (ข้ามรายการซ้ำ ${data.skipped})` : ''}`, 'success', 7000);
+    }
+
     function openNewUser() {
       if (!isSuper()) return;
       ['nuEmail', 'nuName', 'nuPw'].forEach(id => $(id).value = ''); $('nuTcs').value = 'tech'; $('nuInv').value = ''; $('nuErr').textContent = '';
@@ -1594,6 +1878,7 @@
       $('userName').textContent = prof.display_name || prof.email;
       $('rolePill').textContent = ROLE_TH[prof.role]; $('rolePill').className = 'role-pill ' + prof.role;
       $('navUsers').style.display = isSuper() ? '' : 'none';
+      $('btnImport').style.display = isSuper() ? '' : 'none';
       try { await loadEvents(); } catch (e) { toast('โหลดข้อมูลไม่สำเร็จ: ' + e.message, 'error', 8000); }
       showScreen('app');
       initFilters(); drawYard(); renderEqLegend(); $('eqLegendBox').open = window.innerWidth > 640;
@@ -1635,7 +1920,7 @@
         { id: 'u-view', email: 'view@demo', display_name: 'ผู้บริหาร (ตัวอย่าง)', role: 'viewer', is_active: true },
         { id: 'u-new', email: 'new@demo', display_name: 'ช่างใหม่', role: 'viewer', is_active: false }
       ];
-      const db = { tcs_profiles: USERS, tcs_events: seedDemoEvents() };
+      const db = { tcs_profiles: USERS, tcs_events: seedDemoEvents(), tcs_imports: [] };
       let cur = null;
       try { cur = USERS.find(u => u.id === sessionStorage.getItem('TCS_DEMO_USER')) || null; } catch (e) {}
       const name = () => cur ? cur.display_name : '';
@@ -1649,6 +1934,7 @@
         const st = { filters: [], mode: 'select', row: null, single: false, from: 0, to: Infinity };
         const run = () => {
           let rows = db[table].filter(r => st.filters.every(([k, v]) => String(r[k]) === String(v)));
+          if (table === 'tcs_imports' && !isSup()) rows = [];
           if (table === 'tcs_profiles' && !isAdm()) rows = rows.filter(r => cur && r.id === cur.id);
           if (st.mode === 'update') {
             if (!(table === 'tcs_profiles' ? isSup() : isAdm())) return { data: null, error: { message: 'ไม่มีสิทธิ์' } };
@@ -1677,6 +1963,27 @@
           if (USERS.some(u => u.email === em)) return res(null, 'อีเมลนี้มีบัญชีอยู่แล้ว');
           const u = { id: 'u-' + Date.now(), email: em, display_name: a.p_name, role: a.p_tcs_role || 'viewer', is_active: !!a.p_tcs_role };
           USERS.push(u); return res({ id: u.id, email: em, inv: false, tcs: true });
+        }
+        if (fn === 'tcs_import_events') {
+          if (!isSup()) return res(null, 'เฉพาะ Super Admin เท่านั้นที่นำเข้าข้อมูลได้');
+          let ins = 0, skip = 0; const impId = db.tcs_imports.length + 1;
+          for (const r of a.p_rows) {
+            if (!validPos(r.car, r.equip)) return res(null, `ตำแหน่งไม่ถูกต้อง: CAR ${r.car} ${r.equip}`);
+            const d0 = bkk(r.reported_at);
+            if (db.tcs_events.some(e => e.car_no === r.car && e.equip_code === r.equip && (b => b.y === d0.y && b.m === d0.m && b.d === d0.d)(bkk(e.reported_at)))) { skip++; continue; }
+            db.tcs_events.push({ id: nextId(), train_no: CAR_INFO[r.car].t.no, car_no: r.car, equip_code: r.equip, kind: 'fault', symptom: r.symptom, reported_at: r.reported_at, reported_by_name: name(),
+              status: 'closed', closed_at: r.closed_at, closed_by_name: name(), resolution: r.resolution, work_order_no: r.work_order || null, action_note: r.note, import_id: impId });
+            ins++;
+          }
+          if (ins) db.tcs_imports.push({ id: impId, file_name: a.p_file, imported_by_name: name(), imported_at: new Date().toISOString(), inserted: ins, skipped: skip });
+          return res({ inserted: ins, skipped: skip });
+        }
+        if (fn === 'tcs_cancel_import') {
+          const h = db.tcs_imports.find(x => x.id === a.p_id);
+          if (!isSup() || !h || h.cancelled_at) return res(null, 'ยกเลิกการนำเข้านี้ไม่ได้');
+          const n0 = db.tcs_events.length; db.tcs_events = db.tcs_events.filter(e => e.import_id !== a.p_id);
+          Object.assign(h, { cancelled_at: new Date().toISOString(), cancelled_by_name: name(), cancelled_count: n0 - db.tcs_events.length });
+          return res(h.cancelled_count);
         }
         if (!canRec()) return res(null, 'บัญชีนี้ไม่มีสิทธิ์บันทึก (ต้องเป็นช่างหรือผู้ดูแลระบบ)');
         const now = Date.now();
