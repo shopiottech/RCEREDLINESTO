@@ -1756,7 +1756,7 @@
           </div>
           <div class="form-field">
             <label>วันที่ (วว/ดด/พ.ศ.) *</label>
-            <input type="text" id="histFormDateBE" class="input" placeholder="เช่น 15/12/2569">
+            <input type="text" id="histFormDateBE" class="input" placeholder="เช่น 15/12/2569" onchange="syncEditDate()">
           </div>
           <div class="form-field">
             <label>เวลา (น.) *</label>
@@ -1772,7 +1772,11 @@
               <option value="ทั้งปี">รวมทั้งปี</option>
             </select>
           </div>
-          <div class="form-field">
+          <div class="form-field" id="histFormStockInfoField" style="display:none;">
+            <label>ยอดคงเหลือในคลัง</label>
+            <div id="histFormStockInfo" style="font-size:13px;line-height:1.5;color:var(--ink-secondary);padding:4px 0;"></div>
+          </div>
+          <div class="form-field" id="histFormUpdateStockField">
             <label>อัปเดตยอดอะไหล่คงเหลือในคลังอัตโนมัติ</label>
             <select id="histFormUpdateStock" class="select">
               <option value="YES">อัปเดตยอดคงเหลือในตารางหลักด้วย</option>
@@ -1798,7 +1802,7 @@
       </div>
       <div class="modal-footer">
         <button class="btn btn-secondary" onclick="closeModal('historyModal')">ยกเลิก</button>
-        <button class="btn btn-primary" onclick="saveHistoryRecord()">บันทึกรายการ</button>
+        <button class="btn btn-primary" id="btnSaveHistory" onclick="saveHistoryRecord()">บันทึกรายการ</button>
       </div>
     </div>
   </div>
@@ -2432,6 +2436,106 @@ BEGIN
   BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE public.tcs_equipment_status; EXCEPTION WHEN duplicate_object THEN NULL; END;
 END $$;
 
+-- =====================================================================
+-- 18. แก้ไขประวัติซื้อ / เสีย / เบิก (กรณีพิมพ์ผิด) — ยอดคงเหลือปรับตามอัตโนมัติในคำสั่งเดียว
+--     รายการที่เคยปรับยอดไว้: คืนยอดเดิม แล้วคิดยอดใหม่ตามจำนวน/อะไหล่ที่แก้
+--     รายการที่ไม่เคยปรับยอด (เช่น ประวัติเก่า): แก้เฉพาะข้อความ ยอดไม่เปลี่ยน
+-- =====================================================================
+ALTER TABLE public.spare_parts_transactions
+  ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS updated_by_name TEXT,
+  ADD COLUMN IF NOT EXISTS edit_log JSONB NOT NULL DEFAULT '[]'::jsonb;
+
+CREATE OR REPLACE FUNCTION public.update_transaction(p_id BIGINT, p_tx JSONB)
+RETURNS public.spare_parts_transactions LANGUAGE plpgsql SET search_path = public AS $$
+DECLARE
+  v_old  public.spare_parts_transactions;
+  v_new  public.spare_parts_transactions;
+  v_item public.spare_parts_inventory;
+  v_by   TEXT;
+  v_diff JSONB;
+  v_rem  INT;
+  v_sh   INT;
+  d_rem  INT;
+  d_sh   INT := 0;
+BEGIN
+  IF NOT public.is_admin() THEN RAISE EXCEPTION 'เฉพาะผู้ดูแลระบบเท่านั้น'; END IF;
+  SELECT * INTO v_old FROM public.spare_parts_transactions WHERE id = p_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'ไม่พบรายการนี้ (อาจถูกลบไปแล้ว)'; END IF;
+  IF v_old.tx_type NOT IN ('purchase', 'broken', 'issue') THEN RAISE EXCEPTION 'ประวัติปรับยอดแก้ไขไม่ได้ ให้ลบแล้วปรับยอดใหม่'; END IF;
+
+  v_new := jsonb_populate_record(v_old, p_tx - ARRAY['id', 'tx_type', 'created_at', 'created_by', 'created_by_name', 'updated_at', 'updated_by_name',
+                                                     'edit_log', 'stock_applied', 'stock_delta_remaining', 'stock_delta_shortage']);
+  v_new.train_no := NULLIF(v_new.train_no, '');
+  v_new.car_no   := NULLIF(v_new.car_no, '');
+  IF v_new.qty IS DISTINCT FROM v_old.qty AND COALESCE(v_new.qty, 0) &lt;= 0 THEN RAISE EXCEPTION 'จำนวนต้องมากกว่า 0'; END IF;
+  IF length(trim(COALESCE(v_new.item_name, ''))) = 0 THEN RAISE EXCEPTION 'กรุณาระบุชื่อรายการอุปกรณ์'; END IF;
+
+  -- ปรับยอดเฉพาะเมื่อจำนวนหรืออะไหล่เปลี่ยน
+  IF v_old.stock_applied AND v_old.item_id IS NOT NULL
+     AND (v_new.qty IS DISTINCT FROM v_old.qty OR v_new.item_id IS DISTINCT FROM v_old.item_id) THEN
+    IF v_new.item_id IS NULL THEN RAISE EXCEPTION 'รายการนี้ปรับยอดคงเหลือไว้ ต้องเลือกอะไหล่ที่มีในคลัง'; END IF;
+    PERFORM set_config('app.stock_change', '1', true);
+    PERFORM 1 FROM public.spare_parts_inventory WHERE id IN (v_old.item_id, v_new.item_id) ORDER BY id FOR UPDATE;
+
+    IF v_new.item_id &lt;&gt; v_old.item_id THEN   -- เปลี่ยนอะไหล่: คืนยอดให้ตัวเดิมก่อน
+      SELECT * INTO v_item FROM public.spare_parts_inventory WHERE id = v_old.item_id;
+      IF COALESCE(v_item.remaining_qty, 0) - v_old.stock_delta_remaining &lt; 0 THEN
+        RAISE EXCEPTION 'แก้ไขไม่ได้: % ถูกเบิกไปแล้ว ยอดคงเหลือจะติดลบ', v_item.catalogue_no;
+      END IF;
+      UPDATE public.spare_parts_inventory
+         SET remaining_qty = COALESCE(remaining_qty, 0) - v_old.stock_delta_remaining,
+             shortage_qty  = GREATEST(0, COALESCE(shortage_qty, 0) - v_old.stock_delta_shortage)
+       WHERE id = v_old.item_id;
+    END IF;
+
+    SELECT * INTO v_item FROM public.spare_parts_inventory WHERE id = v_new.item_id;
+    IF NOT FOUND THEN RAISE EXCEPTION 'ไม่พบอะไหล่ที่เลือกในคลัง'; END IF;
+    v_rem := COALESCE(v_item.remaining_qty, 0);
+    v_sh  := COALESCE(v_item.shortage_qty, 0);
+    IF v_new.item_id = v_old.item_id THEN
+      v_rem := v_rem - v_old.stock_delta_remaining;
+      v_sh  := GREATEST(0, v_sh - v_old.stock_delta_shortage);
+    END IF;
+    IF v_new.tx_type = 'purchase' THEN
+      d_rem := v_new.qty;
+      d_sh  := -LEAST(v_sh, v_new.qty);
+    ELSE
+      d_rem := -LEAST(GREATEST(v_rem, 0), v_new.qty);
+    END IF;
+    IF v_rem + d_rem &lt; 0 THEN
+      RAISE EXCEPTION 'แก้ไขไม่ได้: ของที่ซื้อถูกเบิกไปแล้ว ถ้าแก้เป็น % ชิ้น ยอดคงเหลือจะติดลบ', v_new.qty;
+    END IF;
+    UPDATE public.spare_parts_inventory SET remaining_qty = v_rem + d_rem, shortage_qty = v_sh + d_sh WHERE id = v_new.item_id;
+    v_new.stock_delta_remaining := d_rem;
+    v_new.stock_delta_shortage  := d_sh;
+  ELSIF v_old.stock_applied AND v_old.item_id IS NULL AND v_new.item_id IS NOT NULL THEN
+    -- อะไหล่เดิมถูกลบไปแล้ว: ผูกกับอะไหล่ใหม่โดยไม่ยุ่งกับยอด
+    v_new.stock_applied := FALSE; v_new.stock_delta_remaining := 0; v_new.stock_delta_shortage := 0;
+  END IF;
+
+  -- เก็บว่าแก้อะไรจากอะไรเป็นอะไร
+  SELECT jsonb_object_agg(n.key, jsonb_build_array(o.value, n.value)) INTO v_diff
+    FROM jsonb_each(to_jsonb(v_new)) n JOIN jsonb_each(to_jsonb(v_old)) o USING (key)
+   WHERE n.value IS DISTINCT FROM o.value;
+  IF v_diff IS NULL THEN RETURN v_old; END IF;
+  SELECT COALESCE(NULLIF(display_name, ''), email) INTO v_by FROM public.app_profiles WHERE id = auth.uid();
+
+  UPDATE public.spare_parts_transactions SET
+    item_id = v_new.item_id, warehouse = v_new.warehouse, system_code = v_new.system_code, catalogue_no = v_new.catalogue_no,
+    item_name = v_new.item_name, manufacturer = v_new.manufacturer, qty = v_new.qty, year_be = v_new.year_be, period = v_new.period,
+    date_be = v_new.date_be, tx_time = v_new.tx_time, work_order_no = v_new.work_order_no, note = v_new.note,
+    train_no = v_new.train_no, car_no = v_new.car_no,
+    stock_applied = v_new.stock_applied, stock_delta_remaining = v_new.stock_delta_remaining, stock_delta_shortage = v_new.stock_delta_shortage,
+    updated_at = NOW(), updated_by_name = v_by,
+    edit_log = COALESCE(edit_log, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('at', NOW(), 'by', v_by, 'changes', v_diff))
+  WHERE id = p_id RETURNING * INTO v_new;
+  RETURN v_new;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.update_transaction(BIGINT, JSONB) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.update_transaction(BIGINT, JSONB) TO authenticated;
+
 -- 17. ฟังก์ชันให้บริการภายนอก (เช่น cron-job.org) เรียกเพื่อไม่ให้โปรเจกต์ถูกหยุด — ไม่คืนข้อมูลใดๆ
 CREATE OR REPLACE FUNCTION public.keep_alive()
 RETURNS BOOLEAN LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
@@ -2570,7 +2674,9 @@ NOTIFY pgrst, 'reload schema';
         stock_delta_shortage: Number(r.stock_delta_shortage) || 0,
         created_by_name: r.created_by_name || '',
         created_at: r.created_at || null,
-        train_no: r.train_no || '', car_no: r.car_no || ''
+        train_no: r.train_no || '', car_no: r.car_no || '',
+        updated_at: r.updated_at || null, updated_by_name: r.updated_by_name || '',
+        edit_log: Array.isArray(r.edit_log) ? r.edit_log : []
       };
     }
 
@@ -4201,9 +4307,10 @@ NOTIFY pgrst, 'reload schema';
             <td class="m-hide">${escapeHtml(r.manufacturer)}</td>
             <td class="num m-row" data-label="${isAdj ? 'ปรับคงเหลือ' : 'จำนวน'}">${qtyCell}</td>
             <td class="m-full m-note" style="font-size:12.5px;color:var(--ink-secondary);">${trainBadge(r)}${escapeHtml(r.note)}</td>
-            <td class="m-row" data-label="ผู้บันทึก" style="font-size:12.5px;white-space:nowrap;">${escapeHtml(r.created_by_name || '-')}</td>
+            <td class="m-row" data-label="ผู้บันทึก" style="font-size:12.5px;white-space:nowrap;">${escapeHtml(r.created_by_name || '-')}${editedBadge(r)}</td>
             ${admin ? `
               <td class="no-print m-full m-actions" style="white-space:nowrap;">
+                ${isAdj ? '' : `<button class="btn btn-secondary btn-sm" onclick="openEditHistory('${type}', ${r.id})">แก้ไข</button>`}
                 <button class="btn btn-danger btn-sm" onclick="requestDeleteHistoryRecord('${type}', ${r.id})">ลบ</button>
               </td>` : ''}
           </tr>`;
@@ -4213,6 +4320,10 @@ NOTIFY pgrst, 'reload schema';
     function openHistoryModal(type) {
       if (!isAdmin()) return;
       document.getElementById('histType').value = type;
+      document.getElementById('histEditId').value = '';
+      document.getElementById('histFormUpdateStockField').style.display = '';
+      document.getElementById('histFormStockInfoField').style.display = 'none';
+      document.getElementById('btnSaveHistory').textContent = 'บันทึกรายการ';
       const titles = {
         purchase: '🛒 บันทึกประวัติซื้ออะไหล่ (ระบุอุปกรณ์ซื้อใหม่ และวันที่เวลาปี พ.ศ.)',
         broken: '⚠️ บันทึกประวัติอุปกรณ์เสีย (ระบุวันที่เวลาปี พ.ศ. ของอุปกรณ์ที่เสีย)',
@@ -4240,6 +4351,56 @@ NOTIFY pgrst, 'reload schema';
       document.getElementById('histFormTrainField').style.display = (type === 'issue' || type === 'broken') ? 'block' : 'none';
       populateTrainSelect();
       document.getElementById('historyModal').classList.add('open');
+    }
+
+    // ----- แก้ไขรายการที่บันทึกไว้แล้ว -----
+    function editingTx() {
+      const id = Number(document.getElementById('histEditId').value);
+      return id ? getHistoryArray(document.getElementById('histType').value).find(x => x.id === id) || null : null;
+    }
+    function openEditHistory(type, id) {
+      if (!isAdmin() || type === 'adjust') return;
+      const tx = getHistoryArray(type).find(x => x.id === id);
+      if (!tx) return;
+      openHistoryModal(type);
+      const set = (i, v) => {
+        const el = document.getElementById(i);
+        if (el.tagName === 'SELECT' && ![...el.options].some(o => o.value === String(v))) el.add(new Option(v, v));
+        el.value = v;
+      };
+      document.getElementById('histEditId').value = String(id);
+      document.getElementById('histModalTitle').textContent = `✏️ แก้ไข${TX_NAMES[type]}`;
+      document.getElementById('btnSaveHistory').textContent = 'บันทึกการแก้ไข';
+      if (tx.item_id != null && inventoryData.some(x => x.id === tx.item_id)) pickItemForHistory(tx.item_id);
+      // แสดงข้อความตามที่บันทึกไว้ (ไม่ใช่ข้อมูลอะไหล่ปัจจุบัน) จนกว่าจะกด "เปลี่ยน" เลือกอะไหล่ใหม่
+      set('histFormWarehouse', tx.warehouse); set('histFormSystem', tx.system); set('histFormCatNo', tx.catalogue_no);
+      set('histFormName', tx.name); set('histFormMfg', tx.manufacturer);
+      set('histFormQty', tx.qty); set('histFormYearBE', tx.year_be); set('histFormDateBE', tx.date_be); set('histFormTime', tx.time);
+      set('histFormPeriod', tx.period); set('histFormWorkOrder', tx.work_order_no); set('histFormNote', tx.note);
+      if (tx.train_no) { set('histFormTrain', tx.train_no); populateCarSelect(tx.train_no); if (tx.car_no) set('histFormCar', tx.car_no); }
+      document.getElementById('histFormUpdateStockField').style.display = 'none';
+      document.getElementById('histFormStockInfoField').style.display = '';
+      document.getElementById('histFormStockInfo').textContent = tx.stock_applied && tx.item_id != null
+        ? 'รายการนี้ปรับยอดไว้แล้ว ถ้าแก้จำนวนหรือเปลี่ยนอะไหล่ ยอดคงเหลือจะปรับตามให้อัตโนมัติ'
+        : 'รายการนี้ไม่ได้ปรับยอดไว้ แก้แล้วยอดคงเหลือไม่เปลี่ยน';
+    }
+    // แก้วันที่แล้วให้ปีและไตรมาสตามวันที่ (เฉพาะตอนแก้ไข)
+    function syncEditDate() {
+      if (!editingTx()) return;
+      const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(document.getElementById('histFormDateBE').value.trim());
+      if (!m || +m[2] < 1 || +m[2] > 12) return;
+      const y = document.getElementById('histFormYearBE'), p = document.getElementById('histFormPeriod');
+      if ([...y.options].some(o => o.value === m[3])) y.value = m[3];
+      if (p.value !== 'ทั้งปี') p.value = 'Q' + Math.ceil(+m[2] / 3);
+    }
+    const EDIT_LABELS = { warehouse: 'คลัง', system_code: 'ระบบ', catalogue_no: 'Catalogue No.', item_name: 'ชื่อ', manufacturer: 'ผู้ผลิต', qty: 'จำนวน',
+      year_be: 'ปี', period: 'ช่วง', date_be: 'วันที่', tx_time: 'เวลา', work_order_no: 'Work Order', note: 'หมายเหตุ', train_no: 'ขบวน', car_no: 'ตู้' };
+    function editedBadge(r) {
+      if (!r.edit_log || !r.edit_log.length) return '';
+      const tip = r.edit_log.slice(-5).reverse().map(e =>
+        `${new Date(e.at).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })} โดย ${e.by || '-'}: ` +
+        Object.entries(e.changes || {}).filter(([k]) => EDIT_LABELS[k]).map(([k, v]) => `${EDIT_LABELS[k]} "${v[0] ?? '-'}" → "${v[1] ?? '-'}"`).join(', ')).join('\n');
+      return `<br><span title="${escapeHtml(tip)}" style="color:var(--muted);font-size:11.5px;cursor:help;">✏️ แก้ไขโดย ${escapeHtml(r.updated_by_name || '-')}</span>`;
     }
 
     function onSelectExistingItemForHistory(val) {
@@ -4380,6 +4541,30 @@ NOTIFY pgrst, 'reload schema';
       search.focus();
     }
 
+    async function saveHistoryEdit(old, type, tx, target) {
+      const moves = old.stock_applied && old.item_id != null && (tx.qty !== old.qty || tx.item_id !== old.item_id);
+      if (moves && tx.item_id == null) { alert('รายการนี้ปรับยอดคงเหลือไว้ กรุณาเลือกอะไหล่ที่มีในคลังจากช่องค้นหา'); return; }
+      if (moves && type === 'issue' && target) {
+        const avail = target.remaining_qty - (tx.item_id === old.item_id ? old.stock_delta_remaining : 0);
+        if (avail < tx.qty && !confirm(`⚠️ ${target.catalogue_no} มีให้เบิกได้เพียง ${avail} ชิ้น แต่จะแก้เป็นเบิก ${tx.qty} ชิ้น\nยอดคงเหลือจะถูกปรับเป็น 0 ต้องการบันทึกต่อหรือไม่?`)) return;
+      }
+      isSaving = true;
+      try {
+        const row = await must(sb.rpc('update_transaction', { p_id: old.id, p_tx: { ...txToRow(tx, type), train_no: tx.train_no || null, car_no: tx.car_no || null } }));
+        applyTxRow(Array.isArray(row) ? row[0] : row);
+        if (moves) { await refreshItem(old.item_id); if (tx.item_id !== old.item_id) await refreshItem(tx.item_id); }
+        closeModal('historyModal');
+        renderAll();
+        toast(moves ? '✔ แก้ไขแล้ว และปรับยอดคงเหลือให้ตรงกัน' : '✔ แก้ไขเรียบร้อย', 'success', 5000);
+      } catch (e) {
+        console.error(e);
+        toast('❌ แก้ไขไม่สำเร็จ: ' + (/schema cache|Could not find/i.test(e.message) ? 'ยังไม่ได้รัน spare_parts_setup.sql เวอร์ชันล่าสุดใน Supabase' : e.message), 'error', 9000);
+        if (await reloadFromServer()) renderAll();
+      } finally {
+        isSaving = false;
+      }
+    }
+
     async function saveHistoryRecord() {
       if (!isAdmin() || isSaving) return;
       const val = id => document.getElementById(id).value;
@@ -4390,7 +4575,10 @@ NOTIFY pgrst, 'reload schema';
       const catNo = val('histFormCatNo').trim() || '-';
       const name = val('histFormName').trim();
       const mfg = val('histFormMfg').trim() || '-';
-      const qty = Math.max(1, Number(val('histFormQty')) || 1);
+      const editId = Number(val('histEditId')) || null;
+      const editTx = editingTx();
+      if (editId && !editTx) { toast('❌ รายการนี้ถูกลบไปแล้ว', 'error', 6000); closeModal('historyModal'); return; }
+      const qty = editTx && Number(val('histFormQty')) === editTx.qty ? editTx.qty : Math.max(1, Math.floor(Number(val('histFormQty'))) || 1);
       const yearBE = val('histFormYearBE');
       const dateBE = val('histFormDateBE').trim() || todayBE().date;
       const timeVal = val('histFormTime') || '10:00';
@@ -4398,12 +4586,12 @@ NOTIFY pgrst, 'reload schema';
       const updateStock = val('histFormUpdateStock') === 'YES';
       const hasWo = type === 'issue' || type === 'broken';
       const workOrderNo = hasWo ? val('histFormWorkOrder').trim() : '-';
-      const note = val('histFormNote').trim() || `บันทึกรายการปี พ.ศ. ${yearBE}`;
+      const note = val('histFormNote').trim() || (editTx ? '' : `บันทึกรายการปี พ.ศ. ${yearBE}`);
       const trainNo = hasWo ? val('histFormTrain') : '';
       const carNo = trainNo ? val('histFormCar') : '';
 
       if (!name) { document.getElementById('histFormName').focus(); return; }
-      if (!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(dateBE)) {
+      if (!(editTx && dateBE === editTx.date_be) && !/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(dateBE)) {
         alert('กรุณาระบุวันที่รูปแบบ วว/ดด/พ.ศ. เช่น 15/12/2569');
         document.getElementById('histFormDateBE').focus();
         return;
@@ -4419,6 +4607,12 @@ NOTIFY pgrst, 'reload schema';
         ? inventoryData.find(x => x.id === linkedItemId)
         : inventoryData.find(x => x.catalogue_no === catNo && x.system === sys && x.warehouse === wh);
       if (target) linkedItemId = target.id;
+
+      if (editTx) {
+        await saveHistoryEdit(editTx, type, { item_id: linkedItemId, warehouse: wh, system: sys, catalogue_no: catNo, name, manufacturer: mfg,
+          qty, year_be: yearBE, period, date_be: dateBE, time: timeVal, work_order_no: workOrderNo || '-', note, train_no: trainNo, car_no: carNo }, target);
+        return;
+      }
 
       if (selectedWarehouse !== 'ALL' && wh !== selectedWarehouse) {
         if (!confirm(`⚠️ รายการนี้จะบันทึกใน "${wh}"\nแต่ตอนนี้คุณกำลังดู "${selectedWarehouse}"\n\nยอดคงเหลือที่เปลี่ยนจะเป็นของ "${wh}"\nต้องการบันทึกต่อหรือไม่?`)) return;
