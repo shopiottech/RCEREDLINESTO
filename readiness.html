@@ -356,6 +356,12 @@ const AUTO_SAMPLE=false;   /* true = หน้าตัวอย่าง โห
                 pos: { x: 29, z: -25 },
                 zoomDist: 18
             },
+            { id: 'CT-WP', code: 'CT-WP', name: 'CT Depot: Train Washing Plant', type: 'depot', line: 'ct-depot', categoryLabel: 'ศูนย์ซ่อมบำรุงรถไฟฟ้า (CT Depot)', statusLabel: 'พื้นที่เทคนิค', color: '#EA580C', pos: { x: 45, z: -10 }, zoomDist: 18, model: 'wash' },
+            { id: 'CT-SIG', code: 'CT-SIG', name: 'CT Depot: Signalling/Comms. Building', type: 'depot', line: 'ct-depot', categoryLabel: 'ศูนย์ซ่อมบำรุงรถไฟฟ้า (CT Depot)', statusLabel: 'พื้นที่เทคนิค', color: '#F97316', pos: { x: 45, z: -25 }, zoomDist: 18, model: 'sig' },
+            { id: 'CT-WR', code: 'CT-WR', name: 'CT Depot: Wheel Reprofiling', type: 'depot', line: 'ct-depot', categoryLabel: 'ศูนย์ซ่อมบำรุงรถไฟฟ้า (CT Depot)', statusLabel: 'พื้นที่เทคนิค', color: '#EA580C', pos: { x: 61, z: -10 }, zoomDist: 18, model: 'wheel' },
+            { id: 'CT-TOC', code: 'CT-TOC', name: 'CT Depot: Train Operators and Cleaning', type: 'depot', line: 'ct-depot', categoryLabel: 'ศูนย์ซ่อมบำรุงรถไฟฟ้า (CT Depot)', statusLabel: 'พื้นที่เทคนิค', color: '#F97316', pos: { x: 61, z: -25 }, zoomDist: 18, model: 'office' },
+            { id: 'CT-GH', code: 'CT-GH', name: 'CT Depot: Guard House', type: 'depot', line: 'ct-depot', categoryLabel: 'ศูนย์ซ่อมบำรุงรถไฟฟ้า (CT Depot)', statusLabel: 'พื้นที่เทคนิค', color: '#F97316', pos: { x: 29, z: -39 }, zoomDist: 12, model: 'guard' },
+            { id: 'CT-YD', code: 'CT-YD', name: 'CT Depot: Yard, Fence และอื่น ๆ', type: 'depot', line: 'ct-depot', categoryLabel: 'ศูนย์ซ่อมบำรุงรถไฟฟ้า (CT Depot)', statusLabel: 'พื้นที่เทคนิค', color: '#C2410C', pos: { x: 52, z: -41 }, zoomDist: 22, model: 'yard' },
             {
                 id: 'LD-DM',
                 code: 'LD-DM',
@@ -379,14 +385,23 @@ const AUTO_SAMPLE=false;   /* true = หน้าตัวอย่าง โห
                 color: '#3B82F6',
                 pos: { x: -17, z: -30 },
                 zoomDist: 18
-            }
+            },
+            { id: 'LD-WP', code: 'LD-WP', name: 'LD Depot: Train Washing Plant', type: 'depot', line: 'ld-depot', categoryLabel: 'ศูนย์ซ่อมบำรุงรถทางไกล (LD Depot)', statusLabel: 'พื้นที่เทคนิค', color: '#2563EB', pos: { x: -34, z: -14 }, zoomDist: 18, model: 'wash' },
+            { id: 'LD-WL', code: 'LD-WL', name: 'LD Depot: Under Floor Wheel Lathe', type: 'depot', line: 'ld-depot', categoryLabel: 'ศูนย์ซ่อมบำรุงรถทางไกล (LD Depot)', statusLabel: 'พื้นที่เทคนิค', color: '#3B82F6', pos: { x: -34, z: -30 }, zoomDist: 18, model: 'wheel' },
+            { id: 'LD-YD', code: 'LD-YD', name: 'LD Depot: Fence และอื่น ๆ', type: 'depot', line: 'ld-depot', categoryLabel: 'ศูนย์ซ่อมบำรุงรถทางไกล (LD Depot)', statusLabel: 'พื้นที่เทคนิค', color: '#1D4ED8', pos: { x: -26, z: -45 }, zoomDist: 22, model: 'yard' },
+            { id: 'SSEH-1', code: 'SSEH-1', name: 'อาคาร SSEH-1 (บางซื่อ)', type: 'depot', line: 'site', categoryLabel: 'อาคารอุปกรณ์ข้างแนวราง', statusLabel: 'พื้นที่เทคนิค', color: '#0E7490', pos: { x: 18, z: 4 }, zoomDist: 12, model: 'hut' },
+            { id: 'SSEH-2', code: 'SSEH-2', name: 'อาคาร SSEH-2 (ดอนเมือง)', type: 'depot', line: 'site', categoryLabel: 'อาคารอุปกรณ์ข้างแนวราง', statusLabel: 'พื้นที่เทคนิค', color: '#0E7490', pos: { x: 13, z: -143 }, zoomDist: 12, model: 'hut' },
+            { id: 'AT-N1', code: 'AT-N1', name: 'อาคาร AT No.1 North (การเคหะ)', type: 'depot', line: 'site', categoryLabel: 'อาคารอุปกรณ์ข้างแนวราง', statusLabel: 'พื้นที่เทคนิค', color: '#A16207', pos: { x: 13, z: -129 }, zoomDist: 12, model: 'at' },
+            { id: 'AT-N2', code: 'AT-N2', name: 'อาคาร AT No.2 North (รังสิต)', type: 'depot', line: 'site', categoryLabel: 'อาคารอุปกรณ์ข้างแนวราง', statusLabel: 'พื้นที่เทคนิค', color: '#A16207', pos: { x: 13, z: -180 }, zoomDist: 12, model: 'at' },
+            { id: 'AT-W1', code: 'AT-W1', name: 'อาคาร AT No.1 West (บางบำหรุ)', type: 'depot', line: 'site', categoryLabel: 'อาคารอุปกรณ์ข้างแนวราง', statusLabel: 'พื้นที่เทคนิค', color: '#A16207', pos: { x: -54, z: -12 }, zoomDist: 12, model: 'at' },
+            { id: 'AT-W2', code: 'AT-W2', name: 'อาคาร AT No.2 West (ตลิ่งชัน)', type: 'depot', line: 'site', categoryLabel: 'อาคารอุปกรณ์ข้างแนวราง', statusLabel: 'พื้นที่เทคนิค', color: '#A16207', pos: { x: -81, z: -12 }, zoomDist: 12, model: 'at' }
         ];
 
 const $=id=>document.getElementById(id);
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const scene=new THREE.Scene();
-scene.background=new THREE.Color('#cdd8e5');
-scene.fog=new THREE.Fog('#cdd8e5',750,1700);
+scene.background=new THREE.Color('#cfe4ee');
+scene.fog=new THREE.Fog('#cfe4ee',750,1700);
 const camera=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.5,2400);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
@@ -397,9 +412,103 @@ controls.enableDamping=true;controls.maxPolarAngle=Math.PI/2.15;controls.minDist
 const hemi=new THREE.HemisphereLight(0xffffff,0x8fa0b8,.7);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff4e5,.6);sun.position.set(35,110,-50);sun.target.position.set(-20,0,-80);scene.add(sun.target);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-160,right:160,top:160,bottom:-160,near:10,far:450});sun.shadow.bias=-.0005;scene.add(sun);
-const groundMat=new THREE.MeshLambertMaterial({color:'#b4c2d3'});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),groundMat);ground.rotation.x=-Math.PI/2;ground.position.set(-10,-.06,-45);ground.receiveShadow=true;scene.add(ground);
-const grid=new THREE.GridHelper(480,60,0xffffff,0xffffff);grid.position.set(-10,0,-45);grid.material.transparent=true;grid.material.opacity=.7;scene.add(grid);
+/* ---------- ภูมิประเทศ: พื้นหญ้า เนินเขา แม่น้ำ ลานหินใต้ทางยกระดับ และต้นไม้ ---------- */
+const terrain=(()=>{
+ let seed=20261229;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,few=innerWidth<=760;
+ const mix=(a,b,t)=>a+(b-a)*t,sm=(a,b,x)=>{const t=Math.min(Math.max((x-a)/(b-a),0),1);return t*t*(3-2*t)};
+ /* แนวแม่น้ำ: ไหลลอดสายสีแดงอ่อนระหว่างบางซ่อนกับบางบำหรุ */
+ const riverX=z=>-43.6+Math.sin((z+38)/26)*5*sm(-38,-80,z)-sm(-70,-240,z)*16+sm(8,60,z)*(9*Math.sin((z-8)/30)-6);
+ const riverW=z=>3+2.6*Math.max(sm(-38,-75,z),sm(6,40,z));                     /* ครึ่งความกว้าง */
+ const seg=(x,z,a,b,c,d)=>{const vx=c-a,vz=d-b,t=Math.min(Math.max(((x-a)*vx+(z-b)*vz)/(vx*vx+vz*vz),0),1);return Math.hypot(x-a-vx*t,z-b-vz*t)};
+ const lineDist=(x,z)=>Math.min(seg(x,z,0,12,0,-186),seg(x,z,0,0,-85,0));
+ const depots=LOCATIONS.filter(l=>l.type==='depot');
+ const calm=(x,z)=>Math.min(lineDist(x,z),...depots.map(l=>Math.hypot(x-l.pos.x,z-l.pos.z)));
+ const noise=(x,z)=>.5+.22*Math.sin(x*.031+1.3)*Math.cos(z*.027)+.16*Math.sin(x*.013-z*.019+.7)+.12*Math.cos(x*.061+z*.043);
+ const height=(x,z)=>{
+  const r=Math.abs(x-riverX(z)),w=riverW(z);
+  let h=-.06+sm(48,190,calm(x,z))*(3+15*noise(x,z))*sm(w+8,w+60,r);
+  return h-1.5*(1-sm(w-1.2,w+1.6,r));
+ };
+ /* ภาพพื้น: วาดบนแคนวาสผืนเดียว จึงไม่เกิดผิวซ้อนกันกระพริบ */
+ const X0=-130,X1=110,Z0=-260,Z1=120,cv=document.createElement('canvas');cv.width=1536;cv.height=2048;
+ const c=cv.getContext('2d'),kx=cv.width/(X1-X0),kz=cv.height/(Z1-Z0),px=x=>(x-X0)*kx,pz=z=>(z-Z0)*kz,BASE='#86b368';
+ const blob=(x,z,r,col,a)=>{const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,col);g.addColorStop(1,col+'00');c.save();c.globalAlpha=a;c.translate(px(x),pz(z));c.scale(r*kx,r*kz);c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()};
+ const path=(pts,w,col)=>{c.strokeStyle=col;c.lineWidth=w*(kx+kz)/2;c.lineJoin='round';c.lineCap='round';c.beginPath();pts.forEach(([x,z],i)=>i?c.lineTo(px(x),pz(z)):c.moveTo(px(x),pz(z)));c.stroke()};
+ c.fillStyle=BASE;c.fillRect(0,0,cv.width,cv.height);
+ for(let i=0;i<620;i++)blob(mix(X0+12,X1-12,rnd()),mix(Z0+12,Z1-12,rnd()),3+rnd()*11,['#6f9f54','#9cc47a','#7aaa5c','#a9c983','#648f4c'][i%5],.42);
+ const bank=[];for(let z=Z0;z<=Z1;z+=3)bank.push([riverX(z),z]);
+ for(const[grow,col]of[[4.6,'#b7bd86'],[2.4,'#d3c596'],[.6,'#8a8a62']])for(let i=1;i<bank.length;i++)path([bank[i-1],bank[i]],2*riverW(bank[i][1])+grow,col);
+ /* ลานรอบอาคารในศูนย์ซ่อม */
+ depots.forEach(l=>{const s=l.line==='site'||l.line==='power'?5:l.model==='yard'?12:8.4;blob(l.pos.x,l.pos.z,s*1.55,'#c9c3a4',.95);blob(l.pos.x,l.pos.z,s*1.2,'#c4beae',.9)});
+ [[[0,-6],[29,-10],[61,-10]],[[0,-16],[29,-25],[29,-10]],[[45,-10],[45,-41]],[[0,-8],[-17,-14],[-34,-14]],[[0,-18],[-17,-30],[-34,-30]],[[-17,-14],[-17,-30],[-26,-45]]].forEach(p=>{path(p,2.6,'#b9ae90');path(p,1.7,'#a39c8b')});
+ /* ลานหินใต้ทางยกระดับ */
+ const rails=[[[0,10],[0,-186]],[[0,0],[-39.2,0]],[[-48,0],[-85,0]]];
+ rails.forEach(p=>path(p,8.6,'#a3ad7d'));rails.forEach(p=>path(p,7.2,'#989286'));
+ LOCATIONS.filter(l=>l.type==='station'&&l.id!=='RN01').forEach(l=>{const v=l.line==='light',a=v?8:5.6,b=v?5.6:8;c.fillStyle='#a19b8f';c.fillRect(px(l.pos.x-a),pz(l.pos.z-b),2*a*kx,2*b*kz)});
+ const stone=['#6f6a60','#b7b1a4','#857f74','#c6c0b3','#5f5b53'];
+ for(let i=0;i<15000;i++){const n=i%10<7,t=rnd(),o=(rnd()-.5)*7.4,x=n?o:-85*t,z=n?mix(10,-186,t):o;if(Math.abs(x-riverX(z))<riverW(z)+1)continue;c.fillStyle=stone[i%5];c.globalAlpha=.75;const r=.6+rnd()*1.5;c.fillRect(px(x),pz(z),r*1.2,r)}
+ c.globalAlpha=1;
+ /* ขอบภาพกลืนกับสีหญ้ารอบนอก */
+ const edge=(x,y,w,h,a,b,d,e)=>{const g=c.createLinearGradient(a,b,d,e);g.addColorStop(0,BASE);g.addColorStop(1,BASE+'00');c.fillStyle=g;c.fillRect(x,y,w,h)},E=70,CW=cv.width,CH=cv.height;
+ edge(0,0,E,CH,0,0,E,0);edge(CW-E,0,E,CH,CW,0,CW-E,0);edge(0,0,CW,E,0,0,0,E);edge(0,CH-E,CW,E,0,CH,0,CH-E);
+ const tex=new THREE.CanvasTexture(cv);tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ /* ตาข่ายพื้น: ละเอียดใกล้ราง หยาบด้านนอก */
+ const axis=(lo,a,b,hi,step,far)=>{const r=[];for(let v=lo;v<a;v+=far)r.push(v);for(let v=a;v<b;v+=step(v))r.push(v);for(let v=b;v<=hi;v+=far)r.push(v);return r};
+ const xs=axis(-1300,-130,110,1300,v=>v>=-76&&v<-26?1:3,45),zs=axis(-1300,-260,120,1200,()=>3,45),pos=[],uv=[],col=[],idx=[];
+ zs.forEach(z=>xs.forEach(x=>{
+  const h=height(x,z),n=noise(x*2.3,z*2.1),k=Math.min(Math.max(h/16,0),1),v=mix(1,.8+.3*n,sm(50,120,calm(x,z)))-.12*k;
+  pos.push(x,h,z);uv.push((x-X0)/(X1-X0),1-(z-Z0)/(Z1-Z0));col.push(v*(1-.1*k),v,v*(1-.12*k));
+ }));
+ for(let j=0;j<zs.length-1;j++)for(let i=0;i<xs.length-1;i++){const a=j*xs.length+i,b=a+1,d=a+xs.length;idx.push(a,d,b,b,d,d+1)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
+ const land=new THREE.MeshLambertMaterial({map:tex,vertexColors:true}),mesh=new THREE.Mesh(g,land);mesh.receiveShadow=true;scene.add(mesh);
+ /* ผิวน้ำ */
+ const wc=document.createElement('canvas');wc.width=wc.height=128;const w=wc.getContext('2d');w.fillStyle='#5aa7c4';w.fillRect(0,0,128,128);
+ for(let i=0;i<70;i++){const y=rnd()*128,x=rnd()*128,l=8+rnd()*26;w.strokeStyle=i%3?'rgba(255,255,255,.20)':'rgba(28,92,122,.22)';w.lineWidth=1.4;[0,-128].forEach(o=>{w.beginPath();w.moveTo(x+o,y);w.quadraticCurveTo(x+o+l/2,y-3,x+o+l,y);w.stroke()})}
+ const wt=new THREE.CanvasTexture(wc);wt.wrapS=wt.wrapT=THREE.RepeatWrapping;
+ const wp=[],wu=[],wi=[];let n=0;for(let z=-1300;z<=1200;z+=z>=-260&&z<120?4:20){const x=riverX(z),h=riverW(z)+1.8;wp.push(x-h,-.42,z,x+h,-.42,z);wu.push(0,z/9,h/4.5,z/9);if(n)wi.push(n-2,n,n-1,n-1,n,n+1);n+=2}
+ const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(wp,3));wg.setAttribute('uv',new THREE.Float32BufferAttribute(wu,2));wg.setIndex(wi);wg.computeVertexNormals();
+ const water=new THREE.MeshPhongMaterial({map:wt,shininess:70,specular:0x557788,side:THREE.DoubleSide});const wm=new THREE.Mesh(wg,water);wm.receiveShadow=true;scene.add(wm);
+ /* จุดที่ห้ามวางต้นไม้: ราง อาคาร แม่น้ำ และแนวสายตาของกล้องแต่ละสถานี */
+ const spurs=[[0,-6,29,-10],[0,-16,29,-25],[29,-10,29,-25],[29,-10,61,-10],[45,-10,45,-41],[0,-8,-17,-14],[0,-18,-17,-30],[-17,-14,-17,-30],[-17,-14,-34,-14],[-17,-30,-34,-30],[-17,-30,-26,-45]];
+ const clear=(x,z,pad)=>{
+  if(lineDist(x,z)<4.6+pad||Math.abs(x-riverX(z))<riverW(z)+2.4+pad||spurs.some(s=>seg(x,z,...s)<2+pad))return false;
+  return LOCATIONS.every(l=>{
+   const dx=x-l.pos.x,dz=z-l.pos.z;
+   if(l.id==='RN01')return!(Math.abs(dx)<15&&dz>-11&&dz<25)&&!(dx>0&&dz>0&&Math.hypot(dx,dz)<34);
+   if(l.type==='depot'){const r=l.line==='site'||l.line==='power'?5.6:l.model==='yard'?12.5:8.6;return Math.hypot(dx,dz)>r+pad&&!(dx>0&&dz>0&&Math.hypot(dx,dz)<r+5)}
+   if(l.id==='RW03'||l.id==='RW04')return!(Math.abs(dx)<9.5&&dz>-4&&dz<11)&&!(dz>0&&dz<30&&Math.abs(dx+dz*.3)<10);
+   const u=l.line==='light'?dz:dx,v=l.line==='light'?dx:dz;return!(Math.abs(u)<6.4&&Math.abs(v)<7)&&!(u>0&&u<27&&Math.abs(v-u*.39)<6.8);
+  });
+ };
+ const spots=[],put=(x,z,s)=>{if(clear(x,z,s*.45)&&!spots.some(p=>p.near&&Math.hypot(p.x-x,p.z-z)<(p.s+s)*.55))spots.push({x,z,s,near:true})};
+ const cluster=(x,z,n,spread)=>{for(let i=0;i<n;i++){const a=rnd()*6.283,r=Math.sqrt(rnd())*spread;put(x+Math.cos(a)*r,z+Math.sin(a)*r,1.1+rnd()*1.1)}};
+ const dens=few?.55:1;
+ for(let z=8;z>-192;z-=4.5)[-1,1].forEach(s=>{cluster(s*(7.5+rnd()*3),z+rnd()*3,Math.ceil(4*dens),3);if(rnd()<.75)cluster(s*(14+rnd()*9),z+rnd()*4,Math.ceil(6*dens),4.5)});
+ for(let x=-10;x>-92;x-=4.5)[-1,1].forEach(s=>{cluster(x+rnd()*3,s*(7.5+rnd()*3),Math.ceil(4*dens),3);if(rnd()<.75)cluster(x+rnd()*4,s*(15+rnd()*10),Math.ceil(6*dens),4.5)});
+ for(let z=70;z>-230;z-=8)[-1,1].forEach(s=>{if(rnd()<.8)cluster(riverX(z)+s*(riverW(z)+6+rnd()*3),z,Math.ceil(4*dens),3)});
+ for(let i=0;i<60*dens;i++)cluster(mix(-125,105,rnd()),mix(-240,75,rnd()),7,6);
+ for(let i=0,m=few?380:900;i<m;i++){const x=mix(-330,310,rnd()),z=mix(-430,290,rnd());if(calm(x,z)>62&&noise(x*1.7,z*1.6)>.46&&Math.abs(x-riverX(z))>riverW(z)+6)spots.push({x,z,s:2+rnd()*2.6})}
+ /* ต้นไม้ 2 แบบ: พุ่มกลมและทรงสูง ใช้ InstancedMesh จึงวาดได้เร็ว */
+ const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),UP=new THREE.Vector3(0,1,0),V=new THREE.Vector3(),S=new THREE.Vector3(),C=new THREE.Color();
+ const inst=(geo,mat,list,fn,shadow)=>{const m=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((p,i)=>{fn(p);m.setMatrixAt(i,M);if(p.c)m.setColorAt(i,C.set(p.c))});m.castShadow=shadow;m.frustumCulled=false;scene.add(m);return m};
+ const leaf=new THREE.MeshLambertMaterial({color:'#ffffff',flatShading:true}),bark=new THREE.MeshLambertMaterial({color:'#7b5b3f'}),rock=new THREE.MeshLambertMaterial({color:'#ffffff',flatShading:true});
+ const G=['#4f8f45','#5fa04e','#3f7d40','#72ad57','#4a8a52'],round=[],tall=[];
+ spots.forEach(p=>{p.y=height(p.x,p.z);p.a=rnd()*6.283;p.c=G[Math.floor(rnd()*5)];(rnd()<.7?round:tall).push(p)});
+ const at=(p,y,sx,sy)=>{Q.setFromAxisAngle(UP,p.a);M.compose(V.set(p.x,p.y+y*p.s,p.z),Q,S.set(sx*p.s,sy*p.s,sx*p.s))};
+ inst(new THREE.CylinderGeometry(.07,.11,1,5),bark,spots,p=>at(p,.4,1,.9),false);
+ inst(new THREE.IcosahedronGeometry(.62,1),leaf,round,p=>at(p,1.15,1,.92),true);
+ inst(new THREE.IcosahedronGeometry(.42,0),leaf,round,p=>{at(p,1.5,1,1);M.elements[12]+=Math.cos(p.a)*.32*p.s;M.elements[14]+=Math.sin(p.a)*.32*p.s},false);
+ inst(new THREE.ConeGeometry(.52,1.25,7),leaf,tall,p=>at(p,1.05,1,1),true);
+ inst(new THREE.ConeGeometry(.38,.95,7),leaf,tall,p=>at(p,1.65,1,1),false);
+ /* ก้อนหินบนลานใต้ทางยกระดับ */
+ const rocks=[];for(let i=0;i<(few?160:340);i++){const north=i%10<7,o=(rnd()<.5?-1:1)*(1.7+rnd()*1.7),t=rnd(),x=north?o:-85*t,z=north?mix(-8,-186,t):o;
+  if(Math.abs(x-riverX(z))<riverW(z)+1||LOCATIONS.some(l=>l.type==='station'&&Math.hypot(x-l.pos.x,z-l.pos.z)<7.5)||spurs.some(s=>seg(x,z,...s)<1))continue;
+  rocks.push({x,z,s:.12+rnd()*.26,a:rnd()*6.283,c:['#9b958a','#b9b3a6','#86817a','#c9c3b6'][i%4]})}
+ inst(new THREE.DodecahedronGeometry(1,0),rock,rocks,p=>{Q.setFromAxisAngle(UP,p.a);M.compose(V.set(p.x,p.s*.3-.06,p.z),Q,S.set(p.s*1.25,p.s*.8,p.s))},true);
+ const tint=n=>{land.color.set(n?'#4a5f73':'#ffffff');water.color.set(n?'#4a6d8c':'#ffffff');leaf.color.set(n?'#54707a':'#ffffff');rock.color.set(n?'#66758a':'#ffffff');bark.color.set(n?'#3a3a44':'#7b5b3f')};
+ return{tint,flow:t=>{wt.offset.y=(t*.05)%1},trees:spots.length,height};
+})();
 
         function buildViaduct(x1, z1, x2, z2, colorHex, yLevel = 1.6) {
             const dx = x2 - x1;
@@ -482,10 +591,15 @@ const grid=new THREE.GridHelper(480,60,0xffffff,0xffffff);grid.position.set(-10,
         buildGroundTrack(0, -6, 29, -10);
         buildGroundTrack(0, -16, 29, -25);
         buildGroundTrack(29, -10, 29, -25);
+        buildGroundTrack(29, -10, 61, -10);
+        buildGroundTrack(45, -10, 45, -41);
         // LD Depot spur lines
         buildGroundTrack(0, -8, -17, -14);
         buildGroundTrack(0, -18, -17, -30);
         buildGroundTrack(-17, -14, -17, -30);
+        buildGroundTrack(-17, -14, -34, -14);
+        buildGroundTrack(-17, -30, -34, -30);
+        buildGroundTrack(-17, -30, -26, -45);
 
         // ============================================================
         // 4. BUILD 3D STATIONS & DEPOT BUILDINGS
@@ -897,13 +1011,59 @@ function buildPower(loc) {
             locationGroups[loc.id] = group;
         }
 
-        // Build all 17 locations
+        /* อาคารเพิ่มเติมในศูนย์ซ่อมและข้างแนวราง (รูปทรงและตำแหน่งโดยประมาณ) */
+        function buildSite(loc) {
+            const group = new THREE.Group(); group.position.set(loc.pos.x, 0, loc.pos.z);
+            const add = (geo, color, x, y, z, o = {}) => { const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.55, ...o })); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; group.add(m); return m; };
+            const box = (w, h, d, color, x, y, z, o) => add(new THREE.BoxGeometry(w, h, d), color, x, y, z, o), cyl = (r, h, color, x, y, z, o) => add(new THREE.CylinderGeometry(r, r, h, 14), color, x, y, z, o);
+            const ld = loc.line === 'ld-depot', wall = ld ? '#1e3a8a' : '#334155', roof = ld ? '#60a5fa' : loc.line === 'site' ? loc.color : '#ea580c', rail = z => box(14.4, 0.1, 0.14, '#64748b', 0, 0.26, z, { metalness: 0.6 });
+            const small = loc.model === 'guard' || loc.model === 'hut' || loc.model === 'at', yard = loc.model === 'yard';
+            const [W, D] = small ? [6.4, 6] : yard ? [18, 10.5] : [11.5, 9.2];
+            box(W, 0.2, D, '#b7c3d1', 0, 0.1, 0); box(W + 0.2, 0.08, D + 0.2, loc.color, 0, 0.04, 0);
+            let top = 5.8;
+            if (loc.model === 'wash') {
+                [-2.2, 1.4].forEach(z => box(9.0, 2.9, 0.3, wall, 0, 1.65, z)); box(9.4, 0.35, 4.6, roof, 0, 3.25, -0.4);
+                [-0.95, 0.15].forEach(z => box(11.4, 0.1, 0.14, '#64748b', 0, 0.26, z, { metalness: 0.6 }));
+                [-3.9, 3.9].forEach(x => [-1.65, 0.85].forEach(z => cyl(0.36, 2.5, '#38bdf8', x, 1.5, z)));
+                box(8.0, 2.4, 2.1, '#cbd5e1', 0, 1.4, 2.5); box(8.3, 0.25, 2.3, roof, 0, 2.7, 2.5);
+                [-3.8, -1.8].forEach(z => cyl(0.6, 1.7, '#94a3b8', 4.9, 1.05, z, { metalness: 0.5, roughness: 0.3 }));
+            } else if (loc.model === 'sig') {
+                box(7.4, 3.4, 5.0, '#dbe2ea', -0.6, 1.9, 0); box(7.7, 0.35, 5.3, roof, -0.6, 3.75, 0);
+                [-2.51, 2.51].forEach(z => [-3.4, -2.0, -0.6, 0.8, 2.2].forEach(x => box(0.95, 0.75, 0.06, '#35505c', x, 1.05, z)));
+                cyl(0.09, 3.6, '#64748b', 2.1, 5.7, -1.2, { metalness: 0.5 }); [5.6, 6.5, 7.2].forEach(y => box(1.1, 0.06, 0.06, '#64748b', 2.1, y, -1.2));
+                [-1.2, 1.2].forEach(z => box(1.1, 1.3, 1.2, '#94a3b8', 4.4, 0.85, z)); top = 8;
+            } else if (loc.model === 'wheel') {
+                // โรงกลึงล้อ: โรงทรงยาว รางลอดใต้อาคาร และชุดล้อโชว์ด้านข้าง
+                box(8.4, 2.6, 5.0, wall, -0.6, 1.5, 0); box(8.8, 0.4, 5.4, roof, -0.6, 2.95, 0); [-0.7, 0.7].forEach(z => box(11.4, 0.1, 0.14, '#64748b', 0, 0.26, z, { metalness: 0.6 }));
+                [-0.7, 0.7].forEach(z => { const w = cyl(0.62, 0.16, '#94a3b8', 4.7, 0.92, z, { metalness: 0.7, roughness: 0.3 }); w.rotation.x = Math.PI / 2; }); box(0.16, 0.16, 1.5, '#64748b', 4.7, 0.92, 0); top = 5;
+            } else if (loc.model === 'office') {
+                box(8.6, 3.6, 4.6, '#e2e8f0', 0, 2.0, 0); box(8.9, 0.3, 4.9, roof, 0, 3.95, 0);
+                [-2.31, 2.31].forEach(z => [-3.4, -1.7, 0, 1.7, 3.4].forEach(x => box(1.1, 0.8, 0.06, '#35505c', x, 1.0, z))); top = 5.6;
+            } else if (yard) {
+                [-3.2, -1.2, 0.8, 2.8].forEach(z => { [-0.35, 0.35].forEach(o => box(16, 0.1, 0.12, '#64748b', 0, 0.26, z + o, { metalness: 0.6 })); });
+                [[-3.5, -3.2], [2.5, -1.2], [-1.5, 0.8]].forEach(([x, z]) => { box(7.2, 1.3, 1.25, '#f1f5f9', x, 1.05, z); box(7.25, 0.22, 1.28, ld ? '#2563eb' : '#dc2626', x, 0.95, z); });
+                for (let x = -9; x <= 9; x += 1.5) [-5.25, 5.25].forEach(z => box(0.1, 1.3, 0.1, '#64748b', x, 0.75, z));
+                [0.7, 1.3].forEach(y => { [-5.25, 5.25].forEach(z => box(18, 0.05, 0.05, '#94a3b8', 0, y, z)); [-9, 9].forEach(x => box(0.05, 0.05, 10.5, '#94a3b8', x, y, 0)); }); top = 4;
+            } else {
+                const guard = loc.model === 'guard'; box(4.4, 2.3, 3.2, '#e2e8f0', -0.5, 1.35, 0); box(4.8, 0.3, 3.6, roof, -0.5, 2.65, 0);
+                if (guard) { box(0.2, 1.1, 0.2, '#475569', 2.6, 0.75, 2.2); box(0.12, 0.12, 5, '#dc2626', 2.6, 1.25, -0.2); }
+                else if (loc.model === 'at') [-1.2, 1.2].forEach(z => { box(0.9, 1.3, 1.1, '#64748b', 2.5, 0.85, z); [-0.25, 0.25].forEach(o => cyl(0.09, 0.7, '#a16207', 2.5, 1.85, z + o)); });
+                else { cyl(0.07, 3.2, '#64748b', 1.2, 4.2, -1); box(0.8, 1.1, 0.7, '#94a3b8', 2.5, 0.75, 0.9); }
+                top = 4.4;
+            }
+            const hit = new THREE.Mesh(new THREE.BoxGeometry(W, small || yard ? 3 : 4.6, D), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = small || yard ? 1.5 : 2.3; hit.userData = { id: loc.id }; group.add(hit); interactiveMeshes.push(hit);
+            const ring = createHighlightRing(small ? 4.4 : yard ? 10.4 : 6.8, loc.color); group.add(ring); highlightRings[loc.id] = ring;
+            group.userData = { id: loc.id, labelY: top }; scene.add(group); locationGroups[loc.id] = group;
+        }
+
+        // Build all locations
         LOCATIONS.forEach(loc => {
             if (loc.id === 'RN01') buildCentralHub(loc);
             else if (loc.id === 'RW03') buildBamru(loc);
             else if (loc.id === 'RW04') buildTalingChan(loc);
             else if (loc.type === 'station') buildStation(loc);
             else if (loc.line === 'power') buildPower(loc);
+            else if (loc.model) buildSite(loc);
             else buildDepot(loc);
         });
 
@@ -916,6 +1076,21 @@ function buildPower(loc) {
             RN09: ['สถานีหลักหก', 'Lak Hok Station'], RN10: ['สถานีรังสิต', 'Rangsit Station'],
             RW02: ['สถานีบางซ่อน', 'Bang Son Station'], RW04: ['สถานีตลิ่งชัน', 'Taling Chan Station'],
             BSS: ['อาคาร BSS', 'BSS Building'], MEA: ['อาคาร MEA', 'MEA Building'],
+            'CT-WP': ["CT Depot", "Train Washing Plant"],
+            'CT-SIG': ["CT Depot", "Signalling/Comms. Building"],
+            'CT-WR': ["CT Depot", "Wheel Reprofiling"],
+            'CT-TOC': ["CT Depot", "Train Operators and Cleaning"],
+            'CT-GH': ["CT Depot", "Guard House"],
+            'CT-YD': ["CT Depot", "Stabling Yard & Fence"],
+            'LD-WP': ["LD Depot", "Train Washing Plant"],
+            'LD-WL': ["LD Depot", "Under Floor Wheel Lathe"],
+            'LD-YD': ["LD Depot", "Yard & Fence"],
+            'SSEH-1': ["อาคาร SSEH-1", "Bang Sue"],
+            'SSEH-2': ["อาคาร SSEH-2", "Don Mueang"],
+            'AT-N1': ["อาคาร AT No.1", "North Line"],
+            'AT-N2': ["อาคาร AT No.2", "North Line"],
+            'AT-W1': ["อาคาร AT No.1", "West Line"],
+            'AT-W2': ["อาคาร AT No.2", "West Line"],
             'CT-MW': ['CT Depot', 'Main Workshop'], 'CT-INF': ['CT Depot', 'Infrastructure'],
             'LD-DM': ['LD Depot', 'Daily Maintenance'], 'LD-PC': ['LD Depot', 'Passenger Coach']
         };
@@ -927,6 +1102,21 @@ function buildPower(loc) {
                 RN01: [[9.0, 1.9, 6.42, 2.75, -0.6, Q], [9.0, 1.9, -6.42, 2.75, 6, -Q], [9.0, 1.9, 0, 3.0, 17.78, 0]],
                 RW04: [[4.4, 1.3, -2.9, 4.12, 6.0, 0]],
                 BSS: [[3.2, 1.25, -0.8, 1.8, 2.25, 0], [3.2, 1.25, -0.8, 1.8, -2.25, 2 * Q]], MEA: [[3.2, 1.25, -0.8, 1.8, 2.25, 0], [3.2, 1.25, -0.8, 1.8, -2.25, 2 * Q]],
+                'CT-WP': [[5.0, 1.5, 0, 1.5, 3.6, 0], [5.0, 1.5, 0, 1.5, -2.41, 2 * Q]],
+                'CT-SIG': [[5.0, 1.5, -0.6, 2.55, 2.56, 0], [5.0, 1.5, -0.6, 2.55, -2.56, 2 * Q]],
+                'CT-WR': [[5.2, 1.6, -0.6, 1.5, 2.55, 0], [5.2, 1.6, -0.6, 1.5, -2.55, 2 * Q]],
+                'CT-TOC': [[5.4, 1.5, 0, 2.75, 2.36, 0], [5.4, 1.5, 0, 2.75, -2.36, 2 * Q]],
+                'CT-GH': [[3.6, 1.2, -0.5, 1.5, 1.65, 0], [3.6, 1.2, -0.5, 1.5, -1.65, 2 * Q]],
+                'CT-YD': [[6, 1.5, -5, 1.1, 5.35, 0], [6, 1.5, -5, 1.1, -5.35, 2 * Q]],
+                'LD-WP': [[5.0, 1.5, 0, 1.5, 3.6, 0], [5.0, 1.5, 0, 1.5, -2.41, 2 * Q]],
+                'LD-WL': [[5.2, 1.6, -0.6, 1.5, 2.55, 0], [5.2, 1.6, -0.6, 1.5, -2.55, 2 * Q]],
+                'LD-YD': [[6, 1.5, -5, 1.1, 5.35, 0], [6, 1.5, -5, 1.1, -5.35, 2 * Q]],
+                'SSEH-1': [[3.6, 1.2, -0.5, 1.5, 1.65, 0], [3.6, 1.2, -0.5, 1.5, -1.65, 2 * Q]],
+                'SSEH-2': [[3.6, 1.2, -0.5, 1.5, 1.65, 0], [3.6, 1.2, -0.5, 1.5, -1.65, 2 * Q]],
+                'AT-N1': [[3.6, 1.2, -0.5, 1.5, 1.65, 0], [3.6, 1.2, -0.5, 1.5, -1.65, 2 * Q]],
+                'AT-N2': [[3.6, 1.2, -0.5, 1.5, 1.65, 0], [3.6, 1.2, -0.5, 1.5, -1.65, 2 * Q]],
+                'AT-W1': [[3.6, 1.2, -0.5, 1.5, 1.65, 0], [3.6, 1.2, -0.5, 1.5, -1.65, 2 * Q]],
+                'AT-W2': [[3.6, 1.2, -0.5, 1.5, 1.65, 0], [3.6, 1.2, -0.5, 1.5, -1.65, 2 * Q]],
                 'CT-MW': [[5.6, 1.9, 0, 1.75, 3.15, 0], [5.6, 1.9, 0, 1.75, -3.15, 2 * Q]],
                 'CT-INF': [[4.6, 1.6, -1.4, 1.45, 2.65, 0], [4.6, 1.6, -1.4, 1.45, -2.65, 2 * Q]],
                 'LD-DM': [[5.4, 1.7, 0, 1.35, 2.55, 0], [5.4, 1.7, 0, 1.35, -2.55, 2 * Q]],
@@ -1027,7 +1217,7 @@ function render(){
    btn('ก่อนหน้า',()=>{stopTour();select(ids[i-1])},'',i===0);
    btn('ถัดไป',()=>{stopTour();select(ids[i+1])},'',i===ids.length-1);
    btn('ซูมใกล้',()=>{stopTour();focus(l,.6)},'go');
-   m.append(acts,systemsBlock(keyOf(l)));row.append(m);
+   m.append(acts,systemsBlock(keyOf(l)));if(isAdmin()){const add=el('button','act','+ เพิ่มอุปกรณ์ที่นี่');add.style.marginTop='8px';add.onclick=()=>{stopTour();deviceForm(null,{station:keyOf(l)},()=>dlg.close())};m.append(add)}row.append(m);
   }
   list.append(row);
  });
@@ -1085,8 +1275,8 @@ function stopTour(){}
 $('overview').onclick=()=>{stopTour();$('search').value='';clearSel();frame(LOCATIONS.map(l=>l.id))};
 $('night').onclick=e=>{
  const n=document.body.classList.toggle('night');e.currentTarget.setAttribute('aria-pressed',n);
- const bg=n?'#101a2e':'#cdd8e5';scene.background.set(bg);scene.fog.color.set(bg);groundMat.color.set(n?'#16223b':'#b4c2d3');
- grid.material.opacity=n?.08:.7;hemi.intensity=n?.6:.7;sun.intensity=n?.45:.6;
+ const bg=n?'#101a2e':'#cfe4ee';scene.background.set(bg);scene.fog.color.set(bg);terrain.tint(n);
+ hemi.intensity=n?.6:.7;sun.intensity=n?.45:.6;
 };
 $('tagsBtn').onclick=e=>{showTags=!showTags;e.currentTarget.setAttribute('aria-pressed',showTags)};
 $('search').oninput=()=>{stopTour();render()};
@@ -1137,7 +1327,7 @@ function animate(){
   camera.position.lerpVectors(fly.p0,fly.p1,e);controls.target.lerpVectors(fly.g0,fly.g1,e);if(p>=1)fly=null;
  }
  darkTrain1.position.z=-((t*10)%180);darkTrain2.position.z=-180+((t*10)%180);
- lightTrain1.position.x=-((t*8.5)%81);
+ lightTrain1.position.x=-((t*8.5)%81);terrain.flow(t);
  if(sel)highlightRings[sel].scale.setScalar(1+Math.sin(t*4.5)*.05);
  controls.update();camera.updateMatrixWorld();renderer.render(scene,camera);updateTags();
 }
@@ -1149,7 +1339,9 @@ const ses={getItem:k=>{try{return sessionStorage.getItem(k)}catch(e){return null
 const sb=LIVE?supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'rl-auth',storage:ses}}):null;
 let myName='',myEmail='',redraw=null;
 let EQ=[],FAULTS=[],role=LIVE?null:'superadmin',openF=new Map();
-const stationKey=l=>l.line==='power'?l.id:l.type==='depot'?(l.id.startsWith('CT')?'CT Depot':'LD Depot'):null;
+/* ชื่อสถานี/อาคารในรายการอุปกรณ์ ของแต่ละอาคารบนแผนผัง */
+const OWN_AREA={"CT-MW": "CT Main Workshop", "CT-INF": "CT Infrastructure Workshop", "CT-WP": "CT Train Washing Plant", "CT-SIG": "CT Signalling/Comms. Building", "CT-WR": "CT Wheel Reprofiling", "CT-TOC": "CT Train Operators and Cleaning", "CT-GH": "CT Guard House", "CT-YD": "CT Depot", "LD-DM": "LD Daily Maintenance", "LD-PC": "LD Passenger Coach", "LD-WP": "LD Train Washing Plant", "LD-WL": "LD Under Floor Wheel Lathe", "LD-YD": "LD Depot", "SSEH-1": "SSEH-1 บางซื่อ", "SSEH-2": "SSEH-2 ดอนเมือง", "AT-N1": "AT No.1 North", "AT-N2": "AT No.2 North", "AT-W1": "AT No.1 West", "AT-W2": "AT No.2 West"};
+const stationKey=l=>l.line==='power'?l.id:l.type==='depot'?OWN_AREA[l.id]:null;
 const keyOf=l=>stationKey(l)||EQ_STATION[l.id];
 const EQ_STATION=Object.fromEntries(['N01 บางซื่อ','N02 จตุจักร','N03 วัดเสมียนนารี','N04 บางเขน','N05 ทุ่งสองห้อง','N06 หลักสี่','N07 การเคหะ','N08 ดอนเมือง','N09 หลักหก','N10 รังสิต','W02 บางซ่อน','W03 บางบำหรุ','W04 ตลิ่งชัน'].map(s=>[(s[0]==='N'?'RN':'RW')+s.slice(1,3),s]));
 const isSuper=()=>role==='superadmin',isAdmin=()=>isSuper()||role==='admin',canEdit=()=>isAdmin()||role==='technician';
@@ -1191,7 +1383,7 @@ function openSystem(key,sys){
  stopTour();show(`${key} · ${sys}`);
  const q=el('input');q.type='search';q.placeholder='ค้นหารหัส ชื่อ หรือตำแหน่ง';
  const only=el('input');only.type='checkbox';const lab=el('label','chk');lab.append(only,' แสดงเฉพาะที่เสีย');
- const bar=el('div','bar'),list=el('div','rows');bar.append(q,lab);body.append(bar,list);
+ const bar=el('div','bar'),list=el('div','rows');bar.append(q,lab);if(isAdmin())bar.append(btn('+ เพิ่มอุปกรณ์',()=>deviceForm(null,{station:key,system:sys},()=>openSystem(key,sys)),'go'));body.append(bar,list);
  const draw=()=>{
   list.innerHTML='';const t=q.value.trim().toLowerCase();
   const rows=EQ.filter(e=>e.station===key&&e.system===sys&&(!only.checked||openF.has(e.id))&&[e.code,e.name,e.location].join(' ').toLowerCase().includes(t))
@@ -1204,6 +1396,7 @@ function openSystem(key,sys){
    const back=()=>openSystem(key,sys);
    if(past.length)acts.append(btn('ประวัติ',()=>history_(e,back)));
    if(canEdit())acts.append(f?btn(isFault(f)?'บันทึกการซ่อม':'ใส่อุปกรณ์คืน',()=>fixForm(e,f,back),'go'):btn('แจ้งเสีย',()=>faultForm(e,back)));
+   if(isAdmin())acts.append(btn('แก้ไข',()=>deviceForm(e,null,back)));
    r.append(info,acts);list.append(r);
   });
   if(!rows.length)list.append(el('div','empty','ไม่มีรายการตามที่เลือก'));
@@ -1327,7 +1520,7 @@ let range=null,devStation='';
 const devicesOf=r=>devStation?r.devices.filter(d=>d.e.station===devStation):r.devices;
 const monthStart=(offset=0)=>{const d=new Date((bkkDay(Date.now()))*864e5);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+offset,1)/864e5};
 const PRESETS={'เดือนนี้':()=>[monthStart(),bkkDay(Date.now())],'เดือนก่อน':()=>[monthStart(-1),monthStart()-1],'ปีนี้':()=>[dayNum(isoDay(bkkDay(Date.now())).slice(0,4)+'-01-01'),bkkDay(Date.now())]};
-const AREA_ORDER=[...Object.values(EQ_STATION),'CT Depot','LD Depot','BSS','MEA'];
+const AREA_ORDER=[...Object.values(EQ_STATION),...Object.values(OWN_AREA),'BSS','MEA'];
 const areaRank=a=>{const i=AREA_ORDER.indexOf(a);return i<0?999:i};
 
 function analyse(from,to){
@@ -1551,6 +1744,42 @@ async function saveFix(f,patch){
  keepLocal(next);
 }
 
+/* ---------- เพิ่ม/แก้ไขอุปกรณ์ทีละตัว ---------- */
+function deviceForm(e,pre,back){
+ show(e?'แก้ไขอุปกรณ์':'เพิ่มอุปกรณ์');const form=el('form'),msg=el('p','msg'),v=e||pre||{};body.append(form);
+ const st=el('select');st.required=true;[...new Set([...AREA_ORDER,...EQ.map(x=>x.station)])].forEach(a=>{const o=el('option','',a);o.value=a;st.append(o)});
+ if(v.station)st.value=v.station;else{const o=el('option','','เลือกสถานีหรืออาคาร');o.value='';st.prepend(o);st.value=''}
+ field(form,'สถานี / อาคาร',st);
+ const list=(id,vals)=>{const d=el('datalist');d.id=id;vals.forEach(x=>{const o=el('option');o.value=x;d.append(o)});form.append(d);return d},systems=[...new Set(EQ.map(x=>x.system))].sort();
+ const sys=field(form,'ระบบ (เลือกจากรายการ หรือพิมพ์ชื่อระบบใหม่)',input('text',v.system,1));sys.setAttribute('list','dlSys');list('dlSys',systems);
+ const code=field(form,'รหัสอุปกรณ์',input('text',v.code,1)),name=field(form,'ชื่อ/รายละเอียด',input('text',v.name)),loc=field(form,'ตำแหน่งอุปกรณ์',input('text',v.location));
+ name.setAttribute('list','dlName');const names=list('dlName',[]),fill=()=>{names.innerHTML='';[...new Set(EQ.filter(x=>x.system===sys.value.trim()).map(x=>x.name).filter(Boolean))].sort().slice(0,200).forEach(x=>{const o=el('option');o.value=x;names.append(o)})};sys.onchange=fill;fill();
+ const save=el('button','act go','บันทึก'),more=el('button','act','บันทึกแล้วเพิ่มอีก');more.type='submit';form.append(msg,save);if(!e)form.append(more);form.append(btn('ยกเลิก',back));
+ if(e&&isSuper()){const used=FAULTS.some(f=>f.equipment_id===e.id||f.source_equipment_id===e.id),del=btn('ลบอุปกรณ์นี้',()=>removeDevice(e,back,msg));del.disabled=used;form.append(del);if(used)form.append(el('p','hint','ลบไม่ได้ เพราะอุปกรณ์นี้มีประวัติการเสีย'))}
+ form.onsubmit=async ev=>{ev.preventDefault();const again=ev.submitter===more;msg.textContent='';
+  const typed=sys.value.trim(),row={code:code.value.trim(),station:st.value,system:systems.find(x=>x.toLowerCase()===typed.toLowerCase())||typed,name:name.value.trim(),location:loc.value.trim()};
+  if(!row.code||!row.station||!row.system){msg.textContent='กรุณากรอกสถานี ระบบ และรหัสอุปกรณ์';return}
+  const same=EQ.filter(x=>x.id!==(e&&e.id)&&x.station===row.station&&x.system===row.system&&x.code.toLowerCase()===row.code.toLowerCase());
+  if(same.some(x=>(x.location||'').toLowerCase()===row.location.toLowerCase()&&(x.name||'').toLowerCase()===row.name.toLowerCase())){msg.textContent=`มีรหัส ${row.code} ที่ชื่อและตำแหน่งเดียวกันอยู่แล้ว`;return}
+  if(same.length&&!(e&&e.code===row.code&&e.station===row.station&&e.system===row.system)&&!confirm(`มีรหัส ${row.code} ที่ ${row.station} อยู่แล้ว ${same.length} ตัว (ตำแหน่ง: ${same[0].location||'ไม่ระบุ'})\nเป็นคนละตัวใช่ไหม`))return;
+  if(!systems.includes(row.system)&&!confirm(`"${row.system}" เป็นชื่อระบบใหม่ ต้องการสร้างระบบนี้ใช่ไหม`))return;
+  save.disabled=more.disabled=true;
+  try{
+   let out;
+   if(LIVE){const{data,error}=await sb.rpc('sta_save_equipment',{p_id:e?e.id:null,p_code:row.code,p_station:row.station,p_system:row.system,p_name:row.name,p_location:row.location});if(error)throw error;out=Array.isArray(data)?data[0]:data}
+   else out={id:e?e.id:EQ.reduce((m,x)=>Math.max(m,x.id),0)+1,...row};
+   EQ=e?EQ.map(x=>x.id===out.id?out:x):[...EQ.filter(x=>x.id!==out.id),out];if(!LIVE)store.set('sta_equipment',EQ);refresh();
+   again?deviceForm(null,{station:row.station,system:row.system,name:row.name,location:row.location},back):openSystem(row.station,row.system);
+   toast(e?`แก้ไข ${row.code} แล้ว`:`เพิ่ม ${row.code} ที่ ${row.station} แล้ว`);
+  }catch(x){msg.textContent='บันทึกไม่สำเร็จ: '+x.message;save.disabled=more.disabled=false}};
+}
+async function removeDevice(e,back,msg){
+ if(!confirm(`ลบ ${e.code} ที่ ${e.station} ใช่ไหม\nใช้เฉพาะรายการที่เพิ่มผิด ลบแล้วกู้คืนไม่ได้`))return;
+ try{if(LIVE){const{error}=await sb.rpc('sta_delete_equipment',{p_id:e.id});if(error)throw error}
+  EQ=EQ.filter(x=>x.id!==e.id);if(!LIVE)store.set('sta_equipment',EQ);refresh();back();toast(`ลบ ${e.code} แล้ว`);
+ }catch(x){msg.textContent='ลบไม่สำเร็จ: '+x.message}
+}
+
 /* ---------- รายการอุปกรณ์ ---------- */
 const sig=e=>e?[e.code,e.system,e.name||'',e.location||''].join('|'):'';
 async function readEquipment(file){
@@ -1573,7 +1802,7 @@ function equipmentForm(){
  show('รายการอุปกรณ์');
  body.append(btn('กลับ',menu),el('p','',`ขณะนี้มี ${EQ.length.toLocaleString()} รายการ`));
  if(EQ.length)body.append(btn('ดาวน์โหลดรายการปัจจุบัน (Excel)',exportEquipment));
- body.append(el('p','hint','เลือกไฟล์ Excel หรือ CSV ที่มีคอลัมน์ รหัสอุปกรณ์, สถานี, ระบบ, ชื่อ/รายละเอียด, ตำแหน่งอุปกรณ์ ไฟล์ใหม่จะแทนที่รายการทั้งชุด ถ้าแค่แก้บางรายการ ให้ดาวน์โหลดรายการปัจจุบันไปแก้ โดยไม่ลบคอลัมน์ id'));
+ body.append(el('p','hint','เลือกไฟล์ Excel หรือ CSV ที่มีคอลัมน์ รหัสอุปกรณ์, สถานี, ระบบ, ชื่อ/รายละเอียด, ตำแหน่งอุปกรณ์ ไฟล์ใหม่จะแทนที่รายการทั้งชุด รวมถึงอุปกรณ์ที่เพิ่มเองในหน้าเว็บ ถ้าแค่แก้บางรายการ ให้ดาวน์โหลดรายการปัจจุบันไปแก้ โดยไม่ลบคอลัมน์ id'));
  const f=el('input'),msg=el('p','msg'),box=el('div');f.type='file';f.accept='.xlsx,.csv';f.setAttribute('aria-label','ไฟล์รายการอุปกรณ์');body.append(f,msg,box);
  f.onchange=async()=>{
   msg.textContent='';box.innerHTML='';if(!f.files[0])return;
@@ -1649,12 +1878,12 @@ function menu(){
  if(LIVE){
   const p=el('p','',(myName||myEmail)+' ');p.append(el('span','pill',ROLES[role]));body.append(p);
   if(PORTAL)body.append(btn('หน้าหลัก',()=>location.href=PORTAL));
-  if(isSuper())body.append(btn('ผู้ใช้งานและสิทธิ์',usersForm),btn('รายการอุปกรณ์',equipmentForm));
+  if(isSuper())body.append(btn('ผู้ใช้งานและสิทธิ์',usersForm),btn('รายการอุปกรณ์',equipmentForm));if(isAdmin())body.append(btn('เพิ่มอุปกรณ์',()=>deviceForm(null,null,menu)));
   body.append(btn('เปลี่ยนรหัสผ่าน',()=>passwordForm()),btn('ออกจากระบบ',()=>signOut()));return;
  }
  body.append(el('p','','โหมดทดลอง ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น'));
  const r=roleSelect(role);r.onchange=()=>{role=r.value;menu();refresh();toast('ทดลองใช้ในบทบาท '+ROLES[role])};const f=el('label','f');f.append(el('span','','ทดลองเป็นผู้ใช้ระดับ'),r);body.append(f);
- if(isSuper())body.append(btn('รายการอุปกรณ์',equipmentForm));
+ if(isSuper())body.append(btn('รายการอุปกรณ์',equipmentForm));if(isAdmin())body.append(btn('เพิ่มอุปกรณ์',()=>deviceForm(null,null,menu)));
  body.append(btn('ใช้ข้อมูลสมมติ',()=>{if(EQ.length&&!store.get('sta_sample')&&!confirm('ข้อมูลที่โหลดไว้ในเครื่องนี้จะถูกแทนที่ ต้องการทำต่อหรือไม่'))return;loadSample();dlg.close();toast('โหลดข้อมูลสมมติแล้ว')}));
 }
 $('account').onclick=menu;
