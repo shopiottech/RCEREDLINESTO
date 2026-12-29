@@ -127,7 +127,7 @@
     .sec-head { display: flex; align-items: baseline; gap: 10px; margin: 0 0 14px; }
     .sec-head h3 { margin: 0; font-size: 16px; font-weight: 600; }
     .sec-head .en { font-size: 13.5px; }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; }
 
     .sys {
       position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
@@ -159,6 +159,7 @@
     .badge i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
     .go { font-weight: 600; color: var(--red); font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
     .go .en { color: inherit; opacity: .75; font-weight: 500; }
+    .sys-ft { flex-wrap: wrap; } .badge, .go { white-space: nowrap; }
     a.sys:hover .go svg { transform: translateX(3px); }
     .go svg { transition: transform .18s; }
     .lock-note { font-size: 12.5px; color: var(--muted); text-align: right; }
@@ -239,6 +240,7 @@
         <div class="sys-list">
           <div class="sys-chip"><i></i>คลังอะไหล่ · Spare Parts</div>
           <div class="sys-chip"><i></i>ความพร้อม TCS · TCS Readiness</div>
+          <div class="sys-chip"><i></i>ความพร้อมสถานี · Station Readiness</div>
         </div>
       </div>
       <div class="brand-foot">สำหรับเจ้าหน้าที่ที่ได้รับอนุญาตเท่านั้น · Authorized personnel only</div>
@@ -390,6 +392,14 @@
         dEn: 'Train-borne communication faults, repairs and monthly availability for 25 trains.',
         roles: { superadmin: ['Super Admin', 'สิทธิ์สูงสุด'], admin: ['ผู้ดูแลระบบ', 'Administrator'], tech: ['ช่าง', 'Technician'], viewer: ['ดูอย่างเดียว', 'Viewer'] },
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="14" height="10" rx="3"/><path d="M5 14h14"/><circle cx="9" cy="17" r=".6" fill="currentColor"/><circle cx="15" cy="17" r=".6" fill="currentColor"/><path d="M8 22l1.5-3M16 22l-1.5-3"/><path d="M9.5 5.2a4 4 0 0 1 5 0"/><path d="M7.4 3a7 7 0 0 1 9.2 0"/></svg>'
+      },
+      {
+        id: 'sta', href: 'readiness.html', code: 'STATION · Readiness',
+        th: 'ระบบรายงานความพร้อมอุปกรณ์สถานี', en: 'Station Equipment Readiness',
+        dTh: 'แผนผัง 3 มิติ 13 สถานีและศูนย์ซ่อม บันทึกอุปกรณ์เสีย/ซ่อม และแดชบอร์ดความพร้อม',
+        dEn: '3D line map with faults, repairs and availability for stations and depots.',
+        roles: { superadmin: ['Super Admin', 'สิทธิ์สูงสุด'], admin: ['ผู้ดูแลระบบ', 'Administrator'], technician: ['ช่าง', 'Technician'], viewer: ['ดูอย่างเดียว', 'Viewer'] },
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9c3-4 15-4 18 0"/><path d="M5 9v10M19 9v10M10 9v10M14 9v10"/><path d="M3 19h18"/><path d="M5 14h14"/></svg>'
       }
     ];
 
@@ -466,6 +476,13 @@
     }
 
     async function loadAccess(user) {
+      const out = await loadAccessMain(user);
+      // ระบบความพร้อมสถานี (sta_setup.sql) — ถ้ายังไม่ได้ติดตั้ง การ์ดจะขึ้นว่าไม่มีสิทธิ์
+      const s = await sb.from('sta_profiles').select('role,is_active,display_name,email').eq('user_id', user.id).maybeSingle();
+      if (s.data) out.sta = { role: s.data.role, active: s.data.is_active, name: s.data.display_name || s.data.email };
+      return out;
+    }
+    async function loadAccessMain(user) {
       // วิธีหลัก: ฟังก์ชัน portal_access() ใน tcs_setup.sql
       const { data, error } = await sb.rpc('portal_access');
       if (!error && data) return data;
@@ -482,7 +499,7 @@
       try { access = await loadAccess(user); }
       catch (e) { show('login'); msg($('loginMsg'), 'เชื่อมต่อฐานข้อมูลไม่สำเร็จ: ' + e.message, 'error'); return; }
       me = user;
-      const name = (access.inv && access.inv.name) || (access.tcs && access.tcs.name) || (access.email || '').split('@')[0];
+      const name = (access.inv && access.inv.name) || (access.tcs && access.tcs.name) || (access.sta && access.sta.name) || (access.email || '').split('@')[0];
       $('uName').textContent = name; $('uEmail').textContent = access.email || user.email || '';
       $('hello').textContent = 'สวัสดี คุณ' + name;
       $('idleInfo').innerHTML = `ออกจากระบบอัตโนมัติเมื่อไม่ใช้งาน ${IDLE_MIN} นาที<span>Auto sign-out after ${IDLE_MIN} minutes idle</span>`;
@@ -496,7 +513,7 @@
       else if (!anyOk) msg($('homeMsg'), 'บัญชีนี้ยังไม่ได้รับสิทธิ์ใช้งานระบบใด กรุณาติดต่อผู้ดูแลระบบ · Your account has no system access yet. Please contact an administrator.', 'warn');
       else msg($('homeMsg'), '');
       show('home');
-      loadStats();
+      loadStats(); loadStaStats();
     }
 
     async function doLogout() {
@@ -572,6 +589,15 @@
           }
         } catch (e) {}
       }
+    }
+
+    async function loadStaStats() {
+      if (DEMO_MODE || !(access.sta && access.sta.active)) return;
+      try {
+        const eq = await sb.from('sta_equipment').select('id', { count: 'exact', head: true });
+        const op = await sb.from('sta_faults').select('id', { count: 'exact', head: true }).is('fixed_at', null);
+        if (!eq.error && !op.error && eq.count) setStat('sta', [[(eq.count - op.count).toLocaleString('th-TH') + ' / ' + eq.count.toLocaleString('th-TH'), 'อุปกรณ์พร้อมใช้งานขณะนี้', 'Ready now'], [String(op.count), 'งานค้าง', 'Open faults']]);
+      } catch (e) {}
     }
 
     // ---------- เปลี่ยนรหัสผ่าน ----------

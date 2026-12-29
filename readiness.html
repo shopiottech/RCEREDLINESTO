@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ความพร้อมอุปกรณ์สถานี สายสีแดง</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--paper:#eaf0f6;--card:#ffffff;--ink:#14213d;--sub:#56647d;--hair:#dbe2ea;--red:#b3132b}
+body.night{--paper:#101a2e;--card:#182440;--ink:#eef3fb;--sub:#a5b3cc;--hair:#2c3b5c}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;background:var(--paper);color:var(--ink);font:15px/1.55 Anuphan,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+#scene,#labels{position:fixed;inset:0}
+#scene canvas{display:block;touch-action:none}
+#labels{pointer-events:none;overflow:hidden;z-index:1}
+.tag{position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap;display:flex;align-items:center;gap:6px;padding:2px 10px 2px 4px;border-radius:99px;background:var(--card);box-shadow:0 3px 10px #0b122033;font-size:13px;font-weight:500}
+.tag b{background:var(--c);color:#fff;border-radius:99px;padding:0 7px;font-size:11px;font-weight:700}
+.tag.mini{padding:2px}.tag.mini span{display:none}
+.tag.on{background:var(--ink);color:var(--card);z-index:3;font-size:15px}
+#panel{position:fixed;z-index:4;top:16px;left:16px;bottom:16px;width:360px;display:flex;flex-direction:column;background:var(--card);border-radius:22px;box-shadow:0 18px 50px #0b122030;overflow:hidden}
+.head{padding:18px 18px 12px;border-bottom:1px solid var(--hair)}
+h1{margin:0;font-size:22px;line-height:1.3;font-weight:700;text-wrap:balance}
+.head p{margin:2px 0 12px;color:var(--sub);font-size:13px}
+#search{width:100%;padding:9px 14px;border-radius:12px;border:1px solid var(--hair);background:var(--paper)}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+#tabs button{padding:6px 2px;border-radius:10px;font-size:13px;font-weight:600;border-bottom:4px solid var(--c);background:var(--paper)}
+#tabs button[aria-pressed=true]{background:var(--c);color:#fff}
+#list{flex:1;overflow:auto;padding:8px 10px 14px;min-height:0;overscroll-behavior:contain}
+.stop{position:relative}
+.stop::before{content:'';position:absolute;left:17px;top:0;bottom:0;width:6px;background:var(--line)}
+.stop.first::before{top:22px}.stop.last::before{bottom:calc(100% - 22px)}
+.stop>button{position:relative;width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:9px 8px 9px 10px;border-radius:12px}
+.stop>button:hover{background:var(--paper)}
+.dot{width:20px;height:20px;flex:none;border-radius:50%;background:var(--card);border:5px solid var(--c)}
+.depot .dot{border-radius:5px}
+.nm{flex:1;font-weight:500}.cd{font-size:12px;font-weight:700;color:var(--sub)}
+.stop.on>button .dot{background:var(--c);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 28%,transparent)}
+.stop.on .nm{font-weight:700;font-size:16px}
+.more{margin:0 4px 8px 44px;font-size:14px}
+.more p{margin:2px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips span{background:var(--paper);border-radius:8px;padding:1px 9px;font-size:12.5px}
+.acts{display:flex;gap:6px}
+.acts button{padding:6px 12px;border-radius:10px;background:var(--paper);font-weight:600;font-size:13px}
+.acts button.go{background:var(--ink);color:var(--card)}
+.acts button:disabled{opacity:.35;cursor:default}
+.empty{padding:30px 16px;text-align:center;color:var(--sub)}
+#tools{position:fixed;z-index:4;top:16px;right:16px;display:flex;gap:4px;padding:5px;background:var(--card);border-radius:16px;box-shadow:0 10px 30px #0b122026}
+#tools button{padding:7px 13px;border-radius:11px;font-size:13.5px;font-weight:600;white-space:nowrap}
+#tools button:hover{background:var(--paper)}
+#tour{background:var(--red)!important;color:#fff}
+#tools button[aria-pressed=true]:not(#tour){background:var(--paper)}
+@media (max-width:760px){
+ #panel{top:auto;left:0;right:0;bottom:0;width:auto;height:46dvh;border-radius:22px 22px 0 0}
+ .head{padding:10px 14px}.head h1{font-size:17px}.head p{display:none}
+ #search{margin-top:8px;padding:6px 12px;font-size:16px}#tabs{margin-top:8px}
+ #tools{top:8px;left:8px;right:8px;justify-content:space-between}
+ #tools button{padding:7px 8px;font-size:12.5px}
+}
+#sum{margin:0 0 10px!important;font-weight:700;color:var(--ink)!important;font-size:14px!important}
+@media (max-width:760px){.head #sum{display:block;margin:0!important}#tagsBtn{display:none}}
+.bd{font-size:11.5px;font-weight:700;border-radius:99px;padding:0 8px;white-space:nowrap}
+.bd.ok{background:#dcf5e4;color:#11703a}.bd.bad{background:#c4122f;color:#fff}.bd.none{background:var(--paper);color:var(--sub)}
+.tag.fault{box-shadow:0 0 0 3px #e11d48}
+.sys{display:flex;flex-direction:column;gap:4px;margin:0 0 10px}
+.sys button{display:grid;grid-template-columns:1fr auto 62px 58px;gap:8px;text-align:left;padding:6px 10px;border-radius:10px;background:var(--paper);font-size:13px;border-left:5px solid #22a35a}
+.sys button.bad{border-left-color:#c4122f}.sys i{font-style:normal;font-weight:700;color:#11854a;text-align:right}.sys .bad i{color:#e11d48}
+dialog{width:min(860px,calc(100vw - 20px));max-height:88dvh;padding:0;border:0;border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 30px 80px #0006}
+dialog::backdrop{background:#0b122088}
+.dh{position:sticky;top:0;background:var(--card);display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--hair);z-index:1}
+.dh h2{margin:0;font-size:18px}#dlgBody{padding:14px 18px}
+.act{padding:6px 12px;border-radius:10px;background:var(--paper);font-weight:600;font-size:13px;margin:0 6px 6px 0}
+.act.go{background:var(--ink);color:var(--card)}
+dialog input:not([type=checkbox]),dialog select{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--hair);border-radius:10px;padding:7px 10px;max-width:100%}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}.bar input[type=search]{flex:1;min-width:180px}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;padding:9px 0;border-bottom:1px solid var(--hair);font-size:14px}
+.row.down b{color:#e11d48}.row small{color:var(--sub)}
+.f{display:block;margin-bottom:10px}.f span{display:block;font-size:13px;color:var(--sub)}.f input,.f select{width:100%}
+.msg{color:#e11d48;min-height:1.2em}
+.tw{overflow-x:auto}table{border-collapse:collapse;font-size:13px;width:100%}th,td{text-align:left;padding:4px 10px 4px 0;border-bottom:1px solid var(--hair);white-space:nowrap}
+</style>
+<style>
+#dash{position:fixed;inset:0;z-index:10;overflow:auto;background:#f3f5f8;color:#14213d;padding:0 0 40px}
+#dash[hidden]{display:none}
+.db-bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 20px;background:#fff;border-bottom:1px solid #dbe2ea}
+.db-bar input{font:inherit;border:1px solid #dbe2ea;border-radius:9px;padding:4px 8px}
+.db-bar button,.db-off button{padding:6px 12px;border-radius:9px;background:#eaf0f6;font-weight:600;font-size:13px}
+.db-bar button.go{background:#14213d;color:#fff}.db-bar .sp{flex:1}
+.db-bar button.back{background:#b4132b;color:#fff;font-size:16px;font-weight:700;padding:10px 20px;margin-right:10px;box-shadow:0 2px 8px rgba(180,19,43,.35)}.db-bar button.back:hover{background:#8f0f22}.db-bar button.back:focus-visible{outline:3px solid #14213d;outline-offset:2px}
+.db-page{max-width:1100px;margin:0 auto;padding:18px 20px}
+.db-page h2{margin:0;font-size:23px}.db-page h3{margin:0 0 8px;font-size:16px}
+.db-sub{color:#56647d;margin:2px 0 14px;font-size:13px}
+.db-sec{background:#fff;border:1px solid #dbe2ea;border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.db-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.db-kpi div{background:#fff;border:1px solid #dbe2ea;border-radius:12px;padding:10px 14px}
+.db-kpi b{display:block;font-size:28px;line-height:1.25}.db-kpi span{font-size:13px;color:#56647d}
+.db-sec ul{margin:0;padding-left:20px}
+.db-row{display:grid;grid-template-columns:180px 1fr 190px;gap:10px;align-items:center;font-size:13px;padding:3px 0}
+.db-track{height:12px;background:#eef1f5;border-radius:4px;overflow:hidden}.db-track i{display:block;height:100%;background:#2a78d6;border-radius:0 4px 4px 0}
+.db-row em{font-style:normal;color:#56647d;text-align:right}
+.db-sec .tw{overflow-x:auto}.db-sec td,.db-sec th{white-space:normal;vertical-align:top}
+.heat td,.heat th{text-align:center;border:2px solid #fff;padding:3px 5px}.heat th:first-child,.heat td:first-child{text-align:left;white-space:nowrap}
+.db-sec svg{width:100%;height:auto;display:block}
+.db-sign{display:none}
+@media (max-width:640px){.db-row{grid-template-columns:110px 1fr;}.db-row em{grid-column:2}}
+@media print{
+ @page{size:A4 landscape;margin:10mm}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body.dash-open{height:auto!important;overflow:visible!important;display:block;background:#fff}
+ body.dash-open>:not(#dash){display:none!important}
+ body.dash-open #dash{position:static;overflow:visible;background:#fff;padding:0}
+ .db-bar,.db-off,.db-screen{display:none!important}
+ .db-page{max-width:none;padding:0}
+ .db-sec,.db-kpi div{break-inside:avoid}.db-sec.long{break-inside:auto}
+ .db-sec tr{break-inside:avoid}.db-sec .tw{overflow:visible}
+ #dash table{font-size:10.5px}#dash th,#dash td{white-space:normal;padding:2px 4px}
+ .db-sign{display:flex;justify-content:space-around;margin-top:36px;text-align:center;break-inside:avoid}
+}
+</style>
+<style>.db-sec select{font:inherit;color:inherit;background:#fff;border:1px solid #dbe2ea;border-radius:9px;padding:5px 10px;margin:0 0 8px;max-width:100%}@media print{.db-sec select{display:none}}</style>
+<style>@media (max-width:760px){#tools{flex-wrap:wrap;left:8px;right:8px;max-width:none}#tools #report{flex:1 0 100%}}.chips2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.chips2 span{border-radius:10px;padding:5px 10px;font-size:13px;font-weight:600;background:#dcf5e4;color:#11703a}.chips2 span.fix{background:#e3eefb;color:#1d5aa6}.chips2 span.no{background:#c4122f;color:#fff}
+.hint{font-size:13px;color:var(--sub);margin:-4px 0 10px}.row .acts{align-items:flex-start;flex-wrap:wrap}.row>div:first-child{flex:1 1 300px}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:0 9px;background:var(--ink);color:var(--card)}
+.urow{display:grid;grid-template-columns:1fr 150px auto auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--hair);font-size:14px}.urow small{color:var(--sub);display:block}
+@media (max-width:640px){.urow{grid-template-columns:1fr 1fr}}.sample{background:#fff4d6;color:#7a4b00;border-radius:10px;padding:6px 12px;font-size:13px;margin:0 0 12px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:#14213d;color:#fff;border-radius:12px;padding:10px 18px;font-weight:600;font-size:14px;box-shadow:0 10px 30px #0006;max-width:calc(100vw - 30px)}#toast[hidden]{display:none}
+.db-bar input[type=month]{min-width:130px}</style></head>
+<body>
+<div id="scene"></div>
+<div id="labels"></div>
+<nav id="panel" aria-label="รายการสถานีและศูนย์ซ่อมบำรุง">
+ <div class="head">
+  <h1>รถไฟฟ้าสายสีแดง</h1>
+  <p id="sum"></p>
+  <input id="search" type="search" placeholder="ค้นหาชื่อสถานี รหัส" aria-label="ค้นหา">
+  <div id="tabs"></div>
+ </div>
+ <div id="list"></div>
+</nav>
+<div id="tools">
+ <button id="report">แดชบอร์ดรายงานความพร้อมอุปกรณ์</button>
+ <button id="logBtn">บันทึกเหตุเสีย</button>
+ <button id="overview">ภาพรวม</button>
+ 
+ <button id="night" aria-pressed="false">กลางคืน</button>
+ <button id="tagsBtn" aria-pressed="true">ป้ายชื่อ</button>
+ <button id="account">เมนู</button>
+</div>
+<div id="dash" hidden></div>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg" aria-labelledby="dlgTitle"><div class="dh"><h2 id="dlgTitle"></h2><button class="act" id="dlgClose">ปิด</button></div><div id="dlgBody"></div></dialog>
+<script>
+/* ใส่ค่าจาก Supabase > Project Settings > API (ใช้ anon / publishable key เท่านั้น ห้ามใส่ service_role)
+   ถ้าใช้คู่กับหน้าหลัก (index.html) ให้ใส่ค่าใน config.js ที่เดียว ไม่ต้องใส่ตรงนี้
+   เว้นว่างไว้ = โหมดทดลอง */
+const APP_CFG=window.APP_CONFIG||{};
+const SUPABASE_URL=APP_CFG.SUPABASE_URL||'';
+const SUPABASE_KEY=APP_CFG.SUPABASE_ANON_KEY||'';
+const PORTAL=window.APP_CONFIG?'index.html':'';   /* มี config.js = ใช้ Login ร่วมที่หน้าหลัก */
+const IDLE_MIN=APP_CFG.IDLE_TIMEOUT_MIN||30,MAX_HOURS=APP_CFG.MAX_SESSION_HOURS||12;
+const AUTO_SAMPLE=false;   /* true = หน้าตัวอย่าง โหลดข้อมูลสมมติให้เอง */
+        const LOCATIONS = [
+            // --- Dark Red Line (RN01 - RN10) extending North (-Z) ---
+            {
+                id: 'RN01',
+                code: 'RN01 / RW01',
+                name: 'สถานีกลางกรุงเทพอภิวัฒน์',
+                type: 'station',
+                line: 'hub',
+                categoryLabel: 'ศูนย์กลางร่วม (สายสีแดงเข้ม & อ่อน)',
+                statusLabel: 'เปิดให้บริการ',
+                color: '#B91C1C',
+                accent: '#FACC15',
+                pos: { x: 0, z: 0 },
+                zoomDist: 34
+            },
+            {
+                id: 'RN02',
+                code: 'RN02',
+                name: 'สถานีจตุจักร',
+                type: 'station',
+                line: 'dark',
+                categoryLabel: 'สายสีแดงเข้ม (ธานีรัถยา)',
+                statusLabel: 'เปิดให้บริการ',
+                color: '#B91C1C',
+                pos: { x: 0, z: -20 },
+                zoomDist: 16
+            },
+            {
+                id: 'RN03',
+                code: 'RN03',
+                name: 'สถานีวัดเสมียนนารี',
+                type: 'station',
+                line: 'dark',
+                categoryLabel: 'สายสีแดงเข้ม (ธานีรัถยา)',
+                statusLabel: 'เปิดให้บริการ',
+                color: '#B91C1C',
+                pos: { x: 0, z: -40 },
+                zoomDist: 16
+            },
+            {
+                id: 'RN04',
+                code: 'RN04',
+                name: 'สถานีบางเขน',
+                type: 'station',
+                line: 'dark',
+                categoryLabel: 'สายสีแดงเข้ม (ธานีรัถยา)',
+                statusLabel: 'เปิดให้บริการ',
+                color: '#B91C1C',
+                pos: { x: 0, z: -60 },
+                zoomDist: 16
+            },
+            {
+                id: 'RN05',
+                code: 'RN05',
+                name: 'สถานีทุ่งสองห้อง',
+                type: 'station',
+                line: 'dark',
+                categoryLabel: 'สายสีแดงเข้ม (ธานีรัถยา)',
+                statusLabel: 'เปิดให้บริการ',
+                color: '#B91C1C',
+                pos: { x: 0, z: -80 },
+                zoomDist: 16
+            },
+            {
+                id: 'RN06',
+                code: 'RN06',
+                name: 'สถานีหลักสี่',
+                type: 'station',
+                line: 'dark',
+                categoryLabel: 'สายสีแดงเข้ม (ธานีรัถยา)',
+                statusLabel: 'เปิดให้บริการ',
+                color: '#B91C1C',
+                pos: { x: 0, z: -100 },
+                zoomDist: 16
+            },
+            {
+                id: 'RN07',
+                code: 'RN07',
+                name: 'สถานีการเคหะ',
+                type: 'station',
+                line: 'dark',
+                categoryLabel: 'สายสีแดงเข้ม (ธานีรัถยา)',
+                statusLabel: 'เปิดให้บริการ',
+                color: '#B91C1C',
+                pos: { x: 0, z: -120 },
+                zoomDist: 16
+            },
+            {
+                id: 'RN08',
+                code: 'RN08',
+                name: 'สถานีดอนเมือง',
+                type: 'station',
+                line: 'dark',
+                categoryLabel: 'สายสีแดงเข้ม (ธานีรัถยา)',
+                statusLabel: 'เปิดให้บริการ',
+                color: '#B91C1C',
+                pos: { x: 0, z: -140 },
+                zoomDist: 18
+            },
+            {
+                id: 'RN09',
+                code: 'RN09',
+                name: 'สถานีหลักหก',
+                type: 'station',
+                line: 'dark',
+                categoryLabel: 'สายสีแดงเข้ม (ธานีรัถยา)',
+                statusLabel: 'เปิดให้บริการ',
+                color: '#B91C1C',
+                pos: { x: 0, z: -160 },
+                zoomDist: 16
+            },
+            {
+                id: 'RN10',
+                code: 'RN10',
+                name: 'สถานีรังสิต',
+                type: 'station',
+                line: 'dark',
+                categoryLabel: 'สายสีแดงเข้ม (ธานีรัถยา)',
+                statusLabel: 'เปิดให้บริการ',
+                color: '#B91C1C',
+                pos: { x: 0, z: -180 },
+                zoomDist: 18
+            },
+
+            // --- Light Red Line (RW02 - RW04) extending West (-X) from RN01 ---
+            {
+                id: 'RW02',
+                code: 'RW02',
+                name: 'สถานีบางซ่อน',
+                type: 'station',
+                line: 'light',
+                categoryLabel: 'สายสีแดงอ่อน (นครวิถี)',
+                statusLabel: 'เปิดให้บริการ',
+                color: '#E11D48',
+                pos: { x: -27, z: 0 },
+                zoomDist: 16
+            },
+            {
+                id: 'RW03',
+                code: 'RW03',
+                name: 'สถานีบางบำหรุ',
+                type: 'station',
+                line: 'light',
+                categoryLabel: 'สายสีแดงอ่อน (นครวิถี)',
+                statusLabel: 'เปิดให้บริการ',
+                color: '#E11D48',
+                pos: { x: -54, z: 0 },
+                zoomDist: 16
+            },
+            {
+                id: 'RW04',
+                code: 'RW04',
+                name: 'สถานีตลิ่งชัน',
+                type: 'station',
+                line: 'light',
+                categoryLabel: 'สายสีแดงอ่อน (นครวิถี)',
+                statusLabel: 'เปิดให้บริการ',
+                color: '#E11D48',
+                pos: { x: -81, z: 0 },
+                zoomDist: 17
+            },
+
+            // --- Maintenance Depots (4 Zones near Hub/Chatuchak) ---
+            { id: 'BSS', code: 'BSS', name: 'อาคาร BSS', type: 'depot', line: 'power', categoryLabel: 'อาคารระหว่างจตุจักรกับ CT Depot', statusLabel: 'พื้นที่เทคนิค', color: '#0f766e', pos: { x: 14, z: -10 }, zoomDist: 16 },
+            { id: 'MEA', code: 'MEA', name: 'อาคาร MEA', type: 'depot', line: 'power', categoryLabel: 'อาคารระหว่างจตุจักรกับ CT Depot', statusLabel: 'พื้นที่เทคนิค', color: '#7c3aed', pos: { x: 14, z: -22 }, zoomDist: 16 },
+            {
+                id: 'CT-MW',
+                code: 'CT-MW',
+                name: 'CT Depot: Main Workshop',
+                type: 'depot',
+                line: 'ct-depot',
+                categoryLabel: 'ศูนย์ซ่อมบำรุงรถไฟฟ้า (CT Depot)',
+                statusLabel: 'พื้นที่เทคนิค',
+                color: '#EA580C',
+                pos: { x: 29, z: -10 },
+                zoomDist: 18
+            },
+            {
+                id: 'CT-INF',
+                code: 'CT-INF',
+                name: 'CT Depot: Infrastructure',
+                type: 'depot',
+                line: 'ct-depot',
+                categoryLabel: 'ศูนย์ซ่อมบำรุงรถไฟฟ้า (CT Depot)',
+                statusLabel: 'พื้นที่เทคนิค',
+                color: '#F97316',
+                pos: { x: 29, z: -25 },
+                zoomDist: 18
+            },
+            {
+                id: 'LD-DM',
+                code: 'LD-DM',
+                name: 'LD Depot: Daily Maintenance',
+                type: 'depot',
+                line: 'ld-depot',
+                categoryLabel: 'ศูนย์ซ่อมบำรุงรถทางไกล (LD Depot)',
+                statusLabel: 'พื้นที่เทคนิค',
+                color: '#2563EB',
+                pos: { x: -17, z: -14 },
+                zoomDist: 18
+            },
+            {
+                id: 'LD-PC',
+                code: 'LD-PC',
+                name: 'LD Depot: Passenger Coach',
+                type: 'depot',
+                line: 'ld-depot',
+                categoryLabel: 'ศูนย์ซ่อมบำรุงรถทางไกล (LD Depot)',
+                statusLabel: 'พื้นที่เทคนิค',
+                color: '#3B82F6',
+                pos: { x: -17, z: -30 },
+                zoomDist: 18
+            }
+        ];
+
+const $=id=>document.getElementById(id);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color('#cdd8e5');
+scene.fog=new THREE.Fog('#cdd8e5',750,1700);
+const camera=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.5,2400);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+$('scene').appendChild(renderer.domElement);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.maxPolarAngle=Math.PI/2.15;controls.minDistance=10;controls.maxDistance=750;
+const hemi=new THREE.HemisphereLight(0xffffff,0x8fa0b8,.7);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff4e5,.6);sun.position.set(35,110,-50);sun.target.position.set(-20,0,-80);scene.add(sun.target);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-160,right:160,top:160,bottom:-160,near:10,far:450});sun.shadow.bias=-.0005;scene.add(sun);
+const groundMat=new THREE.MeshLambertMaterial({color:'#b4c2d3'});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),groundMat);ground.rotation.x=-Math.PI/2;ground.position.set(-10,-.06,-45);ground.receiveShadow=true;scene.add(ground);
+const grid=new THREE.GridHelper(480,60,0xffffff,0xffffff);grid.position.set(-10,0,-45);grid.material.transparent=true;grid.material.opacity=.7;scene.add(grid);
+
+        function buildViaduct(x1, z1, x2, z2, colorHex, yLevel = 1.6) {
+            const dx = x2 - x1;
+            const dz = z2 - z1;
+            const length = Math.hypot(dx, dz);
+            const angle = Math.atan2(dx, dz);
+            const cx = (x1 + x2) / 2;
+            const cz = (z1 + z2) / 2;
+
+            const group = new THREE.Group();
+            group.position.set(cx, 0, cz);
+            group.rotation.y = angle;
+
+            // Concrete viaduct deck
+            const deckGeo = new THREE.BoxGeometry(2.8, 0.55, length);
+            const deckMat = new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.7 });
+            const deck = new THREE.Mesh(deckGeo, deckMat);
+            deck.position.y = yLevel;
+            deck.castShadow = true;
+            deck.receiveShadow = true;
+            group.add(deck);
+
+            // Colored stripe along both sides
+            const stripeGeo = new THREE.BoxGeometry(2.92, 0.16, length);
+            const stripeMat = new THREE.MeshStandardMaterial({
+                color: colorHex,
+                emissive: colorHex,
+                emissiveIntensity: 0.25,
+                roughness: 0.4
+            });
+            const stripe = new THREE.Mesh(stripeGeo, stripeMat);
+            stripe.position.y = yLevel + 0.05;
+            group.add(stripe);
+
+            // Metallic rails
+            const railGeo = new THREE.BoxGeometry(0.14, 0.12, length);
+            const railMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.8, roughness: 0.2 });
+            [-0.7, -0.35, 0.35, 0.7].forEach(rx => {
+                const rail = new THREE.Mesh(railGeo, railMat);
+                rail.position.set(rx, yLevel + 0.33, 0);
+                group.add(rail);
+            });
+
+            // Support pillars
+            const pillarSpacing = 12;
+            const count = Math.floor(length / pillarSpacing);
+            const pillarGeo = new THREE.CylinderGeometry(0.38, 0.48, yLevel, 10);
+            const pillarMat = new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.8 });
+            for (let i = 1; i < count; i++) {
+                const pz = -length / 2 + i * pillarSpacing;
+                const pillar = new THREE.Mesh(pillarGeo, pillarMat);
+                pillar.position.set(0, yLevel / 2, pz);
+                pillar.castShadow = true;
+                group.add(pillar);
+            }
+
+            scene.add(group);
+        }
+
+        // Main Dark Red Line track (RN01 -> RN10)
+        buildViaduct(0, 2, 0, -183, '#B91C1C', 1.6);
+        // Main Light Red Line track (RN01 -> RW04)
+        buildViaduct(0, 0, -83, 0, '#E11D48', 1.6);
+
+        // Ground-level connector spur tracks into Depots
+        function buildGroundTrack(x1, z1, x2, z2) {
+            const dx = x2 - x1;
+            const dz = z2 - z1;
+            const len = Math.hypot(dx, dz);
+            const angle = Math.atan2(dx, dz);
+            const track = new THREE.Mesh(
+                new THREE.BoxGeometry(0.6, 0.12, len),
+                new THREE.MeshStandardMaterial({ color: '#64748b', metalness: 0.6, roughness: 0.4 })
+            );
+            track.position.set((x1 + x2) / 2, 0.08, (z1 + z2) / 2);
+            track.rotation.y = angle;
+            scene.add(track);
+        }
+        // CT Depot spur lines
+        buildGroundTrack(0, -6, 29, -10);
+        buildGroundTrack(0, -16, 29, -25);
+        buildGroundTrack(29, -10, 29, -25);
+        // LD Depot spur lines
+        buildGroundTrack(0, -8, -17, -14);
+        buildGroundTrack(0, -18, -17, -30);
+        buildGroundTrack(-17, -14, -17, -30);
+
+        // ============================================================
+        // 4. BUILD 3D STATIONS & DEPOT BUILDINGS
+        // ============================================================
+        const interactiveMeshes = []; // For Raycasting
+        const locationGroups = {};    // Map id -> THREE.Group
+        const highlightRings = {};    // Map id -> highlight mesh
+
+        function createHighlightRing(radius, colorHex) {
+            const ringGeo = new THREE.RingGeometry(radius, radius + 0.55, 36);
+            const ringMat = new THREE.MeshBasicMaterial({
+                color: colorHex,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.0
+            });
+            const ring = new THREE.Mesh(ringGeo, ringMat);
+            ring.rotation.x = -Math.PI / 2;
+            ring.position.y = 0.18;
+            return ring;
+        }
+
+        function buildCentralHub(loc) {
+            const group = new THREE.Group();
+            group.position.set(loc.pos.x, 0, loc.pos.z);
+            const W = 6.5, Z0 = -6, Z1 = 18, LEN = Z1 - Z0, MID = (Z0 + Z1) / 2, EAVE = 4.2;
+            const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.25, side: THREE.DoubleSide, ...o });
+            const metal = std('#6f8fb8'), white = std('#eef3f8'), frame = std('#d5dee8');
+            const glass = std('#8fc3df', { roughness: 0.1, metalness: 0.5 });
+            const put = (geo, mat, x, y, z, parent = group) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
+            const box = (w, h, d, mat, x, y, z, parent) => put(new THREE.BoxGeometry(w, h, d), mat, x, y, z, parent);
+            /* แผ่นโค้งตามหน้าตัด top(x) ยืดตามแนวยาว */
+            const vault = (x0, x1, top, thick, depth) => {
+                const pts = [], n = 10;
+                for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; pts.push(new THREE.Vector2(x, top(x))); }
+                for (let i = n; i >= 0; i--) { const x = x0 + (x1 - x0) * i / n; pts.push(new THREE.Vector2(x, top(x) - thick)); }
+                const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth, bevelEnabled: false });
+                g.translate(0, 0, -depth / 2);
+                return g;
+            };
+            const arch = x => EAVE + 0.5 + 2.4 * (1 - (x / W) ** 2);
+
+            box(W * 2 + 1, 0.5, LEN + 1, std('#c3ceda'), 0, 0.25, MID);
+            // ผนังกระจกและเสาแบ่งช่อง
+            box(W * 2 - 0.8, EAVE - 0.4, LEN - 0.8, glass, 0, (EAVE - 0.4) / 2 + 0.5, MID);
+            for (let z = Z0 + 0.4; z <= Z1 - 0.3; z += 1.45) [-1, 1].forEach(s => box(0.16, EAVE - 0.2, 0.16, white, s * (W - 0.34), EAVE / 2 + 0.4, z));
+            [1.9, 3.2].forEach(y => box(W * 2 - 0.65, 0.1, LEN - 0.65, frame, 0, y, MID));
+            // หน้าจั่วกระจกโค้งหัวท้าย
+            const gable = vault(-W + 0.4, W - 0.4, x => arch(x) - 0.3, 0.01, 0.2);
+            const pos = gable.attributes.position;
+            for (let i = 0; i < pos.count; i++) if (pos.getY(i) < arch(pos.getX(i)) - 0.305) pos.setY(i, EAVE);
+            [Z0 + 0.5, Z1 - 0.5].forEach(z => put(gable, glass, 0, 0, z));
+            // หลังคาแถบโค้ง 6 แถบ คั่นด้วยช่องแสงสีขาว
+            const bands = 6, bw = (W * 2 + 0.6) / bands;
+            for (let i = 0; i < bands; i++) {
+                const x0 = -W - 0.3 + i * bw, x1 = x0 + bw - 0.3;
+                const top = x => arch(x) + 0.45 * Math.sin(Math.PI * (x - x0) / (x1 - x0));
+                const ext = i === 0 || i === bands - 1 ? 0 : i === 1 || i === bands - 2 ? 1.2 : 2;
+                put(vault(x0, x1, top, 0.22, LEN + ext), metal, 0, 0, MID);
+                if (i < bands - 1) put(vault(x1, x1 + 0.3, x => arch(x) + 0.05, 0.14, LEN + ext), white, 0, 0, MID);
+            }
+            // โถงทางเข้าหลังคาโค้งด้านทิศตะวันออก
+            const hall = new THREE.Group(); hall.position.set(W, 0, 9); group.add(hall);
+            const hw = 4.2, roofTop = z => 2.9 + 2.2 * Math.sqrt(Math.max(0, 1 - (z / hw) ** 2));
+            const hr = vault(-hw, hw, roofTop, 0.3, 5.6); hr.rotateY(Math.PI / 2);
+            put(hr, white, 2.6, 0, 0, hall);
+            box(4.8, 2.6, hw * 2 - 1, glass, 2.4, 1.8, 0, hall);
+            for (let z = -hw + 0.7; z <= hw - 0.6; z += 1.2) box(0.14, 2.7, 0.14, white, 4.86, 1.85, z, hall);
+            // ป้ายชื่อสถานี
+            const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 128;
+            const tx = new THREE.CanvasTexture(cv);
+            const paint = () => { const c = cv.getContext('2d'); c.fillStyle = '#14213d'; c.fillRect(0, 0, 1024, 128); c.fillStyle = '#fff'; c.font = '700 66px Anuphan, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('สถานีกลางกรุงเทพอภิวัฒน์', 512, 68); tx.needsUpdate = true; };
+            paint(); if (document.fonts) document.fonts.ready.then(paint);
+            const sign = put(new THREE.PlaneGeometry(9.6, 1.2), new THREE.MeshBasicMaterial({ map: tx }), W - 0.2, 3.3, -0.6);
+            sign.rotation.y = Math.PI / 2;
+
+            const hitBox = new THREE.Mesh(new THREE.BoxGeometry(W * 2 + 1, 8.5, LEN), new THREE.MeshBasicMaterial({ visible: false }));
+            hitBox.position.set(0, 4.2, MID); hitBox.userData = { id: loc.id }; group.add(hitBox); interactiveMeshes.push(hitBox);
+            const ring = createHighlightRing(14, '#facc15'); ring.position.z = MID; group.add(ring); highlightRings[loc.id] = ring;
+            group.userData = { id: loc.id, labelY: 9.8 };
+            scene.add(group);
+            locationGroups[loc.id] = group;
+        }
+
+        
+function buildBamru(loc) {
+            const group = new THREE.Group();
+            group.position.set(loc.pos.x, 0, loc.pos.z);
+            const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, side: THREE.DoubleSide, emissive: new THREE.Color(color).multiplyScalar(0.22), ...o, metalness: 0.05 });
+            const panel = std('#c3c8cc'), seam = std('#9aa1a7'), silver = std('#d9dde0', { metalness: 0.5, roughness: 0.35 });
+            const dark = std('#3f474f'), glass = std('#4f6b7d', { metalness: 0.6, roughness: 0.15 }), red = std('#8e2a2c'), white = std('#eef1f3');
+            const put = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; group.add(m); return m; };
+            const box = (w, h, d, mat, x, y, z) => put(new THREE.BoxGeometry(w, h, d), mat, x, y, z);
+            const BACK = 2.0, F = 5.2, D = F - BACK, MZ = (F + BACK) / 2;
+
+            box(14.4, 0.16, 6.6, std('#a9877a', { roughness: 0.9 }), 0.2, 0.08, 4.9);
+            // อาคารปีกซ้าย ผนังแผง หลังคาโค้งตื้น
+            const s = new THREE.Shape(); s.moveTo(-6.6, 0); s.lineTo(-6.6, 3.3); s.quadraticCurveTo(-2.5, 4.35, 1.4, 3.55); s.lineTo(1.4, 0);
+            const wing = new THREE.ExtrudeGeometry(s, { depth: D, bevelEnabled: false }); put(wing, panel, 0, 0, BACK);
+            const curve = new THREE.QuadraticBezierCurve(new THREE.Vector2(-6.6, 3.3), new THREE.Vector2(-2.5, 4.35), new THREE.Vector2(1.4, 3.55));
+            const cap = curve.getPoints(14);
+            for (let i = 0; i < 14; i++) { const a = cap[i], b = cap[i + 1], m = box(a.distanceTo(b) + 0.04, 0.2, D + 0.3, silver, (a.x + b.x) / 2, (a.y + b.y) / 2 + 0.08, MZ); m.rotation.z = Math.atan2(b.y - a.y, b.x - a.x); }
+            [0.9, 1.7, 2.5].forEach(y => box(3.4, 0.03, 0.02, seam, -4.9, y, F + 0.01));
+            for (let x = -6.6; x <= -3.2; x += 0.85) box(0.03, 3.3, 0.02, seam, x, 1.65, F + 0.01);
+            // ช่องระบายอากาศ
+            [-2.7, -1.5, -0.3, 0.7].forEach((x, i) => { const w = 0.8 - i * 0.07; box(w, 0.55, 0.06, seam, x, 3.15, F + 0.02); for (let k = -2; k <= 2; k++) box(w - 0.08, 0.04, 0.05, dark, x, 3.15 + k * 0.1, F + 0.06); });
+            // กันสาดโค้งครึ่งท่อ
+            const awn = put(new THREE.CylinderGeometry(0.42, 0.42, 4.7, 20, 1, false, 0, Math.PI), std('#7d8389', { metalness: 0.5, roughness: 0.35 }), -0.9, 2.3, F);
+            awn.rotation.z = Math.PI / 2;
+            // หน้าต่างกระจกและลูกกรงแดง
+            box(2.3, 1.75, 0.06, glass, -2.1, 1.02, F + 0.02);
+            for (let x = -3.25; x <= -0.9; x += 0.575) box(0.05, 1.8, 0.05, white, x, 1.02, F + 0.07);
+            [0.15, 0.75, 1.35, 1.9].forEach(y => box(2.35, 0.05, 0.05, white, -2.1, y, F + 0.07));
+            box(2.2, 1.75, 0.05, dark, 0.25, 1.02, F + 0.02);
+            for (let y = 0.3; y <= 1.8; y += 0.17) box(2.2, 0.04, 0.05, red, 0.25, y, F + 0.07);
+            [-0.85, -0.12, 0.62, 1.35].forEach(x => box(0.07, 1.8, 0.08, red, x, 1.02, F + 0.08));
+            // โถงกระจกสูง
+            box(5.2, 4.8, D - 0.3, glass, 4.0, 2.4, MZ - 0.15);
+            for (let x = 1.5; x <= 6.6; x += 0.73) box(0.05, 4.8, 0.05, white, x, 2.4, F - 0.27);
+            [1.2, 2.4, 3.6, 4.7].forEach(y => box(5.2, 0.07, 0.05, white, 4.0, y, F - 0.27));
+            // หลังคาใหญ่ยื่นเชิดด้านหน้า
+            const r = new THREE.Shape(); r.moveTo(BACK - 0.2, 4.85); r.lineTo(F + 1.5, 6.15); r.quadraticCurveTo(F + 2.1, 6.45, F + 1.9, 6.9); r.lineTo(BACK - 0.2, 5.6);
+            const roofGeo = new THREE.ExtrudeGeometry(r, { depth: 5.9, bevelEnabled: false });
+            roofGeo.rotateY(-Math.PI / 2); put(roofGeo, silver, 7.0, 0, 0);
+            // เสากลมสีเงิน
+            [2.0, 4.1, 6.3].forEach(x => { put(new THREE.CylinderGeometry(0.34, 0.34, 4.7, 20), silver, x, 2.35, F + 0.35); put(new THREE.CylinderGeometry(0.22, 0.22, 1.2, 16), silver, x, 5.2, F + 0.35); [1.6, 3.2].forEach(y => put(new THREE.CylinderGeometry(0.35, 0.35, 0.04, 20), seam, x, y, F + 0.35)); });
+            // กันสาดจุดรับส่ง
+            box(5.6, 0.24, 2.6, silver, 4.5, 2.95, F + 1.6);
+            for (let x = 2.0; x <= 7.1; x += 0.62) box(0.08, 0.1, 2.5, dark, x, 2.79, F + 1.6);
+            box(5.6, 0.12, 0.12, dark, 4.5, 2.78, F + 2.8);
+            // ป้ายชื่อสถานี
+            const cv = document.createElement('canvas'); cv.width = 768; cv.height = 256;
+            const tx = new THREE.CanvasTexture(cv);
+            const paint = () => { const c = cv.getContext('2d'); c.clearRect(0, 0, 768, 256); c.fillStyle = '#2b3138'; c.textAlign = 'center'; c.font = '700 108px Anuphan, sans-serif'; c.fillText('สถานีบางบำหรุ', 384, 122); c.font = '700 66px Anuphan, sans-serif'; c.fillText('Bang Bamru Station', 384, 215); tx.needsUpdate = true; };
+            paint(); if (document.fonts) document.fonts.ready.then(paint);
+            put(new THREE.PlaneGeometry(3.1, 1.03), new THREE.MeshBasicMaterial({ map: tx, transparent: true }), -4.9, 1.75, F + 0.05).castShadow = false;
+
+            const hitBox = new THREE.Mesh(new THREE.BoxGeometry(14, 7, 6.5), new THREE.MeshBasicMaterial({ visible: false }));
+            hitBox.position.set(0.2, 3.5, 4.8); hitBox.userData = { id: loc.id }; group.add(hitBox); interactiveMeshes.push(hitBox);
+            const ring = createHighlightRing(8, '#f472b6'); ring.position.z = 4.8; group.add(ring); highlightRings[loc.id] = ring;
+            group.userData = { id: loc.id, labelY: 7.6 };
+            scene.add(group);
+            locationGroups[loc.id] = group;
+        }
+
+        
+function buildTalingChan(loc) {
+            const group = new THREE.Group();
+            group.position.set(loc.pos.x, 0, loc.pos.z);
+            const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, side: THREE.DoubleSide, emissive: new THREE.Color(color).multiplyScalar(0.22), ...o, metalness: 0.05 });
+            const panel = std('#c3c8cc'), seam = std('#9aa1a7'), silver = std('#d9dde0', { metalness: 0.5, roughness: 0.35 });
+            const dark = std('#3f474f'), glass = std('#4f6b7d', { metalness: 0.6, roughness: 0.15 }), red = std('#8e2a2c'), white = std('#eef1f3');
+            const put = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; group.add(m); return m; };
+            const box = (w, h, d, mat, x, y, z) => put(new THREE.BoxGeometry(w, h, d), mat, x, y, z);
+            const BACK = 2.0, F = 5.0, D = F - BACK, MZ = (F + BACK) / 2;
+            const siding = std('#d8dcd9'), stain = std('#b3a898'), frameW = std('#f1f3f2'), win = std('#35505c', { roughness: 0.15 });
+            const extrudeX = (shape, len, mat, x1) => { const g = new THREE.ExtrudeGeometry(shape, { depth: len, bevelEnabled: false }); g.rotateY(-Math.PI / 2); return put(g, mat, x1, 0, 0); };
+            box(14.6, 0.16, 6.4, std('#9b8278'), 0.2, 0.08, 4.8);
+
+            // อาคารปีกซ้าย ผนังแนวนอนและหน้าต่างบานใหญ่
+            box(8.0, 2.7, D, siding, -2.8, 1.35, MZ);
+            for (let y = 0.35; y < 2.6; y += 0.3) box(8.0, 0.02, 0.02, seam, -2.8, y, F + 0.01);
+            [-5.6, -3.4, -1.2].forEach(x => {
+                box(1.85, 2.0, 0.06, win, x, 1.2, F + 0.03);
+                [-0.93, -0.31, 0.31, 0.93].forEach(dx => box(0.06, 2.05, 0.06, frameW, x + dx, 1.2, F + 0.08));
+                [0.2, 1.55, 2.2].forEach(y => box(1.92, 0.07, 0.06, frameW, x, y, F + 0.08));
+            });
+            box(0.5, 0.36, 0.22, frameW, -0.02, 0.8, F + 0.12);
+            // กันสาดโค้งยาวและแผงขอบหลังคาสีขาว
+            const eave = new THREE.Shape(); eave.moveTo(F - 0.1, 2.55);
+            eave.quadraticCurveTo(F + 1.25, 2.5, F + 1.45, 3.35); eave.lineTo(F + 1.3, 3.45); eave.lineTo(F - 0.1, 3.45);
+            extrudeX(eave, 8.2, stain, 1.2);
+            box(8.2, 0.55, D + 1.0, frameW, -2.9, 3.7, MZ + 0.4);
+            for (let x = -6.2; x <= 0.8; x += 1.15) box(0.03, 0.55, 0.02, seam, x, 3.7, F + 0.92);
+
+            // โถงกระจกกลางอาคาร
+            box(5.6, 3.9, D - 0.2, siding, 4.0, 1.95, MZ - 0.1);
+            box(2.9, 2.75, 0.06, win, 2.75, 1.45, F + 0.02);
+            for (let x = 1.3; x <= 4.25; x += 0.58) box(0.05, 2.8, 0.06, frameW, x, 1.45, F + 0.07);
+            [0.15, 0.95, 1.85, 2.82].forEach(y => box(2.95, 0.06, 0.06, frameW, 2.75, y, F + 0.07));
+            [4.9, 6.0].forEach(x => { box(0.8, 1.75, 0.06, dark, x, 1.05, F + 0.02); box(0.04, 1.75, 0.05, seam, x, 1.05, F + 0.07); });
+            // หน้าต่างชั้นบนใต้หลังคาใหญ่
+            box(4.4, 1.2, D - 0.5, win, 3.9, 4.5, MZ - 0.25);
+            for (let x = 1.7; x <= 6.2; x += 0.55) box(0.05, 1.2, 0.05, frameW, x, 4.5, F - 0.47);
+            box(4.45, 0.06, 0.05, frameW, 3.9, 4.55, F - 0.47);
+            // หลังคาใหญ่ปลายแหลมเชิดขึ้น
+            const r = new THREE.Shape(); r.moveTo(BACK - 0.2, 5.0); r.quadraticCurveTo(F + 0.6, 5.2, F + 2.3, 6.9); r.lineTo(F + 2.2, 7.15); r.lineTo(BACK - 0.2, 5.75);
+            extrudeX(r, 5.8, silver, 6.9);
+            // กันสาดทางเข้าแบบแผ่นแบนมีโครง
+            box(5.4, 0.3, 2.3, frameW, 4.4, 3.35, F + 1.45);
+            box(5.2, 0.08, 2.1, stain, 4.4, 3.16, F + 1.45);
+            for (let x = 2.0; x <= 6.9; x += 0.7) box(0.09, 0.12, 2.1, dark, x, 3.09, F + 1.45);
+            // บันไดและราวจับ
+            [0, 1, 2].forEach(i => box(2.2, 0.12, 0.3, seam, 5.4, 0.4 - i * 0.12, F + 0.2 + i * 0.3));
+            [4.35, 5.4, 6.45].forEach(x => { box(0.05, 0.05, 1.0, silver, x, 0.95, F + 0.55); [0.1, 0.95].forEach(z => box(0.05, 0.65, 0.05, silver, x, 0.63, F + z)); });
+
+            const hitBox = new THREE.Mesh(new THREE.BoxGeometry(14, 7, 6.5), new THREE.MeshBasicMaterial({ visible: false }));
+            hitBox.position.set(0.2, 3.5, 4.8); hitBox.userData = { id: loc.id }; group.add(hitBox); interactiveMeshes.push(hitBox);
+            const ring = createHighlightRing(8, '#f472b6'); ring.position.z = 4.8; group.add(ring); highlightRings[loc.id] = ring;
+            group.userData = { id: loc.id, labelY: 7.6 };
+            scene.add(group);
+            locationGroups[loc.id] = group;
+        }
+
+        
+function buildStation(loc) {
+            const group = new THREE.Group();
+            group.position.set(loc.pos.x, 0, loc.pos.z);
+            const isLight = loc.line === 'light';
+            if (isLight) group.rotation.y = Math.PI / 2;
+            const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.65, metalness: 0.1, side: THREE.DoubleSide, ...o });
+            const concrete = std('#b9bdb8'), pale = std('#e8eae6'), dark = std('#4b5158'), steel = std('#8b949d', { metalness: 0.5, roughness: 0.35 });
+            const line = std(isLight ? '#e2557a' : '#b3132b');
+            const put = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; group.add(m); return m; };
+            const box = (w, h, d, mat, x, y, z) => put(new THREE.BoxGeometry(w, h, d), mat, x, y, z);
+            /* คานระหว่างสองจุดในระนาบ y-z ที่ด้านข้าง x */
+            const beam = (x, y0, z0, y1, z1, wx, t, mat) => { const m = box(wx, t, Math.hypot(y1 - y0, z1 - z0), mat, x, (y0 + y1) / 2, (z0 + z1) / 2); m.rotation.x = -Math.atan2(y1 - y0, z1 - z0); return m; };
+            const L = 10;
+
+            // เสาคอนกรีตและคานรับ
+            [-3.6, 0, 3.6].forEach(z => { [-1.9, 1.9].forEach(x => box(0.6, 1.2, 0.7, concrete, x, 0.6, z)); box(4.6, 0.25, 0.8, concrete, 0, 1.08, z); });
+            // ชั้นจำหน่ายบัตรและชั้นชานชาลา
+            box(5.0, 0.24, L, concrete, 0, 1.24, 0);
+            [-2.05, 2.05].forEach(x => {
+                box(1.2, 0.2, L, concrete, x, 2.25, 0);
+                box(0.12, 0.42, L, pale, x * 1.27, 2.55, 0);
+                box(0.7, 0.75, L * 0.55, pale, x * 0.95, 1.75, -0.6);
+                for (let z = -2.8; z <= 1.6; z += 0.55) box(0.72, 0.28, 0.22, dark, x * 0.95, 1.85, z);
+                box(0.9, 0.85, 1.1, pale, x * 1.02, 1.8, 3.4);
+                // เสาหลังคาและโครงเหล็กทแยง
+                for (let z = -4.5; z <= 4.5; z += 1.5) box(0.12, 2.15, 0.12, steel, x * 1.17, 3.4, z);
+                for (let z = -4.5; z < 4.4; z += 1.5) { beam(x * 1.17, 3.85, z, 4.42, z + 0.75, 0.07, 0.07, steel); beam(x * 1.17, 4.42, z + 0.75, 3.85, z + 1.5, 0.07, 0.07, steel); }
+                box(0.1, 0.1, L, steel, x * 1.17, 3.85, 0);
+            });
+            // หลังคายาวโค้งตื้น
+            const arc = v => 4.5 + 0.55 * (1 - (v / 3) ** 2), pts = [];
+            for (let i = 0; i <= 14; i++) { const v = -3 + i * 6 / 14; pts.push(new THREE.Vector2(v, arc(v))); }
+            for (let i = 14; i >= 0; i--) { const v = -3 + i * 6 / 14; pts.push(new THREE.Vector2(v, arc(v) - 0.16)); }
+            const roofGeo = new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth: L + 0.8, bevelEnabled: false });
+            roofGeo.translate(0, 0, -(L + 0.8) / 2);
+            put(roofGeo, std('#8f989e', { metalness: 0.45, roughness: 0.4 }), 0, 0, 0);
+            [-3, 3].forEach(x => box(0.14, 0.2, L + 0.8, line, x, 4.42, 0));
+
+            // บันไดซิกแซก ราวบันได และช่องบันไดเลื่อน ทั้งสองด้าน
+            [-1, 1].forEach(s => {
+                const x = s * 2.95;
+                const flight = (y0, z0, y1, z1) => { beam(x, y0, z0, y1, z1, 0.65, 0.14, steel); beam(x + s * 0.32, y0 + 0.36, z0, y1 + 0.36, z1, 0.05, 0.07, dark); };
+                const landing = (y, z) => { box(0.7, 0.12, 0.6, concrete, x, y, z); box(0.1, y, 0.1, steel, x, y / 2, z); };
+                flight(0.1, 4.6 * s, 0.7, 2.9 * s); landing(0.7, 2.7 * s); flight(0.7, 2.5 * s, 1.3, 0.9 * s); landing(1.3, 0.6 * s);
+                flight(1.35, 0.4 * s, 2.3, -1.6 * s); box(0.7, 0.12, 0.7, concrete, x, 2.3, -1.9 * s);
+                beam(s * 2.8, 1.35, -4.6 * s, 2.55, -2.4 * s, 0.5, 0.55, pale);
+            });
+            // เสาไฟเหนือรางด้านนอกสถานี
+            [-4.9, 4.9].forEach(z => [-3.3, 3.3].forEach(x => { box(0.12, 3.4, 0.12, steel, x, 1.7, z); box(0.8, 0.08, 0.08, steel, x * 0.89, 3.3, z); }));
+
+            const hitBox = new THREE.Mesh(new THREE.BoxGeometry(6.8, 5.2, L + 0.8), new THREE.MeshBasicMaterial({ visible: false }));
+            hitBox.position.y = 2.6; hitBox.userData = { id: loc.id }; group.add(hitBox); interactiveMeshes.push(hitBox);
+            const ring = createHighlightRing(6.2, isLight ? '#f472b6' : '#ef4444'); group.add(ring); highlightRings[loc.id] = ring;
+            group.userData = { id: loc.id, labelY: 5.9 };
+            scene.add(group);
+            locationGroups[loc.id] = group;
+        }
+
+        
+function buildPower(loc) {
+            const group = new THREE.Group();
+            group.position.set(loc.pos.x, 0, loc.pos.z);
+            const add = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: c, roughness: 0.55 })); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; group.add(m); return m; };
+            add(6, 0.2, 6, '#b7c3d1', 0, 0.1, 0);
+            add(3.6, 2.6, 4.4, '#e2e8f0', -0.8, 1.5, 0);
+            add(3.9, 0.4, 4.7, loc.color, -0.8, 3.0, 0);
+            [-1.4, 0, 1.4].forEach(z => { add(0.9, 1.1, 0.8, '#64748b', 2.0, 0.75, z); add(0.18, 0.7, 0.18, loc.color, 2.0, 1.65, z); });
+            const hit = new THREE.Mesh(new THREE.BoxGeometry(6, 4.4, 6), new THREE.MeshBasicMaterial({ visible: false }));
+            hit.position.y = 2.2; hit.userData = { id: loc.id }; group.add(hit); interactiveMeshes.push(hit);
+            const ring = createHighlightRing(4.2, loc.color); group.add(ring); highlightRings[loc.id] = ring;
+            group.userData = { id: loc.id, labelY: 4.6 };
+            scene.add(group); locationGroups[loc.id] = group;
+        }
+
+        function buildDepot(loc) {
+            const group = new THREE.Group();
+            group.position.set(loc.pos.x, 0, loc.pos.z);
+
+            const isCT = loc.line === 'ct-depot';
+            const wallColor = isCT ? '#334155' : '#1e3a8a';
+            const roofColor = isCT ? '#ea580c' : '#60a5fa';
+            const ringColor = isCT ? '#f97316' : '#3b82f6';
+
+            // Concrete yard apron
+            const apron = new THREE.Mesh(
+                new THREE.BoxGeometry(11.5, 0.2, 9.2),
+                new THREE.MeshStandardMaterial({ color: '#b7c3d1', roughness: 0.9 })
+            );
+            apron.position.y = 0.1;
+            apron.receiveShadow = true;
+            group.add(apron);
+
+            // Industrial perimeter outline
+            const border = new THREE.Mesh(
+                new THREE.BoxGeometry(11.7, 0.08, 9.4),
+                new THREE.MeshStandardMaterial({ color: ringColor, emissive: ringColor, emissiveIntensity: 0.15 })
+            );
+            border.position.y = 0.04;
+            group.add(border);
+
+            if (loc.id === 'CT-MW') {
+                // Main Workshop: Gable-roof large industrial hall
+                const hall = new THREE.Mesh(
+                    new THREE.BoxGeometry(8.6, 3.2, 6.2),
+                    new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.65 })
+                );
+                hall.position.y = 1.7;
+                hall.castShadow = true;
+                hall.receiveShadow = true;
+                group.add(hall);
+
+                // หลังคาจั่ว
+                const tri = new THREE.Shape([new THREE.Vector2(-3.4,0), new THREE.Vector2(3.4,0), new THREE.Vector2(0,1.7)]);
+                const roofGeo = new THREE.ExtrudeGeometry(tri, { depth: 9.2, bevelEnabled: false });
+                roofGeo.translate(0, 0, -4.6);
+                roofGeo.rotateY(Math.PI / 2);
+                const roof = new THREE.Mesh(roofGeo, new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.45, metalness: 0.2 }));
+                roof.position.y = 3.3;
+                roof.castShadow = true;
+                group.add(roof);
+            } else if (loc.id === 'CT-INF') {
+                // Infrastructure: Twin technical buildings + yard tanks
+                const mainBldg = new THREE.Mesh(
+                    new THREE.BoxGeometry(5.6, 2.5, 5.2),
+                    new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.6 })
+                );
+                mainBldg.position.set(-1.4, 1.35, 0);
+                mainBldg.castShadow = true;
+                group.add(mainBldg);
+
+                const topCap = new THREE.Mesh(
+                    new THREE.BoxGeometry(5.9, 0.35, 5.5),
+                    new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.4 })
+                );
+                topCap.position.set(-1.4, 2.75, 0);
+                group.add(topCap);
+
+                // Storage silos / technical units
+                for (let i = 0; i < 2; i++) {
+                    const unit = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.9, 0.9, 2.4, 12),
+                        new THREE.MeshStandardMaterial({ color: '#94a3b8', metalness: 0.5, roughness: 0.3 })
+                    );
+                    unit.position.set(3.2, 1.3, -1.3 + i * 2.6);
+                    unit.castShadow = true;
+                    group.add(unit);
+                }
+            } else if (loc.id === 'LD-DM') {
+                // Daily Maintenance: Long sleek shed with parallel bay stripes
+                const shed = new THREE.Mesh(
+                    new THREE.BoxGeometry(9.4, 2.4, 5.0),
+                    new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.55 })
+                );
+                shed.position.y = 1.3;
+                shed.castShadow = true;
+                group.add(shed);
+
+                const roof = new THREE.Mesh(
+                    new THREE.BoxGeometry(9.8, 0.4, 5.4),
+                    new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.4, roughness: 0.3 })
+                );
+                roof.position.y = 2.65;
+                group.add(roof);
+
+                // Bay doors accent
+                for (let i = -1; i <= 1; i++) {
+                    const strip = new THREE.Mesh(
+                        new THREE.BoxGeometry(8.8, 0.14, 0.45),
+                        new THREE.MeshStandardMaterial({ color: roofColor, emissive: '#1d4ed8', emissiveIntensity: 0.3 })
+                    );
+                    strip.position.set(0, 2.88, i * 1.45);
+                    group.add(strip);
+                }
+            } else {
+                // Passenger Coach Yard: 3 parallel roofed coach bays
+                for (let i = -1; i <= 1; i++) {
+                    const bay = new THREE.Mesh(
+                        new THREE.BoxGeometry(8.8, 1.5, 1.45),
+                        new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.35, roughness: 0.4 })
+                    );
+                    bay.position.set(0, 0.95, i * 2.2);
+                    bay.castShadow = true;
+                    group.add(bay);
+
+                    const roofStripe = new THREE.Mesh(
+                        new THREE.BoxGeometry(9.0, 0.28, 1.65),
+                        new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.4 })
+                    );
+                    roofStripe.position.set(0, 1.85, i * 2.2);
+                    group.add(roofStripe);
+                }
+            }
+
+            // Hitbox
+            const hitBox = new THREE.Mesh(
+                new THREE.BoxGeometry(11.5, 5.2, 9.2),
+                new THREE.MeshBasicMaterial({ visible: false })
+            );
+            hitBox.position.y = 2.6;
+            hitBox.userData = { id: loc.id };
+            group.add(hitBox);
+            interactiveMeshes.push(hitBox);
+
+            // Highlight ring
+            const ring = createHighlightRing(6.8, ringColor);
+            group.add(ring);
+            highlightRings[loc.id] = ring;
+
+            group.userData = { id: loc.id, labelY: 5.8 };
+            scene.add(group);
+            locationGroups[loc.id] = group;
+        }
+
+        // Build all 17 locations
+        LOCATIONS.forEach(loc => {
+            if (loc.id === 'RN01') buildCentralHub(loc);
+            else if (loc.id === 'RW03') buildBamru(loc);
+            else if (loc.id === 'RW04') buildTalingChan(loc);
+            else if (loc.type === 'station') buildStation(loc);
+            else if (loc.line === 'power') buildPower(loc);
+            else buildDepot(loc);
+        });
+
+        // ============================================================
+        // 5. ANIMATED STYLIZED 3D TRAINS
+        // ============================================================
+        function createTrainMesh(colorHex, length = 5.2) {
+            const g = new THREE.Group();
+            const body = new THREE.Mesh(
+                new THREE.BoxGeometry(1.15, 0.85, length),
+                new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.25, metalness: 0.2 })
+            );
+            body.position.y = 0.55;
+            body.castShadow = true;
+            g.add(body);
+
+            const stripe = new THREE.Mesh(
+                new THREE.BoxGeometry(1.2, 0.24, length + 0.05),
+                new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.35 })
+            );
+            stripe.position.y = 0.52;
+            g.add(stripe);
+
+            const light = new THREE.Mesh(
+                new THREE.BoxGeometry(0.85, 0.2, 0.1),
+                new THREE.MeshBasicMaterial({ color: '#fef08a' })
+            );
+            light.position.set(0, 0.55, length / 2 + 0.02);
+            g.add(light);
+
+            return g;
+        }
+
+        const darkTrain1 = createTrainMesh('#dc2626', 5.8);
+        const darkTrain2 = createTrainMesh('#dc2626', 5.8);
+        const lightTrain1 = createTrainMesh('#f472b6', 4.8);
+        lightTrain1.rotation.y = Math.PI / 2;
+
+        darkTrain1.position.set(0.55, 2.0, 0);
+        darkTrain2.position.set(-0.55, 2.0, -55);
+        lightTrain1.position.set(-10, 2.0, 0.55);
+
+        scene.add(darkTrain1, darkTrain2, lightTrain1);
+
+/* ---------- เส้นทางและรายการ ---------- */
+const byId=Object.fromEntries(LOCATIONS.map(l=>[l.id,l]));
+const LINES={
+ dark:{label:'สายสีแดงเข้ม',c:'#b3132b',ids:LOCATIONS.filter(l=>l.line==='hub'||l.line==='dark').map(l=>l.id)},
+ light:{label:'สายสีแดงอ่อน',c:'#e2557a',ids:['RN01',...LOCATIONS.filter(l=>l.line==='light').map(l=>l.id)]},
+ depot:{label:'ศูนย์ซ่อมและอาคาร',c:'#c05a12',ids:LOCATIONS.filter(l=>l.type==='depot').map(l=>l.id)}
+};
+const colorOf=(l,key)=>l.type==='depot'?l.color:key==='light'||l.line==='light'?LINES.light.c:LINES.dark.c;
+const codeOf=(l,key)=>l.id==='RN01'?(key==='light'?'RW01':'RN01'):l.code;
+const shortName=l=>l.name.replace('สถานี','').replace(/^(CT|LD) Depot: /,'$1 ');
+let tab='dark',sel=null,tourTimer=0,showTags=true;
+
+for(const[k,L]of Object.entries(LINES)){
+ const b=document.createElement('button');b.textContent=L.label;b.style.setProperty('--c',L.c);b.dataset.k=k;
+ b.onclick=()=>{stopTour();tab=k;sel=null;$('search').value='';mark();render();$('list').scrollTop=0;frame(L.ids)};
+ $('tabs').append(b);
+}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+function render(){
+ const q=$('search').value.trim().toLowerCase(),list=$('list');list.innerHTML='';
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',!q&&b.dataset.k===tab));
+ const ids=q?LOCATIONS.filter(l=>[l.code,l.name,l.categoryLabel].join(' ').toLowerCase().includes(q)).map(l=>l.id):LINES[tab].ids;
+ if(!ids.length){list.append(el('div','empty','ไม่พบคำนี้ ลองพิมพ์ชื่อสถานีหรือรหัส เช่น RN08'));return}
+ ids.forEach((id,i)=>{
+  const l=byId[id],c=colorOf(l,tab),row=el('div','stop');
+  if(i===0)row.classList.add('first');if(i===ids.length-1)row.classList.add('last');
+  if(l.type==='depot')row.classList.add('depot');if(id===sel)row.classList.add('on');
+  row.style.setProperty('--c',c);row.style.setProperty('--line',q||tab==='depot'?'transparent':LINES[tab].c);
+  const head=el('button');head.append(el('span','dot'),el('span','nm',l.name),el('span','cd',codeOf(l,tab)),badge(EQ.filter(e=>e.station===keyOf(l))));
+  head.onclick=()=>{stopTour();id===sel?clearSel():select(id)};row.append(head);
+  if(id===sel){
+   const m=el('div','more'),chips=el('div','chips'),acts=el('div','acts');
+   
+   const btn=(t,fn,cls,off)=>{const b=el('button',cls,t);b.disabled=!!off;b.onclick=fn;acts.append(b)};
+   btn('ก่อนหน้า',()=>{stopTour();select(ids[i-1])},'',i===0);
+   btn('ถัดไป',()=>{stopTour();select(ids[i+1])},'',i===ids.length-1);
+   btn('ซูมใกล้',()=>{stopTour();focus(l,.6)},'go');
+   m.append(acts,systemsBlock(keyOf(l)));row.append(m);
+  }
+  list.append(row);
+ });
+}
+function mark(){
+ for(const[id,r]of Object.entries(highlightRings))r.material.opacity=id===sel?.95:0;
+}
+function select(id){
+ sel=id;const l=byId[id];
+ if(!$('search').value&&!LINES[tab].ids.includes(id))tab=l.type==='depot'?'depot':l.line==='light'?'light':'dark';
+ mark();render();focus(l,1);
+ const row=$('list').querySelector('.on');if(row)$('list').scrollTo({top:row.offsetTop-$('list').offsetTop-50,behavior:still?'auto':'smooth'});
+}
+function clearSel(){sel=null;mark();render()}
+
+/* ---------- กล้อง ---------- */
+const mobile=()=>innerWidth<=760;
+/* พื้นที่ว่างที่ไม่ถูกแผงบัง */
+const free=()=>mobile()?{x:0,y:56,w:innerWidth,h:innerHeight*.54-56}:{x:392,y:76,w:innerWidth-392,h:innerHeight-76};
+function setOffset(){
+ const f=free();camera.aspect=innerWidth/innerHeight;
+ camera.setViewOffset(innerWidth,innerHeight,innerWidth/2-(f.x+f.w/2),innerHeight/2-(f.y+f.h/2),innerWidth,innerHeight);
+ renderer.setSize(innerWidth,innerHeight);
+}
+let fly=null;
+function flyTo(target,pos,ms=1100){
+ if(still)ms=1;
+ fly={t0:performance.now(),ms,p0:camera.position.clone(),g0:controls.target.clone(),p1:pos,g1:target};
+}
+function focus(l,k){
+ const t=new THREE.Vector3(l.pos.x,2,l.pos.z+(l.id==='RN01'?5:0)),d=l.zoomDist*k*(mobile()?1.35:1.1);
+ if(l.id==='RW03'||l.id==='RW04'){const f=new THREE.Vector3(l.pos.x,2.6,4.8),k2=d*1.15;flyTo(f,f.clone().add(new THREE.Vector3(-k2*.3,k2*.22,k2*.95)));return}
+ const side=l.type==='station'&&l.id!=='RN01';
+ flyTo(t,t.clone().add(!side?new THREE.Vector3(d*.72,d*.65,d*.78):l.line==='light'?new THREE.Vector3(d*.4,d*.28,d*1.02):new THREE.Vector3(d*1.02,d*.28,d*.4)));
+}
+/* หาระยะกล้องที่ทำให้ทุกจุดอยู่ในพื้นที่ว่างพอดี */
+function frame(ids,ms){
+ const pts=ids.flatMap(id=>{const{x,z}=byId[id].pos;return[[-6,0,-5],[6,0,-5],[-6,0,5],[6,0,5],[0,8,0],...(id==='RN01'?[[0,4,18]]:[])].map(([a,y,b])=>new THREE.Vector3(x+a,y,z+b))});
+ const t=new THREE.Box3().setFromPoints(pts).getCenter(new THREE.Vector3());
+ const dir=(ids.every(i=>byId[i].line==='light'||i==='RN01')?new THREE.Vector3(.15,.75,.65):new THREE.Vector3(.62,.68,.4)).normalize();
+ const f=free(),cx=f.x+f.w/2,cy=f.y+f.h/2,cam=camera.clone();
+ let lo=20,hi=750;
+ for(let n=0;n<22;n++){
+  const d=(lo+hi)/2;cam.position.copy(t).addScaledVector(dir,d);cam.lookAt(t);cam.updateMatrixWorld();
+  const ok=pts.every(p=>{const v=p.clone().project(cam);
+   return Math.abs((v.x+1)/2*innerWidth-cx)<f.w/2-(mobile()?48:30)&&Math.abs((1-v.y)/2*innerHeight-cy)<f.h/2-18});
+  ok?hi=d:lo=d;
+ }
+ flyTo(t,t.clone().addScaledVector(dir,hi),ms);
+}
+controls.addEventListener('start',()=>{fly=null;stopTour()});
+
+/* ---------- เที่ยวชม ---------- */
+function stopTour(){}
+$('overview').onclick=()=>{stopTour();$('search').value='';clearSel();frame(LOCATIONS.map(l=>l.id))};
+$('night').onclick=e=>{
+ const n=document.body.classList.toggle('night');e.currentTarget.setAttribute('aria-pressed',n);
+ const bg=n?'#101a2e':'#cdd8e5';scene.background.set(bg);scene.fog.color.set(bg);groundMat.color.set(n?'#16223b':'#b4c2d3');
+ grid.material.opacity=n?.08:.7;hemi.intensity=n?.6:.7;sun.intensity=n?.45:.6;
+};
+$('tagsBtn').onclick=e=>{showTags=!showTags;e.currentTarget.setAttribute('aria-pressed',showTags)};
+$('search').oninput=()=>{stopTour();render()};
+
+/* ---------- ป้ายชื่อ (ซ่อนป้ายที่ซ้อนกัน) ---------- */
+const tags=LOCATIONS.map(l=>{
+ const b=el('button','tag');b.append(el('b','',l.code.split(' ')[0]),el('span','',shortName(l)));
+ b.style.setProperty('--c',colorOf(l));b.onclick=()=>{stopTour();$('search').value='';select(l.id)};$('labels').append(b);
+ return{l,b};
+});
+const v=new THREE.Vector3(),rank=l=>l.id===sel?0:['RN01','RN10','RW04'].includes(l.id)?1:l.type==='depot'?3:2;
+function updateTags(){
+ const placed=[],W=innerWidth,H=innerHeight;
+ [...tags].sort((a,b)=>rank(a.l)-rank(b.l)).forEach(({l,b})=>{
+  v.set(l.pos.x,locationGroups[l.id].userData.labelY,l.pos.z).project(camera);
+  b.style.display=showTags&&v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1?'flex':'none';
+  if(b.style.display==='none')return;
+  const x=(v.x+1)/2*W,y=(1-v.y)/2*H;b.classList.toggle('on',l.id===sel);
+  for(const mini of[false,true]){
+   b.classList.toggle('mini',mini);
+   const w=b.offsetWidth,h=b.offsetHeight,cx=Math.min(Math.max(x,w/2+4),W-w/2-4),r=[cx-w/2,y-h,cx+w/2,y];
+   if(l.id===sel||!placed.some(p=>r[0]<p[2]&&r[2]>p[0]&&r[1]<p[3]&&r[3]>p[1])){
+    placed.push(r);b.style.transform=`translate(${r[0]}px,${r[1]}px)`;return;
+   }
+  }
+  b.style.display='none';
+ });
+}
+
+/* ---------- คลิกที่โมเดล ---------- */
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=[0,0];
+const pick=e=>{ptr.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(ptr,camera);return ray.intersectObjects(interactiveMeshes)[0]};
+renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+renderer.domElement.addEventListener('pointerup',e=>{
+ if(Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
+ const h=pick(e);if(h){$('search').value='';select(h.object.userData.id)}
+});
+renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')renderer.domElement.style.cursor=pick(e)?'pointer':'grab'});
+addEventListener('keydown',e=>{if(e.key==='Escape'){stopTour();clearSel()}});
+addEventListener('resize',()=>{setOffset();sel?focus(byId[sel],1):frame(LINES[tab].ids)});
+
+const clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);
+ const t=still?0:clock.getElapsedTime();
+ if(fly){
+  const p=Math.min((performance.now()-fly.t0)/fly.ms,1),e=1-Math.pow(1-p,3);
+  camera.position.lerpVectors(fly.p0,fly.p1,e);controls.target.lerpVectors(fly.g0,fly.g1,e);if(p>=1)fly=null;
+ }
+ darkTrain1.position.z=-((t*10)%180);darkTrain2.position.z=-180+((t*10)%180);
+ lightTrain1.position.x=-((t*8.5)%81);
+ if(sel)highlightRings[sel].scale.setScalar(1+Math.sin(t*4.5)*.05);
+ controls.update();camera.updateMatrixWorld();renderer.render(scene,camera);updateTags();
+}
+/* ---------- ความพร้อมของอุปกรณ์ ---------- */
+const ACTIONS={no_replace:'แก้ไขได้โดยไม่เปลี่ยนอุปกรณ์',new_from_store:'เปลี่ยนของใหม่จากคลัง',repaired_unit:'เปลี่ยนด้วยของซ่อมแล้ว',from_other:'ยกจากจุดอื่นมาใส่',returned:'ได้ของเดิมคืน'};
+const ROLES={superadmin:'Super Admin',admin:'ผู้ดูแลระบบ',technician:'ช่าง',viewer:'ดูอย่างเดียว'};
+const LIVE=!!(SUPABASE_URL&&SUPABASE_KEY);
+const ses={getItem:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},setItem:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}},removeItem:k=>{try{sessionStorage.removeItem(k)}catch(e){}}};
+const sb=LIVE?supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'rl-auth',storage:ses}}):null;
+let myName='',myEmail='',redraw=null;
+let EQ=[],FAULTS=[],role=LIVE?null:'superadmin',openF=new Map();
+const stationKey=l=>l.line==='power'?l.id:l.type==='depot'?(l.id.startsWith('CT')?'CT Depot':'LD Depot'):null;
+const keyOf=l=>stationKey(l)||EQ_STATION[l.id];
+const EQ_STATION=Object.fromEntries(['N01 บางซื่อ','N02 จตุจักร','N03 วัดเสมียนนารี','N04 บางเขน','N05 ทุ่งสองห้อง','N06 หลักสี่','N07 การเคหะ','N08 ดอนเมือง','N09 หลักหก','N10 รังสิต','W02 บางซ่อน','W03 บางบำหรุ','W04 ตลิ่งชัน'].map(s=>[(s[0]==='N'?'RN':'RW')+s.slice(1,3),s]));
+const isSuper=()=>role==='superadmin',isAdmin=()=>isSuper()||role==='admin',canEdit=()=>isAdmin()||role==='technician';
+const isFault=f=>f.kind!=='removed';   /* removed = ถูกถอดไปใช้ที่อื่น: ใช้งานไม่ได้ แต่ไม่นับเป็นการเสีย */
+const eqById=id=>EQ.find(e=>e.id===id);
+const stats=list=>{const down=list.filter(e=>openF.has(e.id)).length;return{n:list.length,down,pct:list.length?(list.length-down)/list.length*100:0}};
+/* ปัดลงเสมอ เพื่อไม่ให้ขึ้น 100% ขณะยังมีของเสีย */
+const pc=v=>(Math.floor(v*100)/100).toFixed(2)+'%';
+function reindex(){openF=new Map(FAULTS.filter(f=>!f.fixed_at).map(f=>[f.equipment_id,f]))}
+function badge(list){
+ const s=stats(list);if(!s.n)return el('span','bd none','ไม่มีข้อมูล');
+ return el('span','bd '+(s.down?'bad':'ok'),s.down?'ไม่พร้อม '+s.down:'พร้อม');
+}
+function summary(){
+ const s=stats(EQ);
+ $('sum').textContent=!EQ.length?'ยังไม่มีข้อมูลอุปกรณ์':`อุปกรณ์พร้อม ${(s.n-s.down).toLocaleString()} จาก ${s.n.toLocaleString()} (${pc(s.pct)})`;
+}
+function refresh(){reindex();summary();render();paintTags();if(!$('dash').hidden)drawDash();if(dlg.open&&redraw)redraw()}
+function paintTags(){tags.forEach(({l,b})=>b.classList.toggle('fault',stats(EQ.filter(e=>e.station===keyOf(l))).down>0))}
+function systemsBlock(key){
+ const box=el('div','sys'),mine=EQ.filter(e=>e.station===key);
+ if(!mine.length){box.append(el('p','',EQ.length?'ไม่มีอุปกรณ์ของจุดนี้ในข้อมูล':'ยังไม่ได้โหลดข้อมูลอุปกรณ์'));return box}
+ [...new Set(mine.map(e=>e.system))].sort().forEach(name=>{
+  const s=stats(mine.filter(e=>e.system===name)),b=el('button',s.down?'bad':'ok');
+  b.append(el('b','',name),el('span','',`${s.n-s.down}/${s.n}`),el('span','',pc(s.pct)),el('i','',s.down?'ไม่พร้อม':'พร้อม'));
+  b.onclick=()=>openSystem(key,name);box.append(b);
+ });
+ return box;
+}
+
+/* ---------- หน้าต่างข้อมูล ---------- */
+const dlg=$('dlg'),body=$('dlgBody');
+let toastT=0;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,5000)}
+function show(title){redraw=null;$('dlgTitle').textContent=title;body.innerHTML='';if(!dlg.open)dlg.showModal()}
+$('dlgClose').onclick=()=>dlg.close();
+const btn=(text,fn,cls)=>{const b=el('button','act '+(cls||''),text);b.type='button';b.onclick=fn;return b};
+const fmt=t=>t?new Date(t).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Bangkok'}):'';
+function openSystem(key,sys){
+ stopTour();show(`${key} · ${sys}`);
+ const q=el('input');q.type='search';q.placeholder='ค้นหารหัส ชื่อ หรือตำแหน่ง';
+ const only=el('input');only.type='checkbox';const lab=el('label','chk');lab.append(only,' แสดงเฉพาะที่เสีย');
+ const bar=el('div','bar'),list=el('div','rows');bar.append(q,lab);body.append(bar,list);
+ const draw=()=>{
+  list.innerHTML='';const t=q.value.trim().toLowerCase();
+  const rows=EQ.filter(e=>e.station===key&&e.system===sys&&(!only.checked||openF.has(e.id))&&[e.code,e.name,e.location].join(' ').toLowerCase().includes(t))
+   .sort((a,b)=>openF.has(b.id)-openF.has(a.id));
+  rows.slice(0,150).forEach(e=>{
+   const f=openF.get(e.id),r=el('div','row'+(f?' down':'')),info=el('div');
+   const past=FAULTS.filter(x=>x.equipment_id===e.id),times=past.filter(isFault).length;
+   info.append(el('b','',e.code),el('div','',[e.name,e.location].filter(Boolean).join(' · ')),el('small','',f?(isFault(f)?`เสียตั้งแต่ ${fmt(f.found_at)}: ${f.symptom}`:`${f.symptom} ตั้งแต่ ${fmt(f.found_at)}`):times?`เคยเสีย ${times} ครั้ง`:''));
+   const acts=el('div','acts');
+   const back=()=>openSystem(key,sys);
+   if(past.length)acts.append(btn('ประวัติ',()=>history_(e,back)));
+   if(canEdit())acts.append(f?btn(isFault(f)?'บันทึกการซ่อม':'ใส่อุปกรณ์คืน',()=>fixForm(e,f,back),'go'):btn('แจ้งเสีย',()=>faultForm(e,back)));
+   r.append(info,acts);list.append(r);
+  });
+  if(!rows.length)list.append(el('div','empty','ไม่มีรายการตามที่เลือก'));
+  if(rows.length>150)list.append(el('div','empty',`แสดง 150 จาก ${rows.length} รายการ พิมพ์ค้นหาเพื่อดูรายการอื่น`));
+ };
+ q.oninput=only.onchange=draw;draw();redraw=draw;
+}
+/* รายละเอียดการซ่อมหนึ่งบรรทัด */
+function fixText(f){
+ const src=f.source_equipment_id&&eqById(f.source_equipment_id);
+ return[f.wo_no&&'WO '+f.wo_no,src&&`ยกมาจาก ${src.station} ${src.code}`,f.serial_out&&'S/N เดิม '+f.serial_out,f.serial_in&&'S/N ใหม่ '+f.serial_in,f.note,f.fixed_by_name&&'โดย '+f.fixed_by_name].filter(Boolean).join(' · ');
+}
+function history_(e,back){
+ show(`ประวัติ ${e.code}`);
+ const draw=()=>{
+  body.innerHTML='';const mine=FAULTS.filter(f=>f.equipment_id===e.id).sort((a,b)=>b.found_at.localeCompare(a.found_at)),by={};
+  mine.filter(f=>f.action).forEach(f=>by[f.action]=(by[f.action]||0)+1);
+  body.append(btn('กลับ',back),el('p','',`${e.station} · ${e.name||''} — เสีย ${mine.filter(isFault).length} ครั้ง${Object.keys(by).length?' ('+Object.entries(by).map(([a,n])=>`${ACTIONS[a]} ${n}`).join(', ')+')':''}`));
+  mine.forEach(f=>{
+   const r=el('div','row'+(f.fixed_at?'':' down')),d=el('div');
+   d.append(el('b','',fmt(f.found_at)+' · '+f.symptom),el('div','',f.fixed_at?`${isFault(f)?'ซ่อมเสร็จ':'ใส่คืน'} ${fmt(f.fixed_at)} · ${ACTIONS[f.action]}`:isFault(f)?'ยังไม่ได้ซ่อม':'ยังไม่ได้ใส่คืน'),el('small','',[f.reported_by_name&&'แจ้งโดย '+f.reported_by_name,fixText(f)].filter(Boolean).join(' · ')));
+   r.append(d);if(isAdmin())r.append(btn('ลบ',()=>removeFault(e,f)));body.append(r);
+  });
+ };
+ draw();redraw=draw;
+}
+async function removeFault(e,f){
+ if(!isAdmin()||!confirm(`ลบรายการ ${e.code} (${fmt(f.found_at)}) ใช่ไหม\nใช้เฉพาะรายการที่บันทึกผิด ลบแล้วกู้คืนไม่ได้`+(f.action==='from_other'?'\nอุปกรณ์ต้นทางที่ถูกถอดไปจะยังขึ้นว่าถูกถอด ต้องปิดหรือลบแยก':'')))return;
+ try{
+  if(LIVE){const{data,error}=await sb.from('sta_faults').delete().eq('id',f.id).select('id');if(error)throw error;if(!data.length)throw new Error('ไม่มีสิทธิ์ลบ หรือรายการถูกลบไปแล้ว')}
+  FAULTS=FAULTS.filter(x=>x.id!==f.id);if(!LIVE)store.set('sta_faults',FAULTS);refresh();toast('ลบรายการแล้ว');
+ }catch(x){toast('ลบไม่สำเร็จ: '+x.message)}
+}
+const localNow=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
+function field(form,label,input){const l=el('label','f');l.append(el('span','',label),input);form.append(l);return input}
+const input=(type,value,req)=>{const i=el('input');i.type=type;i.value=value||'';i.required=!!req;return i};
+function formShell(e,title,back){
+ show(title);const form=el('form'),msg=el('p','msg');body.append(el('p','',`${e.station} · ${e.code} · ${e.name||''} · ${e.location||''}`),form);
+ const done=()=>{const save=el('button','act go','บันทึก');form.append(msg,save,btn('ยกเลิก',back));return save};
+ return{form,msg,done};
+}
+function faultForm(e,back){
+ const{form,msg,done}=formShell(e,'แจ้งอุปกรณ์เสีย',back);
+ const at=field(form,'พบเมื่อ',input('datetime-local',localNow(),1)),sym=field(form,'อาการ',input('text','',1));
+ const save=done();
+ form.onsubmit=async ev=>{ev.preventDefault();save.disabled=true;
+  try{await saveFault({equipment_id:e.id,found_at:new Date(at.value).toISOString(),symptom:sym.value.trim()});refresh();back();toast(`บันทึกแล้ว ${e.station} ขึ้นเป็นไม่พร้อม`)}
+  catch(x){msg.textContent='บันทึกไม่สำเร็จ: '+x.message;save.disabled=false}};
+}
+function fixForm(e,f,back){
+ const removed=!isFault(f),{form,msg,done}=formShell(e,removed?'ใส่อุปกรณ์คืน':'บันทึกการซ่อม',back);
+ const at=field(form,removed?'ใส่คืนเมื่อ':'ซ่อมเสร็จเมื่อ',input('datetime-local',localNow(),1));
+ const act=el('select');for(const[k,v]of Object.entries(ACTIONS)){if(k===(removed?'no_replace':'returned'))continue;const o=el('option','',v);o.value=k;act.append(o)}
+ if(removed)act.value='returned';field(form,'วิธีแก้ไข',act);
+ const wo=field(form,'เลขที่ WO (จำเป็นเมื่อเบิกของใหม่)',input('text'));
+ /* อุปกรณ์ต้นทาง: ระบบเดียวกัน ที่ยังใช้งานได้ */
+ const donors=EQ.filter(x=>x.system===e.system&&x.id!==e.id&&!openF.has(x.id)),st=el('select'),src=el('select');
+ [...new Set(donors.map(x=>x.station))].sort((a,b)=>areaRank(a)-areaRank(b)).forEach(a=>{const o=el('option','',a);o.value=a;st.append(o)});
+ const fill=()=>{src.innerHTML='';donors.filter(x=>x.station===st.value).sort((a,b)=>(b.name===e.name)-(a.name===e.name)||a.code.localeCompare(b.code)).forEach(x=>{const o=el('option','',[x.code,x.name,x.location].filter(Boolean).join(' · '));o.value=x.id;src.append(o)})};
+ st.onchange=fill;fill();
+ field(form,'ยกมาจากสถานี',st);field(form,'อุปกรณ์ที่ยกมา',src);
+ const warn=el('p','hint','อุปกรณ์ต้นทางจะขึ้นว่า "ถูกถอดไปใช้" และสถานีนั้นไม่พร้อม จนกว่าจะใส่อุปกรณ์คืน');form.append(warn);
+ const so=field(form,'S/N ตัวที่ถอดออก (ถ้ามี)',input('text')),si=field(form,'S/N ตัวที่ใส่แทน (ถ้ามี)',input('text')),note=field(form,'หมายเหตุ',input('text'));
+ const sync=()=>{const a=act.value,o=a==='from_other',sw=a!=='no_replace';wo.required=a==='new_from_store';
+  [st,src].forEach(x=>x.parentNode.style.display=o?'':'none');warn.style.display=o?'':'none';src.required=o;[so,si].forEach(x=>x.parentNode.style.display=sw?'':'none')};
+ act.onchange=sync;sync();
+ const save=done();
+ form.onsubmit=async ev=>{ev.preventDefault();
+  const fixed=new Date(at.value);if(fixed<new Date(f.found_at).setSeconds(0,0)){msg.textContent='เวลาซ่อมเสร็จอยู่ก่อนเวลาที่พบอาการ';return}
+  save.disabled=true;
+  try{
+   const a=act.value,sw=a!=='no_replace';
+   await saveFix(f,{fixed_at:new Date(Math.max(fixed,new Date(f.found_at))).toISOString(),action:a,wo_no:wo.value.trim()||null,note:note.value.trim()||null,source_equipment_id:a==='from_other'?+src.value:null,serial_out:sw&&so.value.trim()||null,serial_in:sw&&si.value.trim()||null});
+   refresh();back();
+   const left=EQ.filter(x=>x.station===e.station&&openF.has(x.id)).length;toast(left?`ปิดงานแล้ว ${e.station} ยังมีรายการค้าง ${left} รายการ`:`ปิดงานแล้ว ${e.station} กลับมาพร้อมใช้งาน`);
+  }catch(x){msg.textContent='บันทึกไม่สำเร็จ: '+x.message;save.disabled=false}};
+}
+
+/* ---------- บันทึกเหตุเสียทั้งหมด ---------- */
+const logF={month:'',station:'',system:'',status:'',q:''};
+function openLog(){
+ stopTour();show('บันทึกเหตุเสีย');
+ const bar=el('div','bar'),info=el('p','hint'),list=el('div'),pick=(k,label,opts)=>{const x=el('select');x.setAttribute('aria-label',label);opts.forEach(([v,t])=>{const o=el('option','',t);o.value=v;x.append(o)});x.value=logF[k];if(x.selectedIndex<0){x.value='';logF[k]=''}x.onchange=()=>{logF[k]=x.value;draw()};bar.append(x)};
+ const month=input('month',logF.month);month.setAttribute('aria-label','เดือน');month.onchange=()=>{logF.month=month.value;draw()};bar.append(month);
+ const areas=[...new Set(EQ.map(e=>e.station))].sort((a,b)=>areaRank(a)-areaRank(b));
+ pick('station','สถานี',[['','ทุกสถานี'],...areas.map(a=>[a,a])]);
+ pick('system','ระบบ',[['','ทุกระบบ'],...[...new Set(EQ.map(e=>e.system))].sort().map(a=>[a,a])]);
+ pick('status','สถานะ',[['','ทุกสถานะ'],['open','ยังไม่ปิดงาน'],['closed','ปิดงานแล้ว'],...Object.entries(ACTIONS)]);
+ const q=input('search',logF.q);q.placeholder='ค้นหารหัส อาการ WO หรือชื่อ';q.oninput=()=>{logF.q=q.value;draw()};bar.append(q);
+ body.append(bar,info,list);
+ const byId=()=>new Map(EQ.map(e=>[e.id,e]));
+ let rows=[];
+ const draw=()=>{
+  const m=byId(),t=logF.q.trim().toLowerCase();list.innerHTML='';info.innerHTML='';
+  rows=FAULTS.map(f=>({f,e:m.get(f.equipment_id)})).filter(({f,e})=>e&&(!logF.month||isoDay(bkkDay(f.found_at)).startsWith(logF.month))&&(!logF.station||e.station===logF.station)&&(!logF.system||e.system===logF.system)
+   &&(!logF.status||(logF.status==='open'?!f.fixed_at:logF.status==='closed'?!!f.fixed_at:f.action===logF.status))&&[e.code,e.name,e.location,f.symptom,f.wo_no,f.note,f.reported_by_name,f.fixed_by_name].join(' ').toLowerCase().includes(t)).sort((a,b)=>b.f.found_at.localeCompare(a.f.found_at));
+  info.append(`${rows.length.toLocaleString()} รายการ ค้าง ${rows.filter(x=>!x.f.fixed_at).length} `);
+  if(rows.length)info.append(btn('ส่งออก Excel',()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([FAULT_HEAD,...rows.map(faultRow)]),'บันทึกเหตุเสีย');XLSX.writeFile(wb,'fault_log.xlsx')}));
+  rows.slice(0,200).forEach(({f,e})=>{
+   const r=el('div','row'+(f.fixed_at?'':' down')),d=el('div'),acts=el('div','acts');
+   d.append(el('b','',`${e.station} · ${e.system} · ${e.code}`),el('div','',`${fmt(f.found_at)} · ${f.symptom}`),el('small','',[f.reported_by_name&&'แจ้งโดย '+f.reported_by_name,f.fixed_at?`${ACTIONS[f.action]} ${fmt(f.fixed_at)}`:isFault(f)?'รอซ่อม':'รอใส่คืน',f.fixed_at&&fixText(f)].filter(Boolean).join(' · ')));
+   acts.append(btn('ประวัติ',()=>history_(e,openLog)));
+   if(!f.fixed_at&&canEdit())acts.append(btn(isFault(f)?'บันทึกการซ่อม':'ใส่อุปกรณ์คืน',()=>fixForm(e,f,openLog),'go'));
+   if(isAdmin())acts.append(btn('ลบ',()=>removeFault(e,f)));
+   r.append(d,acts);list.append(r);
+  });
+  if(!rows.length)list.append(el('div','empty','ไม่มีรายการตามที่เลือก'));
+  if(rows.length>200)list.append(el('div','empty','แสดง 200 รายการล่าสุด ใช้ตัวกรองหรือส่งออก Excel เพื่อดูทั้งหมด'));
+ };
+ draw();redraw=draw;
+}
+$('logBtn').onclick=openLog;
+
+/* ---------- แดชบอร์ดผู้บริหาร ---------- */
+const bkkDay=t=>Math.floor((new Date(t).getTime()+7*36e5)/864e5);
+const isoDay=d=>new Date(d*864e5).toISOString().slice(0,10);
+const dayNum=s=>Math.floor(Date.parse(s+'T00:00:00Z')/864e5);
+const thDay=d=>new Date(d*864e5).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const dash=$('dash');
+let range=null,devStation='';
+const devicesOf=r=>devStation?r.devices.filter(d=>d.e.station===devStation):r.devices;
+const monthStart=(offset=0)=>{const d=new Date((bkkDay(Date.now()))*864e5);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+offset,1)/864e5};
+const PRESETS={'เดือนนี้':()=>[monthStart(),bkkDay(Date.now())],'เดือนก่อน':()=>[monthStart(-1),monthStart()-1],'ปีนี้':()=>[dayNum(isoDay(bkkDay(Date.now())).slice(0,4)+'-01-01'),bkkDay(Date.now())]};
+const AREA_ORDER=[...Object.values(EQ_STATION),'CT Depot','LD Depot','BSS','MEA'];
+const areaRank=a=>{const i=AREA_ORDER.indexOf(a);return i<0?999:i};
+
+function analyse(from,to){
+ const today=bkkDay(Date.now());to=Math.min(to,today);
+ const days=Math.max(0,to-from+1),byId=new Map(EQ.map(e=>[e.id,e]));
+ const make=()=>({n:0,down:0,open:0,count:0,devDays:new Set(),badDays:new Set()});
+ const sys=new Map(),cell=new Map(),dev=new Map(),daily=Array.from({length:days},()=>new Set()),all=make(),faults=[],act={};
+ const get=(m,k)=>{if(!m.has(k))m.set(k,make());return m.get(k)};
+ EQ.forEach(e=>[all,get(sys,e.system),get(cell,e.station+'|'+e.system)].forEach(g=>{g.n++;if(openF.has(e.id)){g.down++}}));
+ const total=new Map();FAULTS.filter(isFault).forEach(f=>total.set(f.equipment_id,(total.get(f.equipment_id)||0)+1));
+ let fixH=0,fixN=0;
+ FAULTS.forEach(f=>{
+  const e=byId.get(f.equipment_id);if(!e||!days)return;
+  const fd=bkkDay(f.found_at),a=Math.max(from,fd),b=Math.min(to,f.fixed_at?bkkDay(f.fixed_at):today);if(a>b)return;
+  const isNew=isFault(f)&&fd>=from&&fd<=to,groups=[all,get(sys,e.system),get(cell,e.station+'|'+e.system)];
+  faults.push({e,f});
+  if(!dev.has(e.id))dev.set(e.id,{e,count:0,days:new Set(),hours:[],last:f,total:total.get(e.id)||0});
+  const d=dev.get(e.id);if(f.found_at>d.last.found_at)d.last=f;
+  if(isNew){d.count++;groups.forEach(g=>g.count++)}
+  if(f.fixed_at&&bkkDay(f.fixed_at)>=from&&bkkDay(f.fixed_at)<=to){if(isFault(f)){const h=(new Date(f.fixed_at)-new Date(f.found_at))/36e5;d.hours.push(h);fixH+=h;fixN++}act[f.action]=(act[f.action]||0)+1}
+  for(let x=a;x<=b;x++){d.days.add(x);daily[x-from].add(e.id);groups.forEach(g=>{g.devDays.add(e.id+':'+x);g.badDays.add(x)})}
+ });
+ const stn=stationState(from,to,days,today,byId),fixedSys=systemState(from,to,byId);
+ const avail=g=>days?(1-g.devDays.size/(g.n*days))*100:0;
+ const systems=[...sys].map(([name,g])=>({name,n:g.n,down:g.down,count:g.count,okDays:days-g.badDays.size,pct:avail(g)})).sort((a,b)=>a.pct-b.pct||a.name.localeCompare(b.name));
+ const devices=[...dev.values()].map(d=>({...d,days:d.days.size,mttr:d.hours.length?d.hours.reduce((a,b)=>a+b)/d.hours.length:null,open:openF.has(d.e.id)}))
+  .sort((a,b)=>b.count-a.count||b.days-a.days);
+ return{from,to,days,stn,fixedSys,systems,devices,faults:faults.sort((a,b)=>b.f.found_at.localeCompare(a.f.found_at)),act,
+  cells:new Map([...cell].map(([k,g])=>[k,{pct:avail(g),n:g.n,down:g.down,count:g.count,okDays:days-g.badDays.size}])),
+  areas:[...new Set(EQ.map(e=>e.station))].sort((a,b)=>areaRank(a)-areaRank(b)||a.localeCompare(b,'th')),
+  daily:daily.map((s,i)=>({day:from+i,down:s.size,pct:(1-s.size/EQ.length)*100})),
+  n:EQ.length,open:openF.size,pct:avail(all),count:all.count,mttr:fixN?fixH/fixN:null};
+}
+/* สถานะรายสถานี: มีอุปกรณ์ใช้ไม่ได้ 1 ตัว = สถานีไม่พร้อม (หลักเดียวกับระบบ TCS) */
+function stationState(from,to,days,today,byId){
+ const m=new Map();EQ.forEach(e=>{if(!m.has(e.station))m.set(e.station,{name:e.station,n:0,bad:new Set(),open:0,fixed:[],count:0});m.get(e.station).n++});
+ FAULTS.forEach(f=>{
+  const e=byId.get(f.equipment_id);if(!e)return;const s=m.get(e.station),a=bkkDay(f.found_at),b=f.fixed_at?bkkDay(f.fixed_at):null;
+  if(a>to)return;
+  if(b===null||b>to)s.open++;else if(b>=from)s.fixed.push(f);
+  if(isFault(f)&&a>=from)s.count++;
+  for(let x=Math.max(a,from);x<=Math.min(b??today,to);x++)s.bad.add(x);
+ });
+ return[...m.values()].sort((a,b)=>areaRank(a.name)-areaRank(b.name)||a.name.localeCompare(b.name,'th')).map(s=>({...s,badDays:s.bad.size,pct:days?(1-s.bad.size/days)*100:0,state:s.open?'no':s.fixed.length?'fix':'ok'}));
+}
+/* สถานะรายระบบหลังการแก้ไข: นับเป็นตัวอุปกรณ์ ณ สิ้นช่วง ตัวที่ซ่อมเสร็จแล้วนับเป็นพร้อม */
+function systemState(from,to,byId){
+ const m=new Map();EQ.forEach(e=>{if(!m.has(e.system))m.set(e.system,{name:e.system,n:0,hit:new Set(),open:new Set()});m.get(e.system).n++});
+ FAULTS.forEach(f=>{
+  const e=byId.get(f.equipment_id);if(!e||bkkDay(f.found_at)>to)return;const b=f.fixed_at?bkkDay(f.fixed_at):null,s=m.get(e.system);
+  if(b===null||b>to){s.open.add(e.id);s.hit.add(e.id)}else if(b>=from)s.hit.add(e.id);
+ });
+ const row=(name,n,hit,open)=>({name,n,hit,open,fixed:hit-open,ready:n-open,pct:n?(n-open)/n*100:0});
+ const rows=[...m.values()].map(s=>row(s.name,s.n,s.hit.size,s.open.size)).sort((a,b)=>a.pct-b.pct||a.name.localeCompare(b.name)),sum=k=>rows.reduce((a,x)=>a+x[k],0);
+ return{rows,total:row('รวมทุกระบบ',sum('n'),sum('hit'),sum('open'))};
+}
+const SYS_HEAD=['ระบบ','อุปกรณ์ทั้งหมด','เคยเสีย/ถูกถอดในช่วง','ซ่อมเสร็จแล้ว','ยังไม่พร้อม','พร้อมใช้งาน','ความพร้อมหลังแก้ไข'];
+const hrs=h=>h===null?'–':h<48?h.toFixed(1)+' ชม.':(h/24).toFixed(1)+' วัน';
+const DEV_HEAD=['อันดับ','สถานี','ระบบ','รหัสอุปกรณ์','ชื่อ / ตำแหน่ง','เสียในช่วง (ครั้ง)','เสียสะสม (ครั้ง)','วันที่ใช้ไม่ได้','เวลาซ่อมเฉลี่ย','อาการล่าสุด','สถานะ'];
+const devRow=(d,i)=>[i+1,d.e.station,d.e.system,d.e.code,[d.e.name,d.e.location].filter(Boolean).join(' · '),d.count,d.total,d.days,hrs(d.mttr),d.last.symptom,d.open?(isFault(openF.get(d.e.id))?'ยังเสีย':'ถูกถอดไปใช้'):'ใช้งานได้'];
+const FAULT_HEAD=['สถานี','ระบบ','รหัสอุปกรณ์','ชื่อ','พบเมื่อ','อาการ','ซ่อมเสร็จ','วิธีแก้ไข','WO','ยกมาจาก','S/N เดิม','S/N ใหม่','ผู้แจ้ง','ผู้ปิดงาน','หมายเหตุ'];
+const faultRow=({e,f})=>[e.station,e.system,e.code,e.name||'',fmt(f.found_at),f.symptom,fmt(f.fixed_at),ACTIONS[f.action]||(isFault(f)?'ยังไม่ได้ซ่อม':'ยังไม่ได้ใส่คืน'),f.wo_no||'',(x=>x?x.station+' '+x.code:'')(f.source_equipment_id&&eqById(f.source_equipment_id)),f.serial_out||'',f.serial_in||'',f.reported_by_name||'',f.fixed_by_name||'',f.note||''];
+function highlights(r){
+ const out=[`ความพร้อมเฉลี่ยของอุปกรณ์ ${pc(r.pct)} จาก ${r.n.toLocaleString()} รายการ ตลอด ${r.days} วัน`];
+ const low=r.systems[0];
+ out.push(low&&low.pct<100?`ระบบที่ความพร้อมต่ำสุดคือ ${low.name} ${pc(low.pct)} (เสียใหม่ ${low.count} ครั้ง)`:'ไม่มีการแจ้งเสียในช่วงเวลานี้');
+ const top=r.devices[0];
+ if(top&&top.count)out.push(`อุปกรณ์ที่เสียบ่อยที่สุดคือ ${top.e.code} ที่ ${top.e.station} จำนวน ${top.count} ครั้ง`);
+ out.push(r.open?`ขณะนี้มีอุปกรณ์เสียค้าง ${r.open} รายการ`:'ขณะนี้ไม่มีอุปกรณ์เสียค้าง');
+ return out;
+}
+function lineChart(r){
+ const NS='http://www.w3.org/2000/svg',W=1000,H=200,L=62,B=24,T=10;
+ const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('role','img');svg.setAttribute('aria-label','ความพร้อมรายวัน');
+ const add=(tag,a,text)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(text)e.textContent=text;svg.append(e);return e};
+ const lowest=Math.min(...r.daily.map(d=>d.pct));let min=Math.floor(lowest*10)/10;if(100-min<.5)min=99.5;
+ const x=i=>L+(r.daily.length<2?(W-L-12)/2:i*(W-L-12)/(r.daily.length-1)),y=v=>T+(100-v)/(100-min)*(H-T-B);
+ [100,(100+min)/2,min].forEach(v=>{add('line',{x1:L,x2:W-8,y1:y(v),y2:y(v),stroke:'#e1e6ec'});add('text',{x:L-8,y:y(v)+4,'text-anchor':'end','font-size':12,fill:'#56647d'},v.toFixed(2)+'%')});
+ add('polyline',{points:r.daily.map((d,i)=>x(i)+','+y(d.pct)).join(' '),fill:'none',stroke:'#2a78d6','stroke-width':2});
+ r.daily.forEach((d,i)=>{const c=add('circle',{cx:x(i),cy:y(d.pct),r:r.daily.length>60?2:4,fill:'#2a78d6'});const t=document.createElementNS(NS,'title');t.textContent=`${thDay(d.day)}: ${pc(d.pct)} เสีย ${d.down} รายการ`;c.append(t)});
+ add('text',{x:L,y:H-5,'font-size':12,fill:'#56647d'},thDay(r.from));add('text',{x:W-8,y:H-5,'font-size':12,fill:'#56647d','text-anchor':'end'},thDay(r.to));
+ return svg;
+}
+function table(head,rows){
+ const t=el('table'),tr=(r,h)=>{const x=el('tr');r.forEach(c=>x.append(el(h?'th':'td','',String(c))));return x};
+ t.append(tr(head,true));rows.forEach(r=>t.append(tr(r)));const w=el('div','tw');w.append(t);return w;
+}
+function section(page,title,sub,long){const s=el('section','db-sec'+(long?' long':''));s.append(el('h3','',title));if(sub)s.append(el('p','db-sub',sub));page.append(s);return s}
+function bars(box,rows){rows.forEach(([name,pct,text])=>{const r=el('div','db-row'),t=el('div','db-track'),i=el('i');i.style.width=pct+'%';t.append(i);r.append(el('span','',name),t,el('em','',text));box.append(r)})}
+function heat(r){
+ const names=[...new Set(EQ.map(e=>e.system))].sort(),t=el('table','heat'),head=el('tr');
+ ['สถานี / อาคาร',...names].forEach(n=>head.append(el('th','',n)));t.append(head);
+ r.areas.forEach(a=>{const tr=el('tr');tr.append(el('td','',a));names.forEach(n=>{const c=r.cells.get(a+'|'+n),td=el('td','',c?(c.pct<100?pc(c.pct).replace('%',''):'100'):'–');
+  if(c){const bad=100-c.pct;td.style.background=bad<=0?'#eef2f6':bad<.5?'#fde0df':bad<2?'#f6adaa':'#e66767';td.title=`${a} ${n}: ${pc(c.pct)} จาก ${c.n} รายการ เสียใหม่ ${c.count} ครั้ง`}tr.append(td)});t.append(tr)});
+ const w=el('div','tw');w.append(t);return w;
+}
+function exportExcel(r){
+ const wb=XLSX.utils.book_new();
+ const add=(name,rows)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=rows[0].map((_,i)=>({wch:Math.min(48,Math.max(12,...rows.map(x=>String(x[i]??'').length+2)))}));XLSX.utils.book_append_sheet(wb,ws,name)};
+ const p=v=>Math.floor(v*100)/100;
+ add('สรุปผู้บริหาร',[['หัวข้อ','ค่า'],['ช่วงเวลา',thDay(r.from)+' – '+thDay(r.to)],['ออกรายงานเมื่อ',fmt(Date.now())],['ความพร้อมเฉลี่ย (%)',p(r.pct)],['อุปกรณ์ทั้งหมด',r.n],['เสียค้างขณะนี้',r.open],['แจ้งเสียใหม่ (ครั้ง)',r.count],['เวลาซ่อมเฉลี่ย (ชม.)',r.mttr===null?'-':p(r.mttr)],...highlights(r).map((h,i)=>['ข้อสังเกต '+(i+1),h]),['ชีตสถิติรายอุปกรณ์แสดงสถานี',devStation||'ทุกสถานี']]);
+ add('ความพร้อมรายสถานี',[['สถานี','อุปกรณ์','สถานะสิ้นช่วง','ค้าง','ซ่อมเสร็จในช่วง','เสียใหม่ (ครั้ง)','วันที่พร้อมครบ','วันที่นับ','ความพร้อม (%)'],...r.stn.map(s=>[s.name,s.n,STATE[s.state],s.open,s.fixed.length,s.count,r.days-s.badDays,r.days,p(s.pct)])]);
+ add('ระบบหลังการแก้ไข',[[...SYS_HEAD.slice(0,6),'ความพร้อมหลังแก้ไข (%)'],...[...r.fixedSys.rows,r.fixedSys.total].map(x=>[x.name,x.n,x.hit,x.fixed,x.open,x.ready,p(x.pct)])]);
+ add('ความพร้อมตามระบบ',[['ระบบ','อุปกรณ์','เสียค้าง','เสียใหม่ (ครั้ง)','วันที่พร้อมครบ','วันที่นับ','ความพร้อม (%)'],...r.systems.map(s=>[s.name,s.n,s.down,s.count,s.okDays,r.days,p(s.pct)])]);
+ add('ตามสถานีและระบบ',[['สถานี','ระบบ','อุปกรณ์','เสียค้าง','เสียใหม่ (ครั้ง)','วันที่พร้อมครบ','วันที่นับ','ความพร้อม (%)'],...[...r.cells].map(([k,c])=>[...k.split('|'),c.n,c.down,c.count,c.okDays,r.days,p(c.pct)]).sort((a,b)=>areaRank(a[0])-areaRank(b[0])||a[1].localeCompare(b[1]))]);
+ add('สถิติรายอุปกรณ์',[DEV_HEAD,...devicesOf(r).map(devRow)]);
+ add('รายการเสีย',[FAULT_HEAD,...r.faults.map(faultRow)]);
+ add('รายวัน',[['วันที่','อุปกรณ์เสีย','ความพร้อม (%)'],...r.daily.map(d=>[isoDay(d.day),d.down,p(d.pct)])]);
+ XLSX.writeFile(wb,`readiness_report_${isoDay(r.from)}_${isoDay(r.to)}.xlsx`);
+}
+const STATE={ok:'พร้อมตลอดช่วง',fix:'ซ่อมแล้ว พร้อม',no:'ไม่พร้อม'};
+function drawDash(){
+ const keep=dash.scrollTop;dash.innerHTML='';
+ if(!range)range=PRESETS['เดือนนี้']();
+ const bar=el('div','db-bar'),page=el('div','db-page');dash.append(bar,page);
+ const btn=(t,fn,cls)=>{const b=el('button',cls,t);b.onclick=fn;bar.append(b);return b};
+ btn('← กลับแผนผัง',closeDash,'back');
+ for(const[k,f]of Object.entries(PRESETS))btn(k,()=>{range=f();drawDash()});
+ const mon=input('month',isoDay(range[0]).slice(0,7));mon.setAttribute('aria-label','เลือกเดือน');mon.onchange=()=>{if(!mon.value)return;const[y,m]=mon.value.split('-').map(Number);range=[Date.UTC(y,m-1,1)/864e5,Date.UTC(y,m,0)/864e5];drawDash()};bar.append(mon);
+ const from=input('date',isoDay(range[0])),to=input('date',isoDay(range[1]));from.setAttribute('aria-label','ตั้งแต่');to.setAttribute('aria-label','ถึง');
+ from.onchange=to.onchange=()=>{if(from.value&&to.value&&from.value<=to.value){range=[dayNum(from.value),dayNum(to.value)];drawDash()}};
+ bar.append(from,el('span','','ถึง'),to,el('span','sp'));
+ if(!EQ.length){page.append(el('p','','ยังไม่มีข้อมูลอุปกรณ์ กลับไปที่แผนผังแล้วกด "เมนู"'));return}
+ const r=analyse(range[0],range[1]);
+ if(!r.days){page.append(el('p','','ช่วงเวลาที่เลือกยังมาไม่ถึง'));return}
+ if(LIVE)btn('โหลดข้อมูลใหม่',()=>loadLive().catch(fail));
+ btn('ส่งออก Excel',()=>exportExcel(r),'go');btn('พิมพ์ / บันทึก PDF',()=>window.print(),'go');
+ page.append(el('h2','','รายงานความพร้อมอุปกรณ์ รถไฟฟ้าสายสีแดง'),el('p','db-sub',`${thDay(r.from)} – ${thDay(r.to)} · ออกรายงาน ${fmt(Date.now())}${LIVE?'':' · โหมดทดลอง (ข้อมูลในเครื่องนี้)'}`));
+ if(!LIVE&&store.get('sta_sample'))page.append(el('p','sample','ข้อมูลสมมติเพื่อทดลองใช้งาน ไม่ใช่ข้อมูลอุปกรณ์จริง'));
+ const k=el('div','db-kpi');page.append(k);
+ [[pc(r.pct),'ความพร้อมเฉลี่ยในช่วง'],[pc((r.n-r.open)/r.n*100),'ความพร้อมขณะนี้'],[r.open.toLocaleString(),'เสียค้างขณะนี้ (รายการ)'],[r.count.toLocaleString(),'แจ้งเสียใหม่ (ครั้ง)'],[hrs(r.mttr),'เวลาซ่อมเฉลี่ย']].forEach(([v,t])=>{const d=el('div');d.append(el('b','',v),el('span','',t));k.append(d)});
+ const sum=section(page,'สรุปสำหรับผู้บริหาร'),ul=el('ul');highlights(r).forEach(h=>ul.append(el('li','',h)));sum.append(ul);
+ const up=r.stn.filter(x=>x.state!=='no'),end=r.to>=bkkDay(Date.now())?'ณ ปัจจุบัน':'ณ '+thDay(r.to);
+ const rs=section(page,'สรุปความพร้อมหลังการแก้ไข '+end,'ดูเฉพาะสถานะล่าสุด สถานีที่เคยเสียแต่ซ่อมเสร็จแล้วนับเป็นพร้อมใช้งาน · มีอุปกรณ์ใช้ไม่ได้ 1 ตัว = สถานีไม่พร้อม'),chips=el('div','chips2');
+ rs.append(el('p','',`พร้อมใช้งาน ${up.length} จาก ${r.stn.length} แห่ง (${pc(up.length/r.stn.length*100)}) · ซ่อมเสร็จแล้วกลับมาพร้อม ${up.filter(x=>x.state==='fix').length} แห่ง · ยังไม่พร้อม ${r.stn.length-up.length} แห่ง`));
+ r.stn.forEach(x=>chips.append(el('span',x.state,`${x.name} · ${x.state==='no'?'ค้าง '+x.open:x.state==='fix'?'ซ่อมแล้ว '+x.fixed.length:'พร้อม'}`)));rs.append(chips);
+ const all=r.stn.length*r.days,badSt=r.stn.reduce((a,x)=>a+x.badDays,0);
+ section(page,'ความพร้อมรายสถานี (นับรวมช่วงที่เสีย)',`นับเป็นสถานี-วัน: ไม่พร้อม ${badSt} จาก ${all} วัน ความพร้อม ${pc((1-badSt/all)*100)}`,true).append(table(['สถานี / อาคาร','อุปกรณ์','เสียใหม่ (ครั้ง)','ซ่อมเสร็จ','ค้าง','วันที่พร้อมครบ','ความพร้อม'],r.stn.map(x=>[x.name,x.n,x.count,x.fixed.length,x.open,(r.days-x.badDays)+' / '+r.days,pc(x.pct)])));
+ const ft=table(SYS_HEAD,[...r.fixedSys.rows,r.fixedSys.total].map(x=>[x.name,x.n,x.hit,x.fixed,x.open,`${x.ready} / ${x.n}`,pc(x.pct)]));ft.querySelector('tr:last-child').style.fontWeight='700';
+ section(page,'ความพร้อมของแต่ละระบบหลังการแก้ไข '+end,'นับเป็นตัวอุปกรณ์ ตัวที่ซ่อมเสร็จแล้วนับเป็นพร้อมใช้งาน · ความพร้อม = พร้อมใช้งาน ÷ อุปกรณ์ทั้งหมดของระบบ',true).append(ft);
+ section(page,'ความพร้อมของแต่ละระบบ (นับรวมช่วงที่เสีย)','นับเป็นอุปกรณ์-วันในช่วงที่เลือก เรียงจากต่ำไปสูง').append(table(['ระบบ','อุปกรณ์','เสียค้าง','เสียใหม่ (ครั้ง)','วันที่พร้อมครบ','ความพร้อม'],r.systems.map(x=>[x.name,x.n,x.down,x.count,x.okDays+' / '+r.days,pc(x.pct)])));
+ const most=Math.max(...r.systems.map(x=>x.count));
+ if(most)bars(section(page,'จำนวนครั้งที่เสียใหม่ แยกตามระบบ'),[...r.systems].sort((a,b)=>b.count-a.count).map(x=>[x.name,x.count/most*100,x.count+' ครั้ง']));
+ section(page,'ความพร้อมรายวัน','แกนตั้งไม่ได้เริ่มจาก 0 · ชี้ที่จุดเพื่อดูจำนวนที่เสีย').append(lineChart(r));
+ section(page,'ความพร้อมตามสถานีและระบบ (%)','สีแดงเข้มขึ้นตามสัดส่วนเวลาที่ใช้ไม่ได้ · – คือไม่มีอุปกรณ์',true).append(heat(r));
+ const shown=devicesOf(r),where=devStation||'ทุกสถานี';
+ const top=section(page,'สถิติการเสียรายอุปกรณ์ — '+where,shown.length>20?`แสดง 20 อันดับแรกจาก ${shown.length} รายการ (ดูครบใน Excel)`:'เรียงตามจำนวนครั้งที่เสียในช่วง',true);
+ const pick=el('select','db-screen');pick.setAttribute('aria-label','เลือกสถานีสำหรับสถิติรายอุปกรณ์');
+ [['','ทุกสถานี'],...r.areas.map(a=>[a,`${a} (${r.devices.filter(d=>d.e.station===a).length})`])].forEach(([v,t])=>{const o=el('option','',t);o.value=v;pick.append(o)});
+ pick.value=devStation;pick.onchange=()=>{devStation=pick.value;drawDash();dash.querySelector('select').focus({preventScroll:true})};
+ top.querySelector('h3').after(pick);
+ top.append(shown.length?table(DEV_HEAD,shown.slice(0,20).map(devRow)):el('p','',`ไม่มีอุปกรณ์เสียในช่วงเวลานี้ (${where})`));
+ const acts=Object.entries(r.act);
+ if(acts.length){const total=acts.reduce((a,[,n])=>a+n,0);bars(section(page,'วิธีแก้ไขของงานที่ซ่อมเสร็จ'),acts.sort((a,b)=>b[1]-a[1]).map(([a,n])=>[ACTIONS[a],n/total*100,`${n} ครั้ง`]))}
+ const pending=r.faults.filter(x=>!x.f.fixed_at&&openF.has(x.e.id));
+ if(pending.length)section(page,'รายการที่ยังรอซ่อม',pending.length>30?`แสดง 30 จาก ${pending.length} รายการ`:'',true).append(table(['สถานี','ระบบ','รหัสอุปกรณ์','พบเมื่อ','อาการ'],pending.slice(0,30).map(({e,f})=>[e.station,e.system,e.code,fmt(f.found_at),f.symptom])));
+ const sign=el('div','db-sign');['ผู้จัดทำ','ผู้ตรวจสอบ','ผู้อนุมัติ'].forEach(t=>{const d=el('div');d.append(el('div','','ลงชื่อ ........................................'),el('div','',t),el('div','','วันที่ ......../......../........'));sign.append(d)});page.append(sign);
+ const off=EQ.filter(e=>!LOCATIONS.some(l=>keyOf(l)===e.station));
+ if(off.length){const s=section(page,'บันทึกการเสียในพื้นที่ที่ไม่อยู่บนแผนผัง');s.classList.add('db-off');[...new Set(off.map(e=>e.station+'|'+e.system))].forEach(x=>{const[a,b]=x.split('|'),bt=el('button','',a+' · '+b);bt.onclick=()=>openSystem(a,b);s.append(bt,' ')})}
+ dash.scrollTop=keep;
+}
+function closeDash(){dash.hidden=true;document.body.classList.remove('dash-open')}
+$('report').onclick=()=>{stopTour();dash.hidden=false;document.body.classList.add('dash-open');dash.scrollTop=0;drawDash()};
+
+/* ---------- ข้อมูล: Supabase หรือโหมดทดลอง ---------- */
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+async function fetchAll(t){
+ let out=[];
+ for(let from=0;;){const{data,error}=await sb.from(t).select('*').order('id').range(from,from+999);if(error)throw error;if(!data.length)return out;out=out.concat(data);from+=data.length}
+}
+/* ---- Session ร่วมกับหน้าหลัก ---- */
+const leave=(t,k)=>{ses.setItem('RL_PORTAL_MSG',JSON.stringify({t,k:k||'warn'}));location.replace(PORTAL)};
+function expired(){
+ const a=+ses.getItem('RL_LOGIN_AT'),l=+ses.getItem('RL_LAST_ACTIVE'),n=Date.now();
+ return!a||!l?'กรุณาเข้าสู่ระบบใหม่':n-a>MAX_HOURS*36e5?`ครบเวลาใช้งานสูงสุด ${MAX_HOURS} ชั่วโมง กรุณาเข้าสู่ระบบใหม่`:n-l>IDLE_MIN*6e4?`ออกจากระบบอัตโนมัติ เนื่องจากไม่มีการใช้งานเกิน ${IDLE_MIN} นาที`:'';
+}
+let lastTouch=0;
+if(LIVE){
+ ['mousemove','pointerdown','keydown','wheel'].forEach(t=>addEventListener(t,()=>{const n=Date.now();if(!role||n-lastTouch<1e4||expired())return;lastTouch=n;ses.setItem('RL_LAST_ACTIVE',String(n))},{passive:true}));
+ const check=()=>{const why=role&&expired();if(why)signOut(why)};
+ setInterval(check,15e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+}
+async function signOut(why){
+ role=null;await sb.auth.signOut({scope:'local'}).catch(()=>{});ses.removeItem('RL_LOGIN_AT');ses.removeItem('RL_LAST_ACTIVE');
+ if(PORTAL){leave(why||'ออกจากระบบเรียบร้อยแล้ว',why?'warn':'info');return}
+ EQ=[];FAULTS=[];refresh();if(why)toast(why);loginForm();
+}
+let channel=null,reloadT=0;
+async function loadLive(){
+ const{data:{session}}=await sb.auth.getSession();
+ if(!session||expired()){if(session)return signOut(expired());if(PORTAL){location.replace(PORTAL);return}role=null;EQ=[];FAULTS=[];refresh();loginForm();return}
+ const{data,error}=await sb.from('sta_profiles').select('role,is_active,display_name,email').eq('user_id',session.user.id).maybeSingle();if(error)throw error;
+ if(!data||!data.is_active){
+  const t='บัญชีนี้ยังไม่ได้รับสิทธิ์ใช้งานระบบความพร้อมอุปกรณ์สถานี กรุณาติดต่อผู้ดูแลระบบ';
+  if(PORTAL){leave(t);return}role=null;EQ=[];FAULTS=[];refresh();show('ยังไม่มีสิทธิ์');body.append(el('p','',t),btn('ออกจากระบบ',()=>signOut()));return;
+ }
+ role=data.role;myName=data.display_name||data.email||'';myEmail=session.user.email||'';
+ [EQ,FAULTS]=await Promise.all([fetchAll('sta_equipment'),fetchAll('sta_faults')]);refresh();
+ if(!channel){const again=()=>{clearTimeout(reloadT);reloadT=setTimeout(()=>role&&loadLive().catch(()=>{}),500)};
+  channel=sb.channel('sta');['sta_faults','sta_equipment','sta_profiles'].forEach(t=>channel.on('postgres_changes',{event:'*',schema:'public',table:t},again));channel.subscribe()}
+}
+async function saveFault(row){
+ if(openF.has(row.equipment_id))throw new Error('อุปกรณ์นี้มีรายการที่ยังไม่ปิดงานอยู่แล้ว');
+ if(new Date(row.found_at)>Date.now()+3e5)throw new Error('เวลาที่พบต้องไม่เกินเวลาปัจจุบัน');
+ if(LIVE){const{error}=await sb.rpc('sta_report_fault',{p_equipment:row.equipment_id,p_symptom:row.symptom,p_at:row.found_at});if(error)throw error;FAULTS=await fetchAll('sta_faults');return}
+ keepLocal([...FAULTS,{id:nextId(),kind:'fault',fixed_at:null,action:null,reported_by_name:demoName(),...row}]);
+}
+const nextId=()=>FAULTS.reduce((m,f)=>Math.max(m,f.id),0)+1,demoName=()=>ROLES[role]+' (ทดลอง)';
+function keepLocal(next){if(!store.set('sta_faults',next)&&!AUTO_SAMPLE)throw new Error('เบราว์เซอร์ไม่ยอมเก็บข้อมูล');FAULTS=next}
+async function saveFix(f,patch){
+ if(new Date(patch.fixed_at)>Date.now()+3e5)throw new Error('เวลาซ่อมเสร็จต้องไม่เกินเวลาปัจจุบัน');
+ if(LIVE){
+  const{error}=await sb.rpc('sta_close_fault',{p_id:f.id,p_action:patch.action,p_at:patch.fixed_at,p_wo:patch.wo_no,p_source:patch.source_equipment_id,p_serial_out:patch.serial_out,p_serial_in:patch.serial_in,p_note:patch.note});
+  if(error)throw error;FAULTS=await fetchAll('sta_faults');return;
+ }
+ const next=FAULTS.map(x=>x.id===f.id?{...x,...patch,fixed_by_name:demoName()}:x),e=eqById(f.equipment_id);
+ if(patch.action==='from_other'){
+  if(!patch.source_equipment_id||openF.has(patch.source_equipment_id))throw new Error('อุปกรณ์ต้นทางใช้ไม่ได้ เลือกตัวอื่น');
+  next.push({id:nextId(),equipment_id:patch.source_equipment_id,kind:'removed',linked_fault_id:f.id,found_at:patch.fixed_at,symptom:`ถูกถอดไปใช้ที่ ${e.station} (${e.code})`,fixed_at:null,action:null,reported_by_name:demoName()});
+ }
+ keepLocal(next);
+}
+
+/* ---------- รายการอุปกรณ์ ---------- */
+const sig=e=>e?[e.code,e.system,e.name||'',e.location||''].join('|'):'';
+async function readEquipment(file){
+ const isCsv=/\.csv$/i.test(file.name);
+ const wb=isCsv?XLSX.read(await file.text(),{type:'string',raw:true}):XLSX.read(await file.arrayBuffer());
+ const raw=XLSX.utils.sheet_to_json(wb.Sheets['สถานี']||wb.Sheets[wb.SheetNames[0]],{defval:''}),g=(r,a,b)=>String(r[a]??r[b]??'').trim();
+ const rows=raw.map(r=>({id:+r.id||0,code:g(r,'รหัสอุปกรณ์','code'),station:g(r,'สถานี','station'),system:g(r,'ระบบ','system'),name:g(r,'ชื่อ/รายละเอียด','name'),location:g(r,'ตำแหน่งอุปกรณ์','location')})).filter(r=>r.code&&r.station);
+ if(!rows.length)throw new Error('ไม่พบคอลัมน์ รหัสอุปกรณ์ และ สถานี');
+ if(!rows.every(r=>r.id>0)){   /* ไฟล์ไม่มี id ครบ: จับคู่กับอุปกรณ์เดิมที่ข้อมูลตรงกัน ที่เหลือให้เลขใหม่ */
+  const pool=new Map();EQ.forEach(e=>{const k=e.station+'|'+sig(e);pool.set(k,[...(pool.get(k)||[]),e.id])});
+  let n=EQ.reduce((m,e)=>Math.max(m,e.id),0);rows.forEach(r=>{const p=pool.get(r.station+'|'+sig(r));r.id=p&&p.length?p.shift():++n});
+ }
+ return rows;
+}
+function exportEquipment(){
+ const wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['id','รหัสอุปกรณ์','สถานี','ระบบ','ชื่อ/รายละเอียด','ตำแหน่งอุปกรณ์'],...EQ.map(e=>[e.id,e.code,e.station,e.system,e.name||'',e.location||''])]),'สถานี');XLSX.writeFile(wb,'station_equipment.xlsx');
+}
+function equipmentForm(){
+ show('รายการอุปกรณ์');
+ body.append(btn('กลับ',menu),el('p','',`ขณะนี้มี ${EQ.length.toLocaleString()} รายการ`));
+ if(EQ.length)body.append(btn('ดาวน์โหลดรายการปัจจุบัน (Excel)',exportEquipment));
+ body.append(el('p','hint','เลือกไฟล์ Excel หรือ CSV ที่มีคอลัมน์ รหัสอุปกรณ์, สถานี, ระบบ, ชื่อ/รายละเอียด, ตำแหน่งอุปกรณ์ ไฟล์ใหม่จะแทนที่รายการทั้งชุด ถ้าแค่แก้บางรายการ ให้ดาวน์โหลดรายการปัจจุบันไปแก้ โดยไม่ลบคอลัมน์ id'));
+ const f=el('input'),msg=el('p','msg'),box=el('div');f.type='file';f.accept='.xlsx,.csv';f.setAttribute('aria-label','ไฟล์รายการอุปกรณ์');body.append(f,msg,box);
+ f.onchange=async()=>{
+  msg.textContent='';box.innerHTML='';if(!f.files[0])return;
+  try{
+   const rows=await readEquipment(f.files[0]);let c;
+   if(LIVE){const{data,error}=await sb.rpc('sta_import_equipment',{p_rows:rows,p_dry:true});if(error)throw error;c=data}
+   else{
+    const next=new Map(rows.map(e=>[e.id,e])),prev=new Map(EQ.map(e=>[e.id,e]));
+    if(next.size!==rows.length)throw new Error('มีเลข id ซ้ำในไฟล์');
+    const bad=FAULTS.find(x=>prev.has(x.equipment_id)&&sig(prev.get(x.equipment_id))!==sig(next.get(x.equipment_id)));
+    if(bad)throw new Error(`อุปกรณ์ ${prev.get(bad.equipment_id).code} ที่มีประวัติการเสีย ไม่ตรงกับไฟล์ใหม่ จึงยังไม่โหลดทับ`);
+    const add=rows.filter(e=>!prev.has(e.id)).length,change=rows.filter(e=>prev.has(e.id)&&(sig(prev.get(e.id))!==sig(e)||prev.get(e.id).station!==e.station)).length;
+    c={add,change,same:rows.length-add-change,remove:EQ.filter(e=>!next.has(e.id)).length};
+   }
+   const off=[...new Set(rows.map(e=>e.station))].filter(a=>!AREA_ORDER.includes(a));
+   box.append(el('p','',`ตรวจแล้ว ${rows.length.toLocaleString()} รายการ: เพิ่ม ${c.add} แก้ไข ${c.change} ลบ ${c.remove} เหมือนเดิม ${c.same}`));
+   if(off.length)box.append(el('p','msg',`ชื่อสถานีที่ไม่อยู่บนแผนผัง: ${off.slice(0,8).join(', ')} (บันทึกได้ แต่จะไม่ขึ้นบนแผนผัง)`));
+   const save=btn('บันทึกรายการนี้',async()=>{
+    if(c.remove&&!confirm(`อุปกรณ์เดิม ${c.remove} รายการที่ไม่อยู่ในไฟล์จะถูกลบ ต้องการบันทึกหรือไม่`))return;
+    save.disabled=true;
+    try{
+     if(LIVE){const{error}=await sb.rpc('sta_import_equipment',{p_rows:rows,p_dry:false});if(error)throw error;EQ=await fetchAll('sta_equipment')}
+     else{EQ=rows;store.set('sta_sample',false);if(!store.set('sta_equipment',EQ))toast('เบราว์เซอร์เก็บข้อมูลไม่ได้ ใช้ได้เฉพาะรอบนี้')}
+     refresh();equipmentForm();toast(`บันทึก ${rows.length.toLocaleString()} รายการแล้ว`);
+    }catch(x){msg.textContent='บันทึกไม่สำเร็จ: '+x.message;save.disabled=false}
+   },'go');box.append(save);
+  }catch(x){msg.textContent='อ่านไฟล์ไม่สำเร็จ: '+x.message}
+ };
+}
+
+/* ---------- ผู้ใช้งาน (Super Admin) ---------- */
+const roleSelect=v=>{const x=el('select');x.setAttribute('aria-label','ระดับสิทธิ์');for(const[k,t]of Object.entries(ROLES)){const o=el('option','',t);o.value=k;x.append(o)}x.value=v;return x};
+async function usersForm(){
+ show('ผู้ใช้งานและสิทธิ์');const back=btn('กลับ',menu),wait=el('p','','กำลังโหลด');body.append(back,btn('เพิ่มผู้ใช้ใหม่',newUserForm,'go'),wait);
+ const{data,error}=await sb.from('sta_profiles').select('*').order('email');if(!back.isConnected)return;if(error){wait.textContent=error.message;return}
+ wait.className='hint';wait.textContent='ดูอย่างเดียว = ดูแผนผังและรายงาน · ช่าง = แจ้งเสียและบันทึกการซ่อม · ผู้ดูแลระบบ = ลบรายการได้ · Super Admin = จัดการผู้ใช้และรายการอุปกรณ์';
+ data.sort((a,b)=>a.is_active-b.is_active).forEach(u=>{
+  const r=el('div','urow'),n=el('div'),rs=roleSelect(u.role),on=el('label'),c=el('input');c.type='checkbox';c.checked=u.is_active;on.append(c,' อนุมัติ');
+  n.append(el('b','',u.display_name||u.email),el('small','',u.email||''));const acts=el('div','acts');
+  acts.append(btn('บันทึก',async()=>{const{data:d,error:x}=await sb.from('sta_profiles').update({role:rs.value,is_active:c.checked}).eq('user_id',u.user_id).select('user_id');toast(x?'บันทึกไม่สำเร็จ: '+x.message:d.length?'บันทึกสิทธิ์แล้ว':'ไม่มีสิทธิ์แก้ไข');if(x)usersForm()},'go'),btn('ตั้งรหัสผ่าน',()=>passwordForm(u)));
+  r.append(n,rs,on,acts);body.append(r);
+ });
+}
+function newUserForm(){
+ show('เพิ่มผู้ใช้ใหม่');const form=el('form'),msg=el('p','msg');body.append(form);
+ const m=field(form,'อีเมล',input('email','',1)),n=field(form,'ชื่อ',input('text','',1)),p=field(form,'รหัสผ่านเริ่มต้น (อย่างน้อย 8 ตัว)',input('text','',1)),r=field(form,'ระดับสิทธิ์',roleSelect('technician'));p.minLength=8;
+ const save=el('button','act go','สร้างบัญชี');form.append(msg,save,btn('ยกเลิก',usersForm));
+ form.onsubmit=async ev=>{ev.preventDefault();save.disabled=true;const{error}=await sb.rpc('sta_create_user',{p_email:m.value,p_password:p.value,p_name:n.value,p_role:r.value});if(error){msg.textContent=error.message;save.disabled=false;return}usersForm();toast('สร้างบัญชีแล้ว เข้าสู่ระบบได้ทันที')};
+}
+function passwordForm(u){
+ show(u?'ตั้งรหัสผ่านให้ผู้ใช้':'เปลี่ยนรหัสผ่าน');const form=el('form'),msg=el('p','msg');body.append(el('p','',u?`${u.display_name||''} ${u.email}`:myEmail),form);
+ const p=field(form,'รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)',input(u?'text':'password','',1)),p2=u?null:field(form,'ยืนยันรหัสผ่านใหม่',input('password','',1));p.minLength=8;
+ const save=el('button','act go','บันทึก');form.append(msg,save,btn('ยกเลิก',u?usersForm:menu));
+ form.onsubmit=async ev=>{ev.preventDefault();if(p2&&p2.value!==p.value){msg.textContent='รหัสผ่านทั้งสองช่องไม่ตรงกัน';return}save.disabled=true;
+  const{error}=u?await sb.rpc('sta_set_password',{p_user:u.user_id,p_password:p.value}):await sb.auth.updateUser({password:p.value});if(error){msg.textContent=error.message;save.disabled=false;return}u?usersForm():menu();toast('บันทึกรหัสผ่านใหม่แล้ว')};
+}
+
+/* ---------- เมนู ---------- */
+function loginForm(){
+ show('เข้าสู่ระบบ');const form=el('form'),msg=el('p','msg');body.append(form);
+ const u=field(form,'อีเมล',input('email','',1)),p=field(form,'รหัสผ่าน',input('password','',1));
+ form.append(msg,el('button','act go','เข้าสู่ระบบ'));
+ form.onsubmit=async ev=>{ev.preventDefault();
+  const{error}=await sb.auth.signInWithPassword({email:u.value,password:p.value});
+  if(error){msg.textContent='เข้าสู่ระบบไม่สำเร็จ ตรวจอีเมลและรหัสผ่าน';return}
+  const n=String(Date.now());ses.setItem('RL_LOGIN_AT',n);ses.setItem('RL_LAST_ACTIVE',n);dlg.close();loadLive().catch(fail);
+ };
+}
+function menu(){
+ stopTour();
+ if(LIVE&&!role){PORTAL?location.replace(PORTAL):loginForm();return}
+ show('เมนู');
+ if(LIVE){
+  const p=el('p','',(myName||myEmail)+' ');p.append(el('span','pill',ROLES[role]));body.append(p);
+  if(PORTAL)body.append(btn('หน้าหลัก',()=>location.href=PORTAL));
+  if(isSuper())body.append(btn('ผู้ใช้งานและสิทธิ์',usersForm),btn('รายการอุปกรณ์',equipmentForm));
+  body.append(btn('เปลี่ยนรหัสผ่าน',()=>passwordForm()),btn('ออกจากระบบ',()=>signOut()));return;
+ }
+ body.append(el('p','','โหมดทดลอง ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น'));
+ const r=roleSelect(role);r.onchange=()=>{role=r.value;menu();refresh();toast('ทดลองใช้ในบทบาท '+ROLES[role])};const f=el('label','f');f.append(el('span','','ทดลองเป็นผู้ใช้ระดับ'),r);body.append(f);
+ if(isSuper())body.append(btn('รายการอุปกรณ์',equipmentForm));
+ body.append(btn('ใช้ข้อมูลสมมติ',()=>{if(EQ.length&&!store.get('sta_sample')&&!confirm('ข้อมูลที่โหลดไว้ในเครื่องนี้จะถูกแทนที่ ต้องการทำต่อหรือไม่'))return;loadSample();dlg.close();toast('โหลดข้อมูลสมมติแล้ว')}));
+}
+$('account').onclick=menu;
+
+/* ---------- ข้อมูลสมมติสำหรับทดลอง ---------- */
+function loadSample(){
+ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,pickOne=a=>a[Math.floor(rnd()*a.length)];
+ const SYS={CCTV:['CAM','กล้องวงจรปิด',10,['ภาพดับ','ภาพสั่น','บันทึกภาพไม่ได้']],PAS:['SPK','ลำโพงประกาศ',12,['ไม่มีเสียง','เสียงแตก']],PID:['PID','จอแสดงข้อมูลผู้โดยสาร',4,['จอดับ','ข้อความค้าง']],TEL:['TEL','โทรศัพท์',5,['ไม่มีสัญญาณ','ปุ่มกดเสีย']],DTS:['SW','สวิตช์เครือข่าย',3,['พอร์ตเสีย','ไฟเลี้ยงดับ']],RAD:['BTS','วิทยุสื่อสาร',2,['สัญญาณอ่อน','ติดต่อไม่ได้']]};
+ const eq=[],ft=[];let id=0;
+ AREA_ORDER.forEach(st=>{for(const[sys,[c,name,n]]of Object.entries(SYS)){if(['BSS','MEA'].includes(st)&&['PID','RAD'].includes(sys))continue;for(let i=1;i<=n;i++)eq.push({id:++id,code:`${c}-${st.split(' ')[0]}-${String(i).padStart(2,'0')}`,station:st,system:sys,name,location:pickOne(['ชั้นจำหน่ายตั๋ว','ชานชาลา 1','ชานชาลา 2','ห้องสื่อสาร'])})}});
+ const now=Date.now(),busy=new Set(),iso=t=>new Date(t).toISOString();let fid=0;
+ for(let i=0;i<46;i++){
+  const e=pickOne(eq);if(busy.has(e.id))continue;const at=now-(3+rnd()*85)*864e5,dur=(2+rnd()*70)*36e5,act=pickOne(['no_replace','no_replace','new_from_store','new_from_store','repaired_unit']);busy.add(e.id);
+  ft.push({id:++fid,equipment_id:e.id,kind:'fault',found_at:iso(at),symptom:pickOne(SYS[e.system][3]),fixed_at:iso(Math.min(at+dur,now-36e5)),action:act,wo_no:act==='new_from_store'?'WO-ตัวอย่าง-'+(100+i):null,note:null,reported_by_name:'ช่าง (สมมติ)',fixed_by_name:'ช่าง (สมมติ)'});
+ }
+ const free_=eq.filter(e=>!busy.has(e.id)),a=free_.find(e=>e.station.startsWith('N05')&&e.system==='CCTV'),b=free_.find(e=>e.station.startsWith('N08')&&e.system==='CCTV'),c=free_.find(e=>e.station.startsWith('W03')&&e.system==='PID');
+ if(a&&b){ft.push({id:++fid,equipment_id:a.id,kind:'fault',found_at:iso(now-5*864e5),symptom:'ภาพดับ',fixed_at:iso(now-4*864e5),action:'from_other',source_equipment_id:b.id,reported_by_name:'ช่าง (สมมติ)',fixed_by_name:'ช่าง (สมมติ)'});
+  ft.push({id:++fid,equipment_id:b.id,kind:'removed',linked_fault_id:fid-1,found_at:iso(now-4*864e5),symptom:`ถูกถอดไปใช้ที่ ${a.station} (${a.code})`,fixed_at:null,action:null,reported_by_name:'ช่าง (สมมติ)'})}
+ if(c)ft.push({id:++fid,equipment_id:c.id,kind:'fault',found_at:iso(now-26*36e5),symptom:'จอดับ',fixed_at:null,action:null,reported_by_name:'ช่าง (สมมติ)'});
+ EQ=eq;FAULTS=ft;store.set('sta_equipment',EQ);store.set('sta_faults',FAULTS);store.set('sta_sample',true);refresh();
+}
+function fail(x){show('โหลดข้อมูลไม่สำเร็จ');body.append(el('p','',x.message))}
+function start(){
+ if(LIVE){loadLive().catch(fail);return}
+ EQ=store.get('sta_equipment')||[];FAULTS=store.get('sta_faults')||[];
+ if(AUTO_SAMPLE&&!EQ.length)loadSample();else refresh();
+}
+
+setOffset();camera.position.set(190,200,150);controls.target.set(-20,0,-50);
+render();frame(LOCATIONS.map(l=>l.id),1900);animate();start();
+</script>
+</body>
+</html>
