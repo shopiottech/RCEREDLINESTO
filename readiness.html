@@ -554,13 +554,6 @@ const grid=new THREE.GridHelper(480,60,0xffffff,0xffffff);grid.position.set(-10,
             put(hr, white, 2.6, 0, 0, hall);
             box(4.8, 2.6, hw * 2 - 1, glass, 2.4, 1.8, 0, hall);
             for (let z = -hw + 0.7; z <= hw - 0.6; z += 1.2) box(0.14, 2.7, 0.14, white, 4.86, 1.85, z, hall);
-            // ป้ายชื่อสถานี
-            const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 128;
-            const tx = new THREE.CanvasTexture(cv);
-            const paint = () => { const c = cv.getContext('2d'); c.fillStyle = '#14213d'; c.fillRect(0, 0, 1024, 128); c.fillStyle = '#fff'; c.font = '700 66px Anuphan, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('สถานีกลางกรุงเทพอภิวัฒน์', 512, 68); tx.needsUpdate = true; };
-            paint(); if (document.fonts) document.fonts.ready.then(paint);
-            const sign = put(new THREE.PlaneGeometry(9.6, 1.2), new THREE.MeshBasicMaterial({ map: tx }), W - 0.2, 3.3, -0.6);
-            sign.rotation.y = Math.PI / 2;
 
             const hitBox = new THREE.Mesh(new THREE.BoxGeometry(W * 2 + 1, 8.5, LEN), new THREE.MeshBasicMaterial({ visible: false }));
             hitBox.position.set(0, 4.2, MID); hitBox.userData = { id: loc.id }; group.add(hitBox); interactiveMeshes.push(hitBox);
@@ -913,6 +906,48 @@ function buildPower(loc) {
             else if (loc.line === 'power') buildPower(loc);
             else buildDepot(loc);
         });
+
+        /* ---------- ป้ายชื่อบนตัวอาคาร: แบบเดียวกับสถานีบางบำหรุ (ไทยบน อังกฤษล่าง ตัวอักษรเข้มบนผนังเทา) ---------- */
+        const SIGN_NAMES = {
+            RN01: ['สถานีกลางกรุงเทพอภิวัฒน์', 'Krung Thep Aphiwat Central Terminal'], RN02: ['สถานีจตุจักร', 'Chatuchak Station'],
+            RN03: ['สถานีวัดเสมียนนารี', 'Wat Samian Nari Station'], RN04: ['สถานีบางเขน', 'Bang Khen Station'],
+            RN05: ['สถานีทุ่งสองห้อง', 'Thung Song Hong Station'], RN06: ['สถานีหลักสี่', 'Lak Si Station'],
+            RN07: ['สถานีการเคหะ', 'Kan Kheha Station'], RN08: ['สถานีดอนเมือง', 'Don Mueang Station'],
+            RN09: ['สถานีหลักหก', 'Lak Hok Station'], RN10: ['สถานีรังสิต', 'Rangsit Station'],
+            RW02: ['สถานีบางซ่อน', 'Bang Son Station'], RW04: ['สถานีตลิ่งชัน', 'Taling Chan Station'],
+            BSS: ['อาคาร BSS', 'BSS Building'], MEA: ['อาคาร MEA', 'MEA Building'],
+            'CT-MW': ['CT Depot', 'Main Workshop'], 'CT-INF': ['CT Depot', 'Infrastructure'],
+            'LD-DM': ['LD Depot', 'Daily Maintenance'], 'LD-PC': ['LD Depot', 'Passenger Coach']
+        };
+        function addSigns(loc) {
+            const name = SIGN_NAMES[loc.id]; if (!name) return;
+            const group = locationGroups[loc.id], Q = Math.PI / 2;
+            /* [กว้าง, สูง, x, y, z, หมุน] ของแต่ละด้านที่ติดป้าย */
+            const at = {
+                RN01: [[9.0, 1.9, 6.42, 2.75, -0.6, Q], [9.0, 1.9, -6.42, 2.75, 6, -Q], [9.0, 1.9, 0, 3.0, 17.78, 0]],
+                RW04: [[4.4, 1.3, -2.9, 4.12, 6.0, 0]],
+                BSS: [[3.2, 1.25, -0.8, 1.8, 2.25, 0], [3.2, 1.25, -0.8, 1.8, -2.25, 2 * Q]], MEA: [[3.2, 1.25, -0.8, 1.8, 2.25, 0], [3.2, 1.25, -0.8, 1.8, -2.25, 2 * Q]],
+                'CT-MW': [[5.6, 1.9, 0, 1.75, 3.15, 0], [5.6, 1.9, 0, 1.75, -3.15, 2 * Q]],
+                'CT-INF': [[4.6, 1.6, -1.4, 1.45, 2.65, 0], [4.6, 1.6, -1.4, 1.45, -2.65, 2 * Q]],
+                'LD-DM': [[5.4, 1.7, 0, 1.35, 2.55, 0], [5.4, 1.7, 0, 1.35, -2.55, 2 * Q]],
+                'LD-PC': [[4.6, 1.3, 0, 0.95, 2.98, 0], [4.6, 1.3, 0, 0.95, -2.98, 2 * Q]]
+            }[loc.id] || [[5.2, 1.5, 2.74, 3.34, 0, Q], [5.2, 1.5, -2.74, 3.34, 0, -Q]];
+            const [w, h] = at[0], cv = document.createElement('canvas'); cv.width = 1024; cv.height = Math.round(1024 * h / w);
+            const tx = new THREE.CanvasTexture(cv); tx.anisotropy = renderer.capabilities.getMaxAnisotropy();
+            const paint = () => {
+                const c = cv.getContext('2d'), W = cv.width, H = cv.height;
+                c.fillStyle = '#d3d8dc'; c.fillRect(0, 0, W, H); c.fillStyle = '#2b3138'; c.textAlign = 'center';
+                const line = (t, size, y) => { c.font = `700 ${size}px Anuphan, sans-serif`; const f = Math.min(1, W * 0.92 / c.measureText(t).width); c.font = `700 ${size * f}px Anuphan, sans-serif`; c.fillText(t, W / 2, y); };
+                line(name[0], H * 0.44, H * 0.52); line(name[1], H * 0.26, H * 0.85); tx.needsUpdate = true;
+            };
+            paint(); if (document.fonts) document.fonts.ready.then(paint);
+            const face = new THREE.MeshBasicMaterial({ map: tx }), edge = new THREE.MeshStandardMaterial({ color: '#9aa1a7', roughness: 0.6 });
+            at.forEach(([sw, sh, x, y, z, ry]) => {
+                const m = new THREE.Mesh(new THREE.BoxGeometry(sw, sh, 0.08), [edge, edge, edge, edge, face, edge]);
+                m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = true; group.add(m);
+            });
+        }
+        LOCATIONS.forEach(addSigns);
 
         // ============================================================
         // 5. ANIMATED STYLIZED 3D TRAINS
