@@ -356,6 +356,8 @@ const AUTO_SAMPLE=false;   /* true = หน้าตัวอย่าง โห
                 pos: { x: 29, z: -25 },
                 zoomDist: 18
             },
+            { id: 'CT-WP', code: 'CT-WP', name: 'CT Depot: Train Washing Plant', type: 'depot', line: 'ct-depot', categoryLabel: 'ศูนย์ซ่อมบำรุงรถไฟฟ้า (CT Depot)', statusLabel: 'พื้นที่เทคนิค', color: '#EA580C', pos: { x: 45, z: -10 }, zoomDist: 18 },
+            { id: 'CT-SIG', code: 'CT-SIG', name: 'CT Depot: Signalling/Comms. Building', type: 'depot', line: 'ct-depot', categoryLabel: 'ศูนย์ซ่อมบำรุงรถไฟฟ้า (CT Depot)', statusLabel: 'พื้นที่เทคนิค', color: '#F97316', pos: { x: 45, z: -25 }, zoomDist: 18 },
             {
                 id: 'LD-DM',
                 code: 'LD-DM',
@@ -482,6 +484,7 @@ const grid=new THREE.GridHelper(480,60,0xffffff,0xffffff);grid.position.set(-10,
         buildGroundTrack(0, -6, 29, -10);
         buildGroundTrack(0, -16, 29, -25);
         buildGroundTrack(29, -10, 29, -25);
+        buildGroundTrack(29, -10, 45, -10);
         // LD Depot spur lines
         buildGroundTrack(0, -8, -17, -14);
         buildGroundTrack(0, -18, -17, -30);
@@ -831,6 +834,26 @@ function buildPower(loc) {
                     unit.castShadow = true;
                     group.add(unit);
                 }
+            } else if (loc.id === 'CT-WP' || loc.id === 'CT-SIG') {
+                const add = (geo, color, x, y, z, o = {}) => { const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.55, ...o })); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; group.add(m); return m; };
+                const box = (w, h, d, color, x, y, z, o) => add(new THREE.BoxGeometry(w, h, d), color, x, y, z, o);
+                if (loc.id === 'CT-WP') {
+                    // โรงล้างรถไฟ: อุโมงค์เปิดหัวท้าย รางลอดผ่าน แปรงล้าง และห้องอุปกรณ์ด้านหน้า
+                    [-2.2, 1.4].forEach(z => box(9.0, 2.9, 0.3, wallColor, 0, 1.65, z));
+                    box(9.4, 0.35, 4.6, roofColor, 0, 3.25, -0.4);
+                    [-0.95, 0.15].forEach(z => box(11.4, 0.1, 0.14, '#64748b', 0, 0.26, z, { metalness: 0.6 }));
+                    [-3.9, 3.9].forEach(x => [-1.65, 0.85].forEach(z => add(new THREE.CylinderGeometry(0.36, 0.36, 2.5, 14), '#38bdf8', x, 1.5, z)));
+                    box(8.0, 2.4, 2.1, '#cbd5e1', 0, 1.4, 2.5); box(8.3, 0.25, 2.3, roofColor, 0, 2.7, 2.5);
+                    [-2.9, -0.9].forEach(z => add(new THREE.CylinderGeometry(0.6, 0.6, 1.7, 14), '#94a3b8', 4.9, 1.05, z - 0.9, { metalness: 0.5, roughness: 0.3 }));
+                } else {
+                    // อาคารอาณัติสัญญาณและสื่อสาร: อาคาร 2 ชั้น เสาอากาศบนดาดฟ้า
+                    box(7.4, 3.4, 5.0, '#dbe2ea', -0.6, 1.9, 0); box(7.7, 0.35, 5.3, roofColor, -0.6, 3.75, 0);
+                    [-2.51, 2.51].forEach(z => [-3.4, -2.0, -0.6, 0.8, 2.2].forEach(x => box(0.95, 0.75, 0.06, '#35505c', x, 1.05, z)));
+                    add(new THREE.CylinderGeometry(0.07, 0.12, 3.6, 8), '#64748b', 2.1, 5.7, -1.2, { metalness: 0.5 });
+                    [5.6, 6.5, 7.2].forEach(y => box(1.1, 0.06, 0.06, '#64748b', 2.1, y, -1.2));
+                    const dish = add(new THREE.SphereGeometry(0.55, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2.6), '#f1f5f9', -2.6, 4.5, 0.9, { side: THREE.DoubleSide }); dish.rotation.x = -1.0;
+                    [-1.2, 1.2].forEach(z => box(1.1, 1.3, 1.2, '#94a3b8', 4.4, 0.85, z));
+                }
             } else if (loc.id === 'LD-DM') {
                 // Daily Maintenance: Long sleek shed with parallel bay stripes
                 const shed = new THREE.Mesh(
@@ -897,7 +920,7 @@ function buildPower(loc) {
             locationGroups[loc.id] = group;
         }
 
-        // Build all 17 locations
+        // Build all 19 locations
         LOCATIONS.forEach(loc => {
             if (loc.id === 'RN01') buildCentralHub(loc);
             else if (loc.id === 'RW03') buildBamru(loc);
@@ -917,6 +940,7 @@ function buildPower(loc) {
             RW02: ['สถานีบางซ่อน', 'Bang Son Station'], RW04: ['สถานีตลิ่งชัน', 'Taling Chan Station'],
             BSS: ['อาคาร BSS', 'BSS Building'], MEA: ['อาคาร MEA', 'MEA Building'],
             'CT-MW': ['CT Depot', 'Main Workshop'], 'CT-INF': ['CT Depot', 'Infrastructure'],
+            'CT-WP': ['CT Depot', 'Train Washing Plant'], 'CT-SIG': ['CT Depot', 'Signalling/Comms. Building'],
             'LD-DM': ['LD Depot', 'Daily Maintenance'], 'LD-PC': ['LD Depot', 'Passenger Coach']
         };
         function addSigns(loc) {
@@ -929,6 +953,8 @@ function buildPower(loc) {
                 BSS: [[3.2, 1.25, -0.8, 1.8, 2.25, 0], [3.2, 1.25, -0.8, 1.8, -2.25, 2 * Q]], MEA: [[3.2, 1.25, -0.8, 1.8, 2.25, 0], [3.2, 1.25, -0.8, 1.8, -2.25, 2 * Q]],
                 'CT-MW': [[5.6, 1.9, 0, 1.75, 3.15, 0], [5.6, 1.9, 0, 1.75, -3.15, 2 * Q]],
                 'CT-INF': [[4.6, 1.6, -1.4, 1.45, 2.65, 0], [4.6, 1.6, -1.4, 1.45, -2.65, 2 * Q]],
+                'CT-WP': [[5.0, 1.5, 0, 1.5, 3.65, 0], [5.0, 1.5, 0, 1.5, -2.42, 2 * Q]],
+                'CT-SIG': [[5.0, 1.5, -0.6, 2.55, 2.55, 0], [5.0, 1.5, -0.6, 2.55, -2.55, 2 * Q]],
                 'LD-DM': [[5.4, 1.7, 0, 1.35, 2.55, 0], [5.4, 1.7, 0, 1.35, -2.55, 2 * Q]],
                 'LD-PC': [[4.6, 1.3, 0, 0.95, 2.98, 0], [4.6, 1.3, 0, 0.95, -2.98, 2 * Q]]
             }[loc.id] || [[5.2, 1.5, 2.74, 3.34, 0, Q], [5.2, 1.5, -2.74, 3.34, 0, -Q]];
@@ -1149,7 +1175,9 @@ const ses={getItem:k=>{try{return sessionStorage.getItem(k)}catch(e){return null
 const sb=LIVE?supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'rl-auth',storage:ses}}):null;
 let myName='',myEmail='',redraw=null;
 let EQ=[],FAULTS=[],role=LIVE?null:'superadmin',openF=new Map();
-const stationKey=l=>l.line==='power'?l.id:l.type==='depot'?(l.id.startsWith('CT')?'CT Depot':'LD Depot'):null;
+/* ชื่อสถานี/อาคารในรายการอุปกรณ์ของแต่ละอาคารในศูนย์ซ่อม */
+const OWN_AREA={'CT-MW':'CT Main Workshop','CT-INF':'CT Infrastructure','CT-WP':'CT Train Washing Plant','CT-SIG':'CT Signalling/Comms. Building','LD-DM':'LD Daily Maintenance','LD-PC':'LD Passenger Coach'};
+const stationKey=l=>l.line==='power'?l.id:l.type==='depot'?OWN_AREA[l.id]:null;
 const keyOf=l=>stationKey(l)||EQ_STATION[l.id];
 const EQ_STATION=Object.fromEntries(['N01 บางซื่อ','N02 จตุจักร','N03 วัดเสมียนนารี','N04 บางเขน','N05 ทุ่งสองห้อง','N06 หลักสี่','N07 การเคหะ','N08 ดอนเมือง','N09 หลักหก','N10 รังสิต','W02 บางซ่อน','W03 บางบำหรุ','W04 ตลิ่งชัน'].map(s=>[(s[0]==='N'?'RN':'RW')+s.slice(1,3),s]));
 const isSuper=()=>role==='superadmin',isAdmin=()=>isSuper()||role==='admin',canEdit=()=>isAdmin()||role==='technician';
@@ -1187,19 +1215,33 @@ function show(title){redraw=null;$('dlgTitle').textContent=title;body.innerHTML=
 $('dlgClose').onclick=()=>dlg.close();
 const btn=(text,fn,cls)=>{const b=el('button','act '+(cls||''),text);b.type='button';b.onclick=fn;return b};
 const fmt=t=>t?new Date(t).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Bangkok'}):'';
+/* แยกชื่อประตู/ห้องจากตำแหน่ง เช่น "Main Workshop · ชั้น Ground · Pump Room · GL. 1-2/A" */
+function doorOf(e){
+ const p=(e.location||'').split(' · '),i=p.findIndex(x=>x.startsWith('ชั้น '));
+ if(i<0||!p[i+1])return null;
+ const isDoor=/^CASFE-/.test(e.code),bld=p.slice(0,i).join(' · '),name=p[i+1];
+ return{name,label:(isDoor?'ประตู ':'ห้อง ')+name,floor:p[i],bld,rest:[bld,p[i],...p.slice(i+2)].filter(Boolean).join(' · '),key:[bld,p[i],name].join('|')};
+}
+const locText=e=>{const d=doorOf(e);return d?d.label+' · '+d.rest:e.location||''};
 function openSystem(key,sys){
  stopTour();show(`${key} · ${sys}`);
- const q=el('input');q.type='search';q.placeholder='ค้นหารหัส ชื่อ หรือตำแหน่ง';
+ const q=el('input');q.type='search';q.placeholder='ค้นหาชื่อประตู ห้อง หรือรหัส';
  const only=el('input');only.type='checkbox';const lab=el('label','chk');lab.append(only,' แสดงเฉพาะที่เสีย');
- const bar=el('div','bar'),list=el('div','rows');bar.append(q,lab);body.append(bar,list);
+ const bar=el('div','bar'),list=el('div','rows'),kind=el('select');kind.setAttribute('aria-label','ชนิดอุปกรณ์');
+ const by=new Map();EQ.forEach(e=>{if(e.station===key&&e.system===sys)by.set(e.name||'',(by.get(e.name||'')||0)+1)});
+ [['',`ทุกชนิด (${[...by.values()].reduce((a,n)=>a+n,0).toLocaleString()})`],...[...by].filter(([n])=>n).map(([n,c])=>[n,`${n} (${c})`])].forEach(([v,t])=>{const o=el('option','',t);o.value=v;kind.append(o)});
+ const places=new Map(),place=el('select');place.setAttribute('aria-label','ชื่อประตูหรือห้อง');
+ EQ.forEach(e=>{if(e.station!==key||e.system!==sys)return;const d=doorOf(e);if(d){const x=places.get(d.key)||{d,n:0};x.n++;places.set(d.key,x)}});
+ [['','ทุกประตู / ห้อง'],...[...places].sort((a,b)=>a[1].d.name.localeCompare(b[1].d.name,'th',{numeric:true})||a[0].localeCompare(b[0])).map(([k,{d,n}])=>[k,`${d.name} · ${[d.bld,d.floor].filter(Boolean).join(' · ')} (${n})`])].forEach(([v,t])=>{const o=el('option','',t);o.value=v;place.append(o)});
+ bar.append(q);if(places.size>1)bar.append(place);if(by.size>1)bar.append(kind);bar.append(lab);body.append(bar,list);
  const draw=()=>{
   list.innerHTML='';const t=q.value.trim().toLowerCase();
-  const rows=EQ.filter(e=>e.station===key&&e.system===sys&&(!only.checked||openF.has(e.id))&&[e.code,e.name,e.location].join(' ').toLowerCase().includes(t))
+  const rows=EQ.filter(e=>e.station===key&&e.system===sys&&(!kind.value||e.name===kind.value)&&(!place.value||doorOf(e)?.key===place.value)&&(!only.checked||openF.has(e.id))&&[e.code,e.name,locText(e)].join(' ').toLowerCase().includes(t))
    .sort((a,b)=>openF.has(b.id)-openF.has(a.id));
   rows.slice(0,150).forEach(e=>{
    const f=openF.get(e.id),r=el('div','row'+(f?' down':'')),info=el('div');
    const past=FAULTS.filter(x=>x.equipment_id===e.id),times=past.filter(isFault).length;
-   info.append(el('b','',e.code),el('div','',[e.name,e.location].filter(Boolean).join(' · ')),el('small','',f?(isFault(f)?`เสียตั้งแต่ ${fmt(f.found_at)}: ${f.symptom}`:`${f.symptom} ตั้งแต่ ${fmt(f.found_at)}`):times?`เคยเสีย ${times} ครั้ง`:''));
+   const dr=doorOf(e);info.append(...(dr?[el('b','',dr.label),el('div','',e.code+' · '+(e.name||'')),el('div','',dr.rest)]:[el('b','',e.code),el('div','',[e.name,e.location].filter(Boolean).join(' · '))]),el('small','',f?(isFault(f)?`เสียตั้งแต่ ${fmt(f.found_at)}: ${f.symptom}`:`${f.symptom} ตั้งแต่ ${fmt(f.found_at)}`):times?`เคยเสีย ${times} ครั้ง`:''));
    const acts=el('div','acts');
    const back=()=>openSystem(key,sys);
    if(past.length)acts.append(btn('ประวัติ',()=>history_(e,back)));
@@ -1209,7 +1251,7 @@ function openSystem(key,sys){
   if(!rows.length)list.append(el('div','empty','ไม่มีรายการตามที่เลือก'));
   if(rows.length>150)list.append(el('div','empty',`แสดง 150 จาก ${rows.length} รายการ พิมพ์ค้นหาเพื่อดูรายการอื่น`));
  };
- q.oninput=only.onchange=draw;draw();redraw=draw;
+ q.oninput=only.onchange=kind.onchange=place.onchange=draw;draw();redraw=draw;
 }
 /* รายละเอียดการซ่อมหนึ่งบรรทัด */
 function fixText(f){
@@ -1221,7 +1263,7 @@ function history_(e,back){
  const draw=()=>{
   body.innerHTML='';const mine=FAULTS.filter(f=>f.equipment_id===e.id).sort((a,b)=>b.found_at.localeCompare(a.found_at)),by={};
   mine.filter(f=>f.action).forEach(f=>by[f.action]=(by[f.action]||0)+1);
-  body.append(btn('กลับ',back),el('p','',`${e.station} · ${e.name||''} — เสีย ${mine.filter(isFault).length} ครั้ง${Object.keys(by).length?' ('+Object.entries(by).map(([a,n])=>`${ACTIONS[a]} ${n}`).join(', ')+')':''}`));
+  body.append(btn('กลับ',back),el('p','',`${[e.station,e.name,locText(e)].filter(Boolean).join(' · ')} — เสีย ${mine.filter(isFault).length} ครั้ง${Object.keys(by).length?' ('+Object.entries(by).map(([a,n])=>`${ACTIONS[a]} ${n}`).join(', ')+')':''}`));
   mine.forEach(f=>{
    const r=el('div','row'+(f.fixed_at?'':' down')),d=el('div');
    d.append(el('b','',fmt(f.found_at)+' · '+f.symptom),el('div','',f.fixed_at?`${isFault(f)?'ซ่อมเสร็จ':'ใส่คืน'} ${fmt(f.fixed_at)} · ${ACTIONS[f.action]}`:isFault(f)?'ยังไม่ได้ซ่อม':'ยังไม่ได้ใส่คืน'),el('small','',[f.reported_by_name&&'แจ้งโดย '+f.reported_by_name,fixText(f)].filter(Boolean).join(' · ')));
@@ -1241,7 +1283,7 @@ const localNow=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISO
 function field(form,label,input){const l=el('label','f');l.append(el('span','',label),input);form.append(l);return input}
 const input=(type,value,req)=>{const i=el('input');i.type=type;i.value=value||'';i.required=!!req;return i};
 function formShell(e,title,back){
- show(title);const form=el('form'),msg=el('p','msg');body.append(el('p','',`${e.station} · ${e.code} · ${e.name||''} · ${e.location||''}`),form);
+ show(title);const form=el('form'),msg=el('p','msg');body.append(el('p','',[e.station,e.code,e.name,locText(e)].filter(Boolean).join(' · ')),form);
  const done=()=>{const save=el('button','act go','บันทึก');form.append(msg,save,btn('ยกเลิก',back));return save};
  return{form,msg,done};
 }
@@ -1262,7 +1304,7 @@ function fixForm(e,f,back){
  /* อุปกรณ์ต้นทาง: ระบบเดียวกัน ที่ยังใช้งานได้ */
  const donors=EQ.filter(x=>x.system===e.system&&x.id!==e.id&&!openF.has(x.id)),st=el('select'),src=el('select');
  [...new Set(donors.map(x=>x.station))].sort((a,b)=>areaRank(a)-areaRank(b)).forEach(a=>{const o=el('option','',a);o.value=a;st.append(o)});
- const fill=()=>{src.innerHTML='';donors.filter(x=>x.station===st.value).sort((a,b)=>(b.name===e.name)-(a.name===e.name)||a.code.localeCompare(b.code)).forEach(x=>{const o=el('option','',[x.code,x.name,x.location].filter(Boolean).join(' · '));o.value=x.id;src.append(o)})};
+ const fill=()=>{src.innerHTML='';donors.filter(x=>x.station===st.value).sort((a,b)=>(b.name===e.name)-(a.name===e.name)||a.code.localeCompare(b.code)).forEach(x=>{const o=el('option','',[x.code,x.name,locText(x)].filter(Boolean).join(' · '));o.value=x.id;src.append(o)})};
  st.onchange=fill;fill();
  field(form,'ยกมาจากสถานี',st);field(form,'อุปกรณ์ที่ยกมา',src);
  const warn=el('p','hint','อุปกรณ์ต้นทางจะขึ้นว่า "ถูกถอดไปใช้" และสถานีนั้นไม่พร้อม จนกว่าจะใส่อุปกรณ์คืน');form.append(warn);
@@ -1292,19 +1334,19 @@ function openLog(){
  pick('station','สถานี',[['','ทุกสถานี'],...areas.map(a=>[a,a])]);
  pick('system','ระบบ',[['','ทุกระบบ'],...[...new Set(EQ.map(e=>e.system))].sort().map(a=>[a,a])]);
  pick('status','สถานะ',[['','ทุกสถานะ'],['open','ยังไม่ปิดงาน'],['closed','ปิดงานแล้ว'],...Object.entries(ACTIONS)]);
- const q=input('search',logF.q);q.placeholder='ค้นหารหัส อาการ WO หรือชื่อ';q.oninput=()=>{logF.q=q.value;draw()};bar.append(q);
+ const q=input('search',logF.q);q.placeholder='ค้นหาชื่อประตู รหัส อาการ WO หรือชื่อ';q.oninput=()=>{logF.q=q.value;draw()};bar.append(q);
  body.append(bar,info,list);
  const byId=()=>new Map(EQ.map(e=>[e.id,e]));
  let rows=[];
  const draw=()=>{
   const m=byId(),t=logF.q.trim().toLowerCase();list.innerHTML='';info.innerHTML='';
   rows=FAULTS.map(f=>({f,e:m.get(f.equipment_id)})).filter(({f,e})=>e&&(!logF.month||isoDay(bkkDay(f.found_at)).startsWith(logF.month))&&(!logF.station||e.station===logF.station)&&(!logF.system||e.system===logF.system)
-   &&(!logF.status||(logF.status==='open'?!f.fixed_at:logF.status==='closed'?!!f.fixed_at:f.action===logF.status))&&[e.code,e.name,e.location,f.symptom,f.wo_no,f.note,f.reported_by_name,f.fixed_by_name].join(' ').toLowerCase().includes(t)).sort((a,b)=>b.f.found_at.localeCompare(a.f.found_at));
+   &&(!logF.status||(logF.status==='open'?!f.fixed_at:logF.status==='closed'?!!f.fixed_at:f.action===logF.status))&&[e.code,e.name,locText(e),f.symptom,f.wo_no,f.note,f.reported_by_name,f.fixed_by_name].join(' ').toLowerCase().includes(t)).sort((a,b)=>b.f.found_at.localeCompare(a.f.found_at));
   info.append(`${rows.length.toLocaleString()} รายการ ค้าง ${rows.filter(x=>!x.f.fixed_at).length} `);
   if(rows.length)info.append(btn('ส่งออก Excel',()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([FAULT_HEAD,...rows.map(faultRow)]),'บันทึกเหตุเสีย');XLSX.writeFile(wb,'fault_log.xlsx')}));
   rows.slice(0,200).forEach(({f,e})=>{
    const r=el('div','row'+(f.fixed_at?'':' down')),d=el('div'),acts=el('div','acts');
-   d.append(el('b','',`${e.station} · ${e.system} · ${e.code}`),el('div','',`${fmt(f.found_at)} · ${f.symptom}`),el('small','',[f.reported_by_name&&'แจ้งโดย '+f.reported_by_name,f.fixed_at?`${ACTIONS[f.action]} ${fmt(f.fixed_at)}`:isFault(f)?'รอซ่อม':'รอใส่คืน',f.fixed_at&&fixText(f)].filter(Boolean).join(' · ')));
+   d.append(el('b','',`${e.station} · ${e.system} · ${e.code}`),el('div','',[e.name,locText(e)].filter(Boolean).join(' · ')),el('div','',`${fmt(f.found_at)} · ${f.symptom}`),el('small','',[f.reported_by_name&&'แจ้งโดย '+f.reported_by_name,f.fixed_at?`${ACTIONS[f.action]} ${fmt(f.fixed_at)}`:isFault(f)?'รอซ่อม':'รอใส่คืน',f.fixed_at&&fixText(f)].filter(Boolean).join(' · ')));
    acts.append(btn('ประวัติ',()=>history_(e,openLog)));
    if(!f.fixed_at&&canEdit())acts.append(btn(isFault(f)?'บันทึกการซ่อม':'ใส่อุปกรณ์คืน',()=>fixForm(e,f,openLog),'go'));
    if(isAdmin())acts.append(btn('ลบ',()=>removeFault(e,f)));
@@ -1327,7 +1369,7 @@ let range=null,devStation='';
 const devicesOf=r=>devStation?r.devices.filter(d=>d.e.station===devStation):r.devices;
 const monthStart=(offset=0)=>{const d=new Date((bkkDay(Date.now()))*864e5);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+offset,1)/864e5};
 const PRESETS={'เดือนนี้':()=>[monthStart(),bkkDay(Date.now())],'เดือนก่อน':()=>[monthStart(-1),monthStart()-1],'ปีนี้':()=>[dayNum(isoDay(bkkDay(Date.now())).slice(0,4)+'-01-01'),bkkDay(Date.now())]};
-const AREA_ORDER=[...Object.values(EQ_STATION),'CT Depot','LD Depot','BSS','MEA'];
+const AREA_ORDER=[...Object.values(EQ_STATION),...Object.values(OWN_AREA),'BSS','MEA'];
 const areaRank=a=>{const i=AREA_ORDER.indexOf(a);return i<0?999:i};
 
 function analyse(from,to){
@@ -1387,9 +1429,9 @@ function systemState(from,to,byId){
 const SYS_HEAD=['ระบบ','อุปกรณ์ทั้งหมด','เคยเสีย/ถูกถอดในช่วง','ซ่อมเสร็จแล้ว','ยังไม่พร้อม','พร้อมใช้งาน','ความพร้อมหลังแก้ไข'];
 const hrs=h=>h===null?'–':h<48?h.toFixed(1)+' ชม.':(h/24).toFixed(1)+' วัน';
 const DEV_HEAD=['อันดับ','สถานี','ระบบ','รหัสอุปกรณ์','ชื่อ / ตำแหน่ง','เสียในช่วง (ครั้ง)','เสียสะสม (ครั้ง)','วันที่ใช้ไม่ได้','เวลาซ่อมเฉลี่ย','อาการล่าสุด','สถานะ'];
-const devRow=(d,i)=>[i+1,d.e.station,d.e.system,d.e.code,[d.e.name,d.e.location].filter(Boolean).join(' · '),d.count,d.total,d.days,hrs(d.mttr),d.last.symptom,d.open?(isFault(openF.get(d.e.id))?'ยังเสีย':'ถูกถอดไปใช้'):'ใช้งานได้'];
-const FAULT_HEAD=['สถานี','ระบบ','รหัสอุปกรณ์','ชื่อ','พบเมื่อ','อาการ','ซ่อมเสร็จ','วิธีแก้ไข','WO','ยกมาจาก','S/N เดิม','S/N ใหม่','ผู้แจ้ง','ผู้ปิดงาน','หมายเหตุ'];
-const faultRow=({e,f})=>[e.station,e.system,e.code,e.name||'',fmt(f.found_at),f.symptom,fmt(f.fixed_at),ACTIONS[f.action]||(isFault(f)?'ยังไม่ได้ซ่อม':'ยังไม่ได้ใส่คืน'),f.wo_no||'',(x=>x?x.station+' '+x.code:'')(f.source_equipment_id&&eqById(f.source_equipment_id)),f.serial_out||'',f.serial_in||'',f.reported_by_name||'',f.fixed_by_name||'',f.note||''];
+const devRow=(d,i)=>[i+1,d.e.station,d.e.system,d.e.code,[d.e.name,locText(d.e)].filter(Boolean).join(' · '),d.count,d.total,d.days,hrs(d.mttr),d.last.symptom,d.open?(isFault(openF.get(d.e.id))?'ยังเสีย':'ถูกถอดไปใช้'):'ใช้งานได้'];
+const FAULT_HEAD=['สถานี','ระบบ','รหัสอุปกรณ์','ชื่อ','ตำแหน่ง','พบเมื่อ','อาการ','ซ่อมเสร็จ','วิธีแก้ไข','WO','ยกมาจาก','S/N เดิม','S/N ใหม่','ผู้แจ้ง','ผู้ปิดงาน','หมายเหตุ'];
+const faultRow=({e,f})=>[e.station,e.system,e.code,e.name||'',locText(e),fmt(f.found_at),f.symptom,fmt(f.fixed_at),ACTIONS[f.action]||(isFault(f)?'ยังไม่ได้ซ่อม':'ยังไม่ได้ใส่คืน'),f.wo_no||'',(x=>x?x.station+' '+x.code:'')(f.source_equipment_id&&eqById(f.source_equipment_id)),f.serial_out||'',f.serial_in||'',f.reported_by_name||'',f.fixed_by_name||'',f.note||''];
 function highlights(r){
  const out=[`ความพร้อมเฉลี่ยของอุปกรณ์ ${pc(r.pct)} จาก ${r.n.toLocaleString()} รายการ ตลอด ${r.days} วัน`];
  const low=r.systems[0];
@@ -1483,7 +1525,7 @@ function drawDash(){
  const acts=Object.entries(r.act);
  if(acts.length){const total=acts.reduce((a,[,n])=>a+n,0);bars(section(page,'วิธีแก้ไขของงานที่ซ่อมเสร็จ'),acts.sort((a,b)=>b[1]-a[1]).map(([a,n])=>[ACTIONS[a],n/total*100,`${n} ครั้ง`]))}
  const pending=r.faults.filter(x=>!x.f.fixed_at&&openF.has(x.e.id));
- if(pending.length)section(page,'รายการที่ยังรอซ่อม',pending.length>30?`แสดง 30 จาก ${pending.length} รายการ`:'',true).append(table(['สถานี','ระบบ','รหัสอุปกรณ์','พบเมื่อ','อาการ'],pending.slice(0,30).map(({e,f})=>[e.station,e.system,e.code,fmt(f.found_at),f.symptom])));
+ if(pending.length)section(page,'รายการที่ยังรอซ่อม',pending.length>30?`แสดง 30 จาก ${pending.length} รายการ`:'',true).append(table(['สถานี','ระบบ','รหัสอุปกรณ์','ตำแหน่ง','พบเมื่อ','อาการ'],pending.slice(0,30).map(({e,f})=>[e.station,e.system,e.code,locText(e),fmt(f.found_at),f.symptom])));
  const sign=el('div','db-sign');['ผู้จัดทำ','ผู้ตรวจสอบ','ผู้อนุมัติ'].forEach(t=>{const d=el('div');d.append(el('div','','ลงชื่อ ........................................'),el('div','',t),el('div','','วันที่ ......../......../........'));sign.append(d)});page.append(sign);
  const off=EQ.filter(e=>!LOCATIONS.some(l=>keyOf(l)===e.station));
  if(off.length){const s=section(page,'บันทึกการเสียในพื้นที่ที่ไม่อยู่บนแผนผัง');s.classList.add('db-off');[...new Set(off.map(e=>e.station+'|'+e.system))].forEach(x=>{const[a,b]=x.split('|'),bt=el('button','',a+' · '+b);bt.onclick=()=>openSystem(a,b);s.append(bt,' ')})}
@@ -1573,12 +1615,19 @@ function equipmentForm(){
  show('รายการอุปกรณ์');
  body.append(btn('กลับ',menu),el('p','',`ขณะนี้มี ${EQ.length.toLocaleString()} รายการ`));
  if(EQ.length)body.append(btn('ดาวน์โหลดรายการปัจจุบัน (Excel)',exportEquipment));
- body.append(el('p','hint','เลือกไฟล์ Excel หรือ CSV ที่มีคอลัมน์ รหัสอุปกรณ์, สถานี, ระบบ, ชื่อ/รายละเอียด, ตำแหน่งอุปกรณ์ ไฟล์ใหม่จะแทนที่รายการทั้งชุด ถ้าแค่แก้บางรายการ ให้ดาวน์โหลดรายการปัจจุบันไปแก้ โดยไม่ลบคอลัมน์ id'));
- const f=el('input'),msg=el('p','msg'),box=el('div');f.type='file';f.accept='.xlsx,.csv';f.setAttribute('aria-label','ไฟล์รายการอุปกรณ์');body.append(f,msg,box);
+ const lost=new Map();EQ.forEach(e=>{if(!AREA_ORDER.includes(e.station))lost.set(e.station,(lost.get(e.station)||0)+1)});
+ if(lost.size)body.append(el('p','msg',`มีอุปกรณ์ที่ชื่อสถานีไม่ตรงกับแผนผัง จึงไม่ขึ้นที่อาคารใด: ${[...lost].slice(0,8).map(([a,n])=>`${a} (${n})`).join(', ')} ให้ดาวน์โหลดรายการปัจจุบัน แก้คอลัมน์สถานี แล้วนำเข้าใหม่โดยไม่ลบคอลัมน์ id`));
+ body.append(el('p','hint','เลือกไฟล์ Excel หรือ CSV ที่มีคอลัมน์ รหัสอุปกรณ์, สถานี, ระบบ, ชื่อ/รายละเอียด, ตำแหน่งอุปกรณ์ ถ้าแค่แก้บางรายการ ให้ดาวน์โหลดรายการปัจจุบันไปแก้ โดยไม่ลบคอลัมน์ id'));
+ const f=el('input'),msg=el('p','msg'),box=el('div');f.type='file';f.accept='.xlsx,.csv';f.setAttribute('aria-label','ไฟล์รายการอุปกรณ์');
+ const mode=el('select');[['system','แทนที่เฉพาะระบบที่อยู่ในไฟล์ ระบบอื่นคงเดิม'],['all','แทนที่รายการทั้งชุดทุกระบบ']].forEach(([v,t])=>{const o=el('option','',t);o.value=v;mode.append(o)});
+ field(body,'วิธีนำเข้า',mode);body.append(f,msg,box);mode.onchange=()=>{if(f.files[0])f.onchange()};
  f.onchange=async()=>{
   msg.textContent='';box.innerHTML='';if(!f.files[0])return;
   try{
-   const rows=await readEquipment(f.files[0]);let c;
+   if(LIVE)EQ=await fetchAll('sta_equipment');
+   const inFile=await readEquipment(f.files[0]),names=[...new Set(inFile.map(e=>e.system))],keep=mode.value==='system'?EQ.filter(e=>!names.includes(e.system)):[];
+   if(keep.length&&inFile.some(e=>!e.system))throw new Error('บางแถวไม่ได้ระบุระบบ');
+   const rows=[...keep,...inFile];let c;
    if(LIVE){const{data,error}=await sb.rpc('sta_import_equipment',{p_rows:rows,p_dry:true});if(error)throw error;c=data}
    else{
     const next=new Map(rows.map(e=>[e.id,e])),prev=new Map(EQ.map(e=>[e.id,e]));
@@ -1589,7 +1638,7 @@ function equipmentForm(){
     c={add,change,same:rows.length-add-change,remove:EQ.filter(e=>!next.has(e.id)).length};
    }
    const off=[...new Set(rows.map(e=>e.station))].filter(a=>!AREA_ORDER.includes(a));
-   box.append(el('p','',`ตรวจแล้ว ${rows.length.toLocaleString()} รายการ: เพิ่ม ${c.add} แก้ไข ${c.change} ลบ ${c.remove} เหมือนเดิม ${c.same}`));
+   box.append(el('p','',`ไฟล์มี ${inFile.length.toLocaleString()} รายการ ระบบ ${names.join(', ')}`+(keep.length?` · คงระบบอื่นไว้ ${keep.length.toLocaleString()} รายการ`:'')),el('p','',`หลังบันทึกจะมี ${rows.length.toLocaleString()} รายการ: เพิ่ม ${c.add} แก้ไข ${c.change} ลบ ${c.remove} เหมือนเดิม ${c.same}`));
    if(off.length)box.append(el('p','msg',`ชื่อสถานีที่ไม่อยู่บนแผนผัง: ${off.slice(0,8).join(', ')} (บันทึกได้ แต่จะไม่ขึ้นบนแผนผัง)`));
    const save=btn('บันทึกรายการนี้',async()=>{
     if(c.remove&&!confirm(`อุปกรณ์เดิม ${c.remove} รายการที่ไม่อยู่ในไฟล์จะถูกลบ ต้องการบันทึกหรือไม่`))return;
