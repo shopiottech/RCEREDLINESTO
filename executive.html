@@ -116,7 +116,7 @@ dialog h3{font-size:16px;font-weight:600;margin:22px 0 8px}
       <p class="hint" id="scHint"></p>
     </fieldset>
     <fieldset><legend>3. หัวข้อที่จะนำเสนอ</legend>
-      <div class="presets"><button type="button" data-p="core">ชุดแนะนำ</button><button type="button" data-p="all">เลือกทั้งหมด</button><button type="button" data-p="none">ล้าง</button></div>
+      <div class="presets"><button type="button" data-p="mini">สรุป 2 สไลด์</button><button type="button" data-p="brief">สรุป 3 สไลด์</button><button type="button" data-p="core">ชุดแนะนำ</button><button type="button" data-p="all">ชุดเต็ม</button><button type="button" data-p="none">ล้าง</button></div>
       <div id="topics"></div>
       <label class="topic" id="deptRow" style="border-top:1px solid var(--line);margin-top:10px;padding-top:14px"><input type="checkbox" id="dept" checked><span><b>แบ่งตามแผนก RCE / NCE</b><small>ใช้กับงานค้าง เวลาซ่อม แยกตามระบบ และรายการจัดซื้อ</small></span></label>
     </fieldset>
@@ -318,7 +318,7 @@ function draftAsks(C){
     out.sta.push(k===s.down?`เร่งแก้ ${nm} จำนวน ${k} ตัว`:`เร่งแก้ ${nm} ก่อน รวม ${k} จาก ${s.down} ตัว`);
     const old=s.open.filter(f=>(s.refMs-f.a)/DAY>30).length;if(old)out.sta.push(`กำหนดวันปิดงานที่ค้างเกิน 30 วัน จำนวน ${old} งาน`)}
   if(s&&s.repeat.length)out.sta.push(`หาสาเหตุอุปกรณ์ที่เสียซ้ำ ${s.repeat.length} ตัว`);
-  if(t){const n=t.reported.length,[ty,c]=t.types[0]||[];if(n>=4&&c/n>=.3)out.tcs.push(`พิจารณาเปลี่ยน${/^[A-Z]/.test(ty)?' ':''}${ty}เชิงป้องกัน เพราะเป็นเหตุเสีย ${Math.round(c/n*100)}% ของทั้งหมด`);
+  if(t){const n=t.reported.length,[ty,c]=t.types[0]||[];if(n>=4&&c/n>=.3)out.tcs.push(`พิจารณาเปลี่ยน${/^[A-Z]/.test(ty)?' ':''}${ty}${/[A-Za-z0-9]$/.test(ty)?' ':''}เชิงป้องกัน เพราะเป็นเหตุเสีย ${Math.round(c/n*100)}% ของทั้งหมด`);
     const can=t.closed.filter(f=>f.fix==='cannibal').length;if(can)out.tcs.push(`จัดหาอะไหล่ TCS สำรอง เพราะถอดจากขบวนอื่นมาใช้ ${can} ครั้ง`);
     if(!out.tcs.length&&t.down.size)out.tcs.push(`เร่งแก้ขบวนที่ไม่พร้อม ${t.down.size} ขบวน`)}
   if(v){if(v.c[2])out.inv.push(`อนุมัติจัดซื้อรายการที่หมดคลังก่อน จำนวน ${num(v.c[2])} รายการ`);
@@ -345,6 +345,38 @@ const days=d=>d==null?'-':d<1?`${num(d*24,1)} ชม.`:`${num(d,1)} วัน`;
 const RULE='กติกา: อุปกรณ์เสียหรือถูกถอด 1 ตัว = สถานี อาคาร หรือขบวนนั้นไม่พร้อม';
 
 const BUILD={
+mini1(C){return BUILD.brief1(C,1)},
+mini2(C){const S=BUILD.brief3(C);S.id='mini2';return S},
+brief1(C,mini){
+  const s=C.sta,t=C.tcs,v=C.inv,d=C.dept,K=[],bits=[];
+  if(s){K.push(['อุปกรณ์สถานีพร้อมใช้',pc(s.pct),s.pct,`${num(s.n-s.down)} จาก ${num(s.n)} ตัว`,target('tgSta')]);bits.push(`สถานีพร้อม ${pc(s.pct)}`)}
+  if(t){K.push(['ขบวนรถพร้อมใช้ (TCS)',pc(t.pct,0),t.pct,`${t.ready} จาก 25 ขบวน`,target('tgTcs')]);bits.push(`ขบวนพร้อม ${t.ready} จาก 25`)}
+  if(v)K.push(['อะไหล่มีของครบ',pc(v.c[0]/v.n*100,0),v.c[0]/v.n*100,`หมดคลัง ${num(v.c[2])} จาก ${num(v.n)} รายการ`]);
+  const S=new Slide('brief1','white',`${bits.join(' · ')||'ภาพรวมระบบสื่อสาร'}\n`+(d&&d.n?`เหตุเสีย ${num(d.n)} งาน ปิดแล้ว ${Math.floor((d.RCE.done+d.NCE.done)/d.n*100)}%`:'ไม่มีเหตุเสียใหม่ในงวดนี้')),g=.45,w=(12.13-g*(K.length-1))/(K.length||1);
+  K.forEach(([n,b,p,a,tg],i)=>{const x=.6+i*(w+g);S.t(n,x,1.65,w,.35,{size:16,bold:1,color:'red'}).t(b,x,1.98,w,.95,{size:50,bold:1,va:'m'}).s(x,2.98,w,.14,{fill:'grey'});if(p>0)S.s(x,2.98,w*p/100,.14,{fill:'red'});if(tg)S.s(x+w*tg/100-.02,2.91,.04,.28,{fill:'ink'});S.t(a+(tg?` · เป้าหมาย ${num(tg,Number.isInteger(tg)?0:2)}%`:''),x,3.2,w,.32,{size:14,color:'sub'})});
+  const ks=one()?[scope()]:['RCE','NCE'];
+  if(mini&&d){const f=(l,g)=>[{t:l,c:'sub'},...ks.map(k=>({t:g(d[k]),b:1,c:DC[k]}))];
+    S.t(one()?`ผลงานแผนก ${scope()}`:'เทียบแผนก RCE กับ NCE',.6,3.85,5.4,.32,{bold:1}).tb(.6,4.2,[2.2,...ks.map(()=>1.65)],.42,['',...ks],[f('เหตุเสียในงวด (งาน)',x=>num(x.n)),f('ปิดงานแล้ว',x=>x.n?Math.floor(x.done/x.n*100)+'%':'-'),f('เวลาซ่อมเฉลี่ย',x=>days(x.mttr)),f('ระบบที่เสียบ่อย',x=>x.tSys?`${x.tSys.l[0]} (${num(x.tSys.n)})`:'-'),f('สถานีที่เสียมากสุด',x=>x.tStn?`${clip(x.tStn.l[0],14)} (${num(x.tStn.n)})`:'-')],{size:14,right:ks.map((_,i)=>i+1)})}
+  else if(d&&d.n){const m0=tally([...(s?s.reported.map(f=>f.e.system):[]),...(t?t.reported.map(()=>'TCS'):[])],x=>x),m=m0.slice(0,7);
+    S.t(m0.length>7?'เหตุเสียในงวด 7 ระบบแรก (งาน)':'เหตุเสียในงวด แยกตามระบบ (งาน)',.6,3.85,5.4,.32,{bold:1}).c('bar',.45,4.18,5.6,Math.min(2.7,.42*m.length+.1),m.map(x=>clip(x[0],12)),[{n:'งาน',v:m.map(x=>x[1]),c:'red'}],{cols:m.map(x=>DC[deptOf(x[0])])})}
+  const ms=(C.tSta.length>=C.tTcs.length?C.tSta:C.tTcs).map(x=>x.mi),cnt=k=>ms.map(m=>{const q=(F,g)=>F.filter(f=>f.fault&&g(f)===k&&dayMi(bkkDay(f.a))===m).length;return(D.sta?q(D.sta.f,f=>deptOf(f.e.system)):0)+(D.tcs?q(D.tcs.f,()=>'RCE'):0)});
+  if(ms.length)S.t('เหตุเสียที่แจ้งในแต่ละเดือน (งาน)',6.6,3.85,6.1,.32,{bold:1}).c(ks.length>1?'col2':'col',6.45,4.15,6.4,2.75,ms.map(m=>MS[m%12]),ks.map(k=>({n:k,v:cnt(k),c:DC[k]})),{fs:ms.length>7?10:12});
+  S.notes.push(RULE,'RCE = TCS, P2T, PID, วิทยุ, PA, SMS · NCE = CCTV, CASS, TEL, DTS, MCS และระบบอื่น');if(mini)S.id='mini1';return S;
+},
+brief2(C){
+  const S=!one()?BUILD.dept(C,1):scope()==='RCE'&&D.tcs?BUILD.tcs(C,1):D.sta?BUILD.sta_top(C):noData('brief2','จุดที่เสียบ่อย');S.id='brief2';return S;
+},
+brief3(C){
+  const v=C.inv;if(!v){const S=new Slide('brief3','white','คลังอะไหล่');S.t('ไม่มีข้อมูลคลังอะไหล่',.6,3,12,.6,{size:24,bold:1,color:'sub'});return S}
+  const b=v.buy,z=b.filter(x=>x.left<=0),mA=tally(z,x=>x.sys),m=mA.slice(0,6),y=v.years;
+  const S=new Slide('brief3','white',`${z.length?`อะไหล่หมดคลังที่ต้องซื้อ ${num(z.length)} ชนิด`:'ไม่มีอะไหล่หมดคลังที่ต้องซื้อ'}\nงวดนี้เบิกใช้ ${num(v.flow.issue)} ชิ้น ซื้อเติม ${num(v.flow.purchase)} ชิ้น`);
+  S.t(mA.length>6?'อะไหล่ที่หมดคลัง 6 ระบบแรก (ชนิด)':'อะไหล่ที่หมดคลัง แยกตามระบบ (ชนิด)',.6,1.65,4.4,.32,{bold:1});
+  if(m.length)S.c('bar',.45,1.98,4.4,Math.min(2.3,.42*m.length+.1),m.map(x=>clip(x[0],12)),[{n:'ชนิด',v:m.map(x=>x[1]),c:'red'}],{cols:m.map(x=>DC[stockDept(x[0])]||'grey')});else S.t('ไม่มีอะไหล่ที่หมดคลัง',.6,2.05,4,.4,{color:'sub'});
+  S.t('เบิกใช้เทียบกับซื้อเติม รายปี (ชิ้น)',.6,4.5,4.4,.32,{bold:1}).c('col2',.45,4.82,4.4,2.08,y.map(x=>x.y),[{n:'เบิกใช้',v:y.map(x=>x.issue),c:'ink'},{n:'ซื้อเติม',v:y.map(x=>x.purchase),c:'grey'}]);
+  S.t(b.length>11?'อะไหล่ที่ควรจัดซื้อก่อน 11 ชนิดแรก':'อะไหล่ที่ควรจัดซื้อ',5.3,1.65,7.4,.32,{bold:1});
+  if(b.length)S.tb(5.3,1.98,[1,3.55,1.15,.83,.9],.4,['แผนก','รายการ','ระบบ','เหลือ','ขาด'],b.slice(0,11).map(x=>[{t:stockDept(x.sys),b:1,c:DC[stockDept(x.sys)]||'sub'},clip(x.name,37),clip(x.sys,12),x.left<=0?{t:'หมด',b:1,c:'red'}:num(x.left),{t:num(x.need),b:1}]),{size:13,right:[3,4]});else S.t('ไม่มีอะไหล่ที่บันทึกว่าขาด',5.3,2.05,7,.4,{color:'sub'});
+  S.notes.push('จำนวนคงเหลือเป็นยอด ณ เวลาที่ทำรายงาน','กราฟอะไหล่ที่หมด: แดง = RCE, น้ำเงิน = NCE, เทา = ส่วนกลาง',v.skip?`ยอดในงวดไม่รวม ${num(v.skip)} ชิ้นที่บันทึกเป็นยอดทั้งปี`:'');return S;
+},
 overview(C){
   const s=C.sta,t=C.tcs,v=C.inv,ts=target('tgSta'),tt=target('tgTcs'),bits=[];
   if(s)bits.push(`สถานีพร้อม ${pc(s.pct)}`);if(t)bits.push(`ขบวนพร้อม ${t.ready} จาก 25`);if(v)bits.push(`อะไหล่หมดคลัง ${num(v.c[2])} รายการ`);
@@ -362,14 +394,14 @@ overview(C){
     S.tb(x,4.62,[w-1.3,1.3],.46,null,c.r.map(r=>[r[0],{t:r[1],b:1}]),{size:14,right:[1]})});
   S.notes.push(RULE,'ความพร้อมคิด ณ สิ้นงวด (งวดปัจจุบันคิด ณ เวลาที่ทำรายงาน)');return S;
 },
-dept(C){
+dept(C,brief){
   const d=C.dept;if(!d)return noData('dept','เทียบแผนก RCE กับ NCE');
   const R=d.RCE,N=d.NCE,A=R.n>=N.n?R:N,B=A===R?N:R,rt=B.n?A.n/B.n:null,cp=x=>x.n?Math.floor(x.done/x.n*100)+'%':'-';
   const S=new Slide('dept','white',(!d.n?'เทียบแผนก RCE กับ NCE\nไม่มีเหตุเสียใหม่ในงวดนี้':(R.n===N.n?`RCE และ NCE มีงานเท่ากัน ${num(R.n)} งาน`:`${A.k} มีงาน${rt&&rt>=1.1?`มากกว่า ${B.k} ${num(rt,1)} เท่า`:`มากกว่า ${B.k} ${num(A.n-B.n)} งาน`}`)+`\nปิดงานแล้ว RCE ${cp(R)} และ NCE ${cp(N)}`));
   const W=11.98,wr=d.n?Math.min(.66,Math.max(.34,R.n/d.n))*W:W/2;
   [[R,.6,wr],[N,.75+wr,W-wr]].forEach(([x,a,w])=>{S.s(a,1.65,w,1.02,{round:1,fill:DC[x.k],name:'แผนก '+x.k}).t(x.k,a+.25,1.71,1.6,.5,{size:24,bold:1,color:'white',va:'m'}).t(x.sys.join(' · ')||'-',a+.25,2.2,w-1.7,.36,{size:12,color:'white',va:'m'}).t(`${num(x.n)} งาน`,a+w-2.55,1.71,2.3,.5,{size:24,bold:1,color:'white',va:'m',align:'r'}).t(d.n?`${Math.round(x.n/d.n*100)}%`:'-',a+w-1.35,2.2,1.1,.36,{size:14,bold:1,color:'white',va:'m',align:'r'})});
   if(!d.n)return S;
-  const M=[['ยังไม่ปิด','open'],['แก้ไขโดยไม่เปลี่ยน','fixed'],['เปลี่ยนของใหม่','new'],['เปลี่ยนด้วยของซ่อมแล้ว','repaired'],['ถอดจากจุดอื่นมาใช้','cannibal'],['งานใน 13 สถานี','stn'],['งานในศูนย์ซ่อมและอาคาร','yard'],['งานบนขบวนรถ','train'],...(C.p.n>1?[['เฉลี่ยต่อเดือน','avg']]:[])];
+  const M=[...(brief?[]:[['ยังไม่ปิด','open']]),['แก้ไขโดยไม่เปลี่ยน','fixed'],['เปลี่ยนของใหม่','new'],['เปลี่ยนด้วยของซ่อมแล้ว','repaired'],['ถอดจากจุดอื่นมาใช้','cannibal'],['งานใน 13 สถานี','stn'],['งานในศูนย์ซ่อมและอาคาร','yard'],['งานบนขบวนรถ','train'],...(C.p.n>1?[['เฉลี่ยต่อเดือน','avg']]:[])];
   const mx=Math.max(1,...M.flatMap(m=>[R[m[1]],N[m[1]]]))*1.32,y=3.3,ht=3.55,rh=ht/M.length,L=M.map(m=>m[0]);
   S.t('เทียบจำนวนงาน',.6,2.88,2.2,.32,{bold:1}).t('RCE',2.1,2.88,.75,.32,{bold:1,color:'red',align:'r'}).t('NCE',4.95,2.88,1,.32,{bold:1,color:'navy'});
   M.forEach((m,i)=>S.t(m[0],2.88,y+i*rh,2.02,rh,{size:12,va:'m',align:'c'}));
@@ -398,7 +430,7 @@ sta(C){
   asksBlock(S,asksOf(C,'sta'),7,5.28,5.75,1.7);
   S.notes.push(RULE,ot.filter(x=>x.down).length?'อาคารที่ยังไม่พร้อม: '+ot.filter(x=>x.down).map(x=>`${x.name} ${x.down} ตัว`).join(', '):'');return S;
 },
-tcs(C){
+tcs(C,brief){
   const t=C.tcs;if(!t)return noData('tcs','ความพร้อม TCS บนขบวนรถ');
   const tr=C.tTcs,a=tr[0],z=tr[tr.length-1],[ty,tc]=t.types[0]||[],n=t.reported.length;
   const S=new Slide('tcs','white',`TCS พร้อมใช้ ${t.ready} จาก 25 ขบวน`+(tr.length>1&&a.pct!==z.pct?` ${z.pct>a.pct?'เพิ่ม':'ลด'}จาก ${pc(a.pct,0)} เป็น ${pc(z.pct,0)} ใน ${tr.length} เดือน`:'')+'\n'+(n?`${ty}เป็นเหตุเสียมากที่สุด ${tc} จาก ${n} ครั้ง`:'ไม่มีเหตุเสียใหม่ในงวดนี้'));
@@ -408,7 +440,7 @@ tcs(C){
   const bt=t.trains.filter(x=>x.open.length);if(bt.length)S.t(clip(bt.slice(0,5).map(x=>`${x.t} ${x.open[0].type}`).join(' · ')+(bt.length>5?` และอีก ${bt.length-5} ขบวน`:''),84),.6,6.36,5.7,.55,{bold:1,size:13});
   S.t('ขบวนที่พร้อม ณ สิ้นเดือน (%)',6.9,1.6,5.8,.3,{bold:1}).c('line',6.75,1.9,6,2.05,tr.map(x=>x.l),[{n:'ขบวนที่พร้อม (%)',v:tr.map(x=>x.pct),c:'red'}],{d:0});
   const T=t.types.slice(0,5);S.t(`เหตุเสียในงวด แยกตามชนิดอุปกรณ์ (${n} ครั้ง)`,6.9,4.1,5.8,.3,{bold:1});if(T.length)S.c('bar',6.75,4.38,6,.3*T.length+.05,T.map(x=>x[0]),[{n:'ครั้ง',v:T.map(x=>x[1]),c:'red'}]);
-  const k=asksOf(C,'tcs').slice(0,2);if(k.length){S.s(6.9,6.02,5.83,.9,{round:1,fill:'pale'}).t([{t:'ขอให้พิจารณา\n',b:1},{t:k.join('\n')}],7.1,6.04,5.5,.86,{va:'m',size:13})}
+  const k=brief?[]:asksOf(C,'tcs').slice(0,2);if(k.length){S.s(6.9,6.02,5.83,.9,{round:1,fill:'pale'}).t([{t:'ขอให้พิจารณา\n',b:1},{t:k.join('\n')}],7.1,6.04,5.5,.86,{va:'m',size:13})}
   S.notes.push(RULE,'กราฟเส้นไม่ได้เริ่มแกนที่ 0%');return S;
 },
 inv(C){
@@ -491,12 +523,14 @@ ask(C){
   g.forEach(([nm,l])=>{S.t(nm,.6,y,2.9,.5,{size:18,bold:1,color:'yel',va:'m'});l.forEach(x=>{i++;S.s(3.6,y+.05,.42,.42,{oval:1,fill:'white',text:String(i),color:'red',size:14,bold:1}).t(clip(x,110),4.25,y-.03,8.5,.6,{size:17,va:'m'});y+=st});y+=.22});return S;
 }};
 const TOPICS=[
+ ['สรุป 2 สไลด์',[['mini1','ภาพรวมและเทียบแผนก','ความพร้อม เทียบ RCE กับ NCE และเหตุเสียรายเดือน',0,null],['mini2','อะไหล่','ของที่หมด การเบิกเทียบซื้อ และรายการที่ควรจัดซื้อ',0,'inv']]],
+ ['สรุป 3 สไลด์',[['brief1','สรุปย่อ 1: ภาพรวม','ความพร้อม ระบบที่เสียบ่อย และเหตุเสียรายเดือน',0,null],['brief2','สรุปย่อ 2: เทียบแผนก','RCE กับ NCE หรือจุดที่เสียบ่อยเมื่อเลือกแผนกเดียว',0,'sta|tcs'],['brief3','สรุปย่อ 3: อะไหล่','ของที่หมด การเบิกเทียบซื้อ และรายการที่ควรจัดซื้อ',0,'inv']]],
  ['ภาพรวม',[['overview','สรุปภาพรวม','ความพร้อม 3 ระบบ เทียบเป้าหมายและงวดก่อน',1,null],['dept','เทียบแผนก RCE กับ NCE','จำนวนงาน ผลการแก้ไข และจุดเด่นของแต่ละแผนก',1,'sta|tcs'],['work_open','งานค้างและอายุงาน','งานที่ค้างนานที่สุดและค้างเกิน 30 วัน',1,'sta|tcs'],['work_speed','เวลาซ่อมและวิธีแก้ไข','ซ่อมเร็วขึ้นหรือช้าลง ใช้ของใหม่หรือถอดจากจุดอื่น',0,'sta|tcs']]],
  ['อุปกรณ์สถานี',[['sta','แผนที่ความพร้อมทั้งเส้นทาง','จุดที่ยังไม่พร้อมในทุกสถานีและอาคาร',1,'sta'],['sta_trend','แนวโน้มความพร้อม','ความพร้อมและเหตุเสียรายเดือน',0,'sta'],['sta_sys','ความพร้อมแยกตามระบบ','ตารางก่อนและหลังแก้ไข เช่น CCTV, PA, TEL',0,'sta'],['sta_top','จุดที่เสียบ่อยและเสียซ้ำ','สถานีและอุปกรณ์ที่ควรหาสาเหตุ',0,'sta']]],
  ['TCS บนขบวนรถ',[['tcs','ผังความพร้อม 25 ขบวน','ขบวนที่ไม่พร้อม แนวโน้ม และสาเหตุหลัก',1,'tcs'],['tcs_avail','จำนวนวันที่พร้อมรายขบวน','ขบวนใดไม่พร้อมนานที่สุดในงวด',0,'tcs']]],
  ['คลังอะไหล่',[['inv','สถานะคลังและการเบิกใช้','ของหมด ของขาด และเบิกเทียบกับซื้อ',1,'inv'],['inv_buy','รายการที่ควรจัดซื้อ','เรียงตามความจำเป็น พร้อมจำนวนที่ขาด',0,'inv']]],
  ['ปิดท้าย',[['ask','เรื่องที่ขอให้พิจารณา','รวมข้อเสนอจากทุกระบบในหน้าเดียว',1,null]]]];
-const TL=TOPICS.flatMap(g=>g[1]),ORDER=['overview','dept','sta','sta_trend','sta_sys','sta_top','tcs','tcs_avail','inv','inv_buy','work_open','work_speed','ask'];
+const TL=TOPICS.flatMap(g=>g[1]),ORDER=['mini1','mini2','brief1','brief2','brief3','overview','dept','sta','sta_trend','sta_sys','sta_top','tcs','tcs_avail','inv','inv_buy','work_open','work_speed','ask'];
 const can=t=>t[0]==='dept'&&one()?false:!t[4]||t[4].split('|').some(k=>D[k]);
 
 /* ---------- แสดงตัวอย่างบนเว็บ ---------- */
@@ -568,7 +602,7 @@ document.querySelectorAll('[name=pt],[name=yc]').forEach(e=>e.onchange=()=>{fill
 $('period').onchange=recalc;
 document.querySelectorAll('[name=sc]').forEach(e=>e.onchange=()=>{const k=P.key;applyScope();fillPeriods();const i=fillPeriods.l.findIndex(p=>p.key===k);if(i>=0)$('period').value=i;drawTopics();recalc()});
 $('topics').onchange=e=>{e.target.checked?picked.add(e.target.value):picked.delete(e.target.value);draw();const f=e.target.checked&&document.querySelector(`.frame[data-id=${e.target.value}]`);if(f&&innerWidth>1000)f.scrollIntoView({block:'nearest'})};
-document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{picked=new Set(TL.filter(t=>b.dataset.p==='all'||b.dataset.p==='core'&&t[3]).map(t=>t[0]));drawTopics();draw()});
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{picked=new Set(TL.filter(t=>b.dataset.p==='all'&&!/^(mini|brief)/.test(t[0])||b.dataset.p==='core'&&t[3]||/^(mini|brief)$/.test(b.dataset.p)&&t[0].startsWith(b.dataset.p)).map(t=>t[0]));drawTopics();draw()});
 ['tgSta','tgTcs','dept'].forEach(k=>$(k).oninput=draw);
 $('asks').oninput=e=>{const k=e.target.dataset.k;edits[P.key+scope()+k]=e.target.value;e.target.parentNode.querySelector('.link').hidden=false;draw()};
 $('asks').onclick=e=>{if(e.target.matches('.link')){delete edits[P.key+scope()+e.target.dataset.k];drawAsks();draw()}};
