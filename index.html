@@ -164,6 +164,7 @@
     .go svg { transition: transform .18s; }
     .lock-note { font-size: 12.5px; color: var(--muted); text-align: right; }
 
+    #sysGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .info-row { margin-top: 28px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
     .info { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; font-size: 13px; color: var(--ink-2); display: flex; gap: 12px; }
     .info svg { flex: none; width: 20px; height: 20px; color: var(--red); margin-top: 2px; }
@@ -190,7 +191,7 @@
       .brand .lead, .brand-foot { display: none; }
       .sys-list { margin-top: 16px; }
       .brand svg.motif { opacity: .3; }
-      .grid { grid-template-columns: 1fr; }
+      .grid, #sysGrid { grid-template-columns: 1fr; }
       .info-row { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
@@ -400,6 +401,14 @@
         dEn: '3D line map with faults, repairs and availability for stations and depots.',
         roles: { superadmin: ['Super Admin', 'สิทธิ์สูงสุด'], admin: ['ผู้ดูแลระบบ', 'Administrator'], technician: ['ช่าง', 'Technician'], viewer: ['ดูอย่างเดียว', 'Viewer'] },
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9c3-4 15-4 18 0"/><path d="M5 9v10M19 9v10M10 9v10M14 9v10"/><path d="M3 19h18"/><path d="M5 14h14"/></svg>'
+      },
+      {
+        id: 'exe', href: 'executive.html', code: 'EXECUTIVE · Report',
+        th: 'รายงานผู้บริหาร', en: 'Executive Report',
+        dTh: 'เลือกช่วงเวลาและหัวข้อ รวมข้อมูลจากทุกระบบที่มีสิทธิ์ แล้วดาวน์โหลดเป็น PowerPoint',
+        dEn: 'Pick a period and topics, then download an editable PowerPoint deck.',
+        roles: { viewer: ['ดูรายงาน', 'Report'] },
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18"/><path d="M5 4v11h14V4"/><path d="M12 15v3"/><path d="M8 21l4-3 4 3"/><path d="M9 11V9M12 11V7M15 11v-1"/></svg>'
       }
     ];
 
@@ -480,6 +489,8 @@
       // ระบบความพร้อมสถานี (sta_setup.sql) — ถ้ายังไม่ได้ติดตั้ง การ์ดจะขึ้นว่าไม่มีสิทธิ์
       const s = await sb.from('sta_profiles').select('role,is_active,display_name,email').eq('user_id', user.id).maybeSingle();
       if (s.data) out.sta = { role: s.data.role, active: s.data.is_active, name: s.data.display_name || s.data.email };
+      // รายงานผู้บริหาร: เข้าได้เมื่อมีสิทธิ์อย่างน้อย 1 ระบบ และเห็นเฉพาะข้อมูลของระบบที่มีสิทธิ์
+      if ([out.inv, out.tcs, out.sta].some(x => x && x.active)) out.exe = { role: 'viewer', active: true };
       return out;
     }
     async function loadAccessMain(user) {
