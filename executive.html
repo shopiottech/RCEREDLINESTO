@@ -69,10 +69,19 @@ textarea{resize:vertical;line-height:1.5}
 .empty{background:#fff;padding:48px 24px;text-align:center;border-radius:10px;color:var(--sub)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:9px;padding:11px 18px;max-width:90vw;z-index:9}
 #toast:empty{display:none}
+dialog{border:0;border-radius:14px;padding:22px;width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 32px);color:var(--ink)}
+dialog::backdrop{background:#14171E99}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:12px}.dh h2{font-size:20px;font-weight:600;margin:0}
+dialog h3{font-size:16px;font-weight:600;margin:22px 0 8px}
+.ur{display:grid;grid-template-columns:minmax(0,1fr) 170px auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.ur b{font-weight:500;display:block;overflow-wrap:anywhere}.ur small{color:var(--sub);overflow-wrap:anywhere}
+.uf{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}.uf label{font-size:14px}.uf input[type=email],.uf input[type=password]{width:100%;border:1px solid #C6CBD3;border-radius:9px;padding:9px 11px;min-height:42px}.uf .btn{justify-self:start}
+#uMsg{position:sticky;top:-22px;background:var(--tint);color:var(--red-dk);font-weight:500;margin:12px 0 0;padding:10px 14px;border-radius:9px}#uMsg.ok{background:#E8F3EC;color:#1D5B34}#uMsg:empty{display:none}
+@media(max-width:620px){.ur,.uf{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}#side{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}#work{padding:14px}.bar p{width:100%}.bar .btn{flex:1}header .who{margin-left:0;width:100%;order:9}}
 @media(prefers-reduced-motion:no-preference){.btn,.link{transition:background .15s}}
 @page{size:1333px 750px;margin:0}
-@media print{body{background:#fff}header,#side,.bar,.note,#toast{display:none!important}main{display:block}#work{padding:0}#slides{display:block}.frame{width:1333px;height:750px;box-shadow:none;break-after:page;aspect-ratio:auto}.frame:last-child{break-after:auto}.slide{transform:none!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media print{body{background:#fff}dialog,header,#side,.bar,.note,#toast{display:none!important}main{display:block}#work{padding:0}#slides{display:block}.frame{width:1333px;height:750px;box-shadow:none;break-after:page;aspect-ratio:auto}.frame:last-child{break-after:auto}.slide{transform:none!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -80,6 +89,7 @@ textarea{resize:vertical;line-height:1.5}
   <a href="index.html" id="home">หน้าหลัก</a>
   <h1>รายงานผู้บริหาร ระบบสื่อสารรถไฟฟ้าสายสีแดง</h1>
   <span class="who" id="who"></span>
+  <button id="users" hidden>จัดการผู้ใช้</button>
   <button id="out">ออกจากระบบ</button>
 </header>
 <main id="app" hidden>
@@ -124,18 +134,28 @@ textarea{resize:vertical;line-height:1.5}
   </div>
   <div id="work">
     <div class="bar"><p><b id="ttl"></b><br><span id="cnt" class="hint"></span></p>
-      <button class="btn" id="reload">โหลดข้อมูลใหม่</button><button class="btn" id="pdf">พิมพ์ / PDF</button><button class="btn go" id="pptx">ดาวน์โหลด PowerPoint</button></div>
+      <button class="btn" id="reload">อัปเดตข้อมูลล่าสุด</button><button class="btn" id="pdf">พิมพ์ / PDF</button><button class="btn go" id="pptx">ดาวน์โหลด PowerPoint</button></div>
     <div id="notes"></div>
     <div id="slides"></div>
   </div>
 </main>
 <div id="boot" class="empty" style="margin:40px auto;max-width:520px" role="status">กำลังโหลดข้อมูล…</div>
+<dialog id="dlg" aria-labelledby="dlgT">
+  <div class="dh"><h2 id="dlgT">ผู้ใช้หน้ารายงานผู้บริหาร</h2><button type="button" class="btn" id="dlgX">ปิด</button></div>
+  <p class="hint">Super Admin จัดการผู้ใช้และดูรายงานได้ ส่วนผู้บริหารดูและดาวน์โหลดรายงานได้ ทั้งสองสิทธิ์เห็นทุกแผนก</p>
+  <p id="uMsg" role="status"></p>
+  <h3>ผู้ที่มีสิทธิ์</h3><div id="uList"></div>
+  <h3>ให้สิทธิ์บัญชีที่มีอยู่</h3>
+  <form id="uAdd" class="uf"><label>บัญชี<select id="uSel" required></select></label><label>สิทธิ์<select id="uSelR"></select></label><button class="btn go">ให้สิทธิ์</button></form>
+  <h3>สร้างบัญชีใหม่</h3>
+  <form id="uNew" class="uf"><label>อีเมล<input type="email" id="nE" required autocomplete="off"></label><label>ชื่อ<input type="text" id="nN" autocomplete="off"></label><label>รหัสผ่านเริ่มต้น<input type="password" id="nP" minlength="8" required autocomplete="new-password" placeholder="อย่างน้อย 8 ตัวอักษร"></label><label>สิทธิ์<select id="nR"></select></label><button class="btn go">สร้างบัญชี</button></form>
+</dialog>
 <div id="toast" role="status"></div>
 <script>
 'use strict';
 /* =====================================================================
    รายงานผู้บริหาร: อ่านข้อมูลอย่างเดียวจากระบบสถานี TCS และคลังอะไหล่
-   สิทธิ์: เห็นเฉพาะระบบที่บัญชีนี้มีสิทธิ์อยู่แล้ว (RLS ของแต่ละระบบ)
+   สิทธิ์: กำหนดในตาราง exe_profiles (exe_setup.sql) ฐานข้อมูลส่งข้อมูลให้เฉพาะผู้มีสิทธิ์
    ===================================================================== */
 const DEMO=window.EXE_DEMO||null,CFG=window.APP_CONFIG||{},IDLE_MIN=CFG.IDLE_TIMEOUT_MIN||30,MAX_HOURS=CFG.MAX_SESSION_HOURS||12;
 const $=id=>document.getElementById(id);
@@ -173,8 +193,8 @@ const typeTh=c=>TYPE_TH[String(c).replace(/\d+$/,'')]||String(c).replace(/\d+$/,
 const TRAINS=Array.from({length:25},(_,i)=>'T'+String(i+1).padStart(2,'0'));
 const FIX={no_replace:'fixed',new_from_store:'new',repaired_unit:'repaired',from_other:'cannibal',returned:'returned',fixed:'fixed',new:'new',repaired:'repaired',cannibal:'cannibal'};
 let sb=null,me=null,A={},D={},P=null,edits={},picked=new Set(),SL=[],loadedAt=0;
-async function all(t,cols){let out=[];for(let a=0;;){const{data,error}=await sb.from(t).select(cols).order('id').range(a,a+999);if(error)throw error;if(!data.length)return out;out=out.concat(data);a+=data.length;if(out.length>400000)throw Error('ข้อมูลมากเกินไป')}}
-const DENY={sta:'บัญชีนี้ยังไม่มีสิทธิ์ในระบบสถานี',tcs:'บัญชีนี้ยังไม่มีสิทธิ์ในระบบ TCS',inv:'บัญชีนี้ยังไม่มีสิทธิ์ในระบบคลังอะไหล่'};
+let role=null;
+const NOTIN={sta:'ยังไม่ได้ติดตั้งระบบสถานี',tcs:'ยังไม่ได้ติดตั้งระบบ TCS',inv:'ยังไม่ได้ติดตั้งระบบคลังอะไหล่'};
 function setData(raw){
   A={why:raw.why||{},name:raw.name||''};
   if(raw.sta){const by=new Map(raw.sta.eq.map(e=>[e.id,e]));
@@ -195,16 +215,14 @@ function applyScope(){
   if(A.inv){const items=A.inv.items.filter(i=>stockDept(i.system_code)===k);if(items.length)D.inv={items,tx:A.inv.tx.filter(t=>stockDept(t.system_code)===k),mid:A.inv.items.filter(i=>stockDept(i.system_code)==='ส่วนกลาง').length};else D.why.inv=`ไม่มีอะไหล่ของแผนก ${k}`}
 }
 async function fetchAll(user){
-  const why={},raw={why,name:''};
-  const prof=async(t,k)=>{const r=await sb.from(t).select('is_active,display_name,email').eq(k,user.id).maybeSingle();return r.data||null};
-  const [a,t,s]=await Promise.all([prof('app_profiles','id'),prof('tcs_profiles','id'),prof('sta_profiles','user_id')]);
-  const nm=[a,t,s].find(x=>x&&x.is_active);raw.name=nm?nm.display_name||nm.email:user.email;
-  const part=async(k,p,fn)=>{if(!p||!p.is_active){why[k]=DENY[k];return}try{raw[k]=await fn()}catch(e){why[k]='โหลดข้อมูลไม่สำเร็จ: '+(e.message||e)}};
-  await Promise.all([
-    part('sta',s,async()=>{const[eq,faults]=await Promise.all([all('sta_equipment','id,code,station,system,name'),all('sta_faults','id,equipment_id,found_at,fixed_at,symptom,kind,action')]);if(!eq.length)throw Error('ยังไม่มีรายการอุปกรณ์');return{eq,faults}}),
-    part('tcs',t,()=>all('tcs_events','id,train_no,car_no,equip_code,kind,symptom,reported_at,closed_at,resolution')),
-    part('inv',a,async()=>{const[items,tx]=await Promise.all([all('spare_parts_inventory','id,warehouse,system_code,catalogue_no,item_name,remaining_qty,shortage_qty'),all('spare_parts_transactions','id,tx_type,system_code,catalogue_no,item_name,qty,year_be,period,date_be')]);if(!items.length)throw Error('ยังไม่มีรายการอะไหล่');return{items,tx}})
-  ]);
+  const{data:p,error}=await sb.from('exe_profiles').select('role,is_active,display_name,email').eq('user_id',user.id).maybeSingle();
+  if(error)throw Error(/exe_profiles|42P01|PGRST205/.test((error.code||'')+error.message)?'ยังไม่ได้รัน exe_setup.sql ใน Supabase':error.message);
+  if(!p||!p.is_active)return null;
+  role=p.role;const why={},raw={why,name:p.display_name||p.email};
+  await Promise.all(['sta','tcs','inv'].map(async k=>{try{
+    const{data,error}=await sb.rpc('exe_data',{p_part:k});if(error)throw error;
+    if(data==null)why[k]=NOTIN[k];else if(k==='sta'&&!data.eq.length)why[k]='ระบบสถานียังไม่มีรายการอุปกรณ์';else if(k==='inv'&&!data.items.length)why[k]='ระบบคลังยังไม่มีรายการอะไหล่';else raw[k]=data;
+  }catch(e){why[k]='โหลดข้อมูลไม่สำเร็จ: '+(e.message||e)}}));
   return raw;
 }
 
@@ -597,16 +615,38 @@ $('pptx').onclick=async()=>{const b=$('pptx');b.disabled=true;b.textContent='ก
   try{const a=document.createElement('a');a.href=URL.createObjectURL(await buildPptx());a.download=`รายงานผู้บริหาร_${one()?scope()+'_':''}${P.label.replace(/[^\u0E00-\u0E7FA-Za-z0-9]+/g,'_').replace(/_+$/,'')}.pptx`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('สร้างไฟล์ PowerPoint แล้ว')}
   catch(e){toast(e.message||String(e),8000)}finally{b.disabled=!SL.length;b.textContent='ดาวน์โหลด PowerPoint'}};
 
+/* ---------- จัดการผู้ใช้ (เฉพาะ Super Admin ฐานข้อมูลตรวจซ้ำอีกชั้น) ---------- */
+const RN={superadmin:'Super Admin',executive:'ผู้บริหาร'},opts=v=>Object.entries(RN).map(([k,n])=>`<option value="${k}" ${k===v?'selected':''}>${n}</option>`).join('');
+const demoU=[{user_id:'1',display_name:'ผู้ดูแลระบบ',email:'admin@example.com',role:'superadmin',is_active:true},{user_id:'2',display_name:'ผู้บริหาร ตัวอย่าง',email:'exec@example.com',role:'executive',is_active:true},{user_id:'3',display_name:'ช่าง ตัวอย่าง',email:'tech@example.com',role:'executive',is_active:false}];
+const api=DEMO?{list:async()=>demoU,set:async(id,v)=>{const u=demoU.find(x=>x.user_id===id),n={...u,...v};if(u.role==='superadmin'&&u.is_active&&(n.role!=='superadmin'||!n.is_active)&&demoU.filter(x=>x.role==='superadmin'&&x.is_active).length<2)throw Error('ต้องมี Super Admin ของหน้ารายงานอย่างน้อย 1 บัญชี');Object.assign(u,v)},add:async o=>{demoU.push({user_id:String(Date.now()),display_name:o.p_name||o.p_email.split('@')[0],email:o.p_email,role:o.p_role,is_active:true})}}
+:{list:async()=>{const{data,error}=await sb.from('exe_profiles').select('user_id,email,display_name,role,is_active').order('email');if(error)throw error;return data},
+  set:async(id,v)=>{const{data,error}=await sb.from('exe_profiles').update(v).eq('user_id',id).select('user_id');if(error)throw error;if(!data.length)throw Error('ไม่มีสิทธิ์แก้ไข')},
+  add:async o=>{const{error}=await sb.rpc('exe_create_user',o);if(error)throw error}};
+async function drawUsers(){
+  const l=await api.list(),on=l.filter(u=>u.is_active).sort((a,b)=>(a.role==='executive')-(b.role==='executive')),off=l.filter(u=>!u.is_active);
+  $('uList').innerHTML=on.map(u=>`<div class="ur"><span><b>${esc(u.display_name||u.email)}${me&&u.user_id===me.id?' (คุณ)':''}</b><small>${esc(u.email)}</small></span><select data-id="${esc(u.user_id)}" aria-label="สิทธิ์ของ ${esc(u.email)}">${opts(u.role)}</select><button type="button" class="btn" data-off="${esc(u.user_id)}" aria-label="เอาสิทธิ์ของ ${esc(u.email)} ออก">เอาสิทธิ์ออก</button></div>`).join('');
+  $('uSel').innerHTML=off.length?'<option value="">เลือกบัญชี</option>'+off.map(u=>`<option value="${esc(u.user_id)}">${esc((u.display_name||'')+' · '+u.email)}</option>`).join(''):'<option value="">ทุกบัญชีมีสิทธิ์แล้ว</option>';
+  $('uSelR').innerHTML=$('nR').innerHTML=opts('executive');
+}
+const say=(t,ok)=>{$('uMsg').className=ok?'ok':'';$('uMsg').textContent=t};
+async function act(fn,ok,id){say('');try{await fn();if(me&&id===me.id)return location.reload();await drawUsers();say(ok,1)}catch(e){await drawUsers().catch(()=>{});say(e.message||String(e))}}
+$('users').onclick=async()=>{say('');$('dlg').showModal();try{await drawUsers()}catch(e){say(e.message||String(e))}};
+$('dlgX').onclick=()=>$('dlg').close();
+$('uList').onchange=e=>act(()=>api.set(e.target.dataset.id,{role:e.target.value}),'เปลี่ยนสิทธิ์แล้ว',e.target.dataset.id);
+$('uList').onclick=e=>{const id=e.target.dataset.off;if(id)act(()=>api.set(id,{is_active:false}),'เอาสิทธิ์ออกแล้ว บัญชีนี้ยังใช้ระบบอื่นได้ตามเดิม',id)};
+$('uAdd').onsubmit=e=>{e.preventDefault();const id=$('uSel').value;act(()=>api.set(id,{is_active:true,role:$('uSelR').value}),'ให้สิทธิ์แล้ว')};
+$('uNew').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;await act(async()=>{await api.add({p_email:$('nE').value.trim(),p_password:$('nP').value,p_name:$('nN').value,p_role:$('nR').value});e.target.reset()},'สร้างบัญชีแล้ว เข้าสู่ระบบที่หน้าหลักได้ทันที');b.disabled=false};
+
 /* ---------- เข้าใช้งาน (Login ร่วมที่หน้าหลัก) ---------- */
 const leave=(t,k='warn')=>{if(t)ses.setItem('RL_PORTAL_MSG',JSON.stringify({t,k}));location.replace('index.html')};
 function expired(){const a=+ses.getItem('RL_LOGIN_AT'),l=+ses.getItem('RL_LAST_ACTIVE'),n=Date.now();if(!a||!l)return'กรุณาเข้าสู่ระบบใหม่';if(n-a>MAX_HOURS*36e5)return`ครบเวลาใช้งานสูงสุด ${MAX_HOURS} ชั่วโมง กรุณาเข้าสู่ระบบใหม่`;if(n-l>IDLE_MIN*6e4)return`ออกจากระบบอัตโนมัติ เนื่องจากไม่มีการใช้งานเกิน ${IDLE_MIN} นาที`;return null}
-async function signOut(t,k){me=null;$('app').hidden=true;D={};A={};$('slides').innerHTML='';if(sb)await sb.auth.signOut({scope:'local'}).catch(()=>{});ses.removeItem('RL_LOGIN_AT');ses.removeItem('RL_LAST_ACTIVE');leave(t,k)}
+async function signOut(t,k){me=null;role=null;$('dlg').close();$('app').hidden=true;D={};A={};$('slides').innerHTML='';if(sb)await sb.auth.signOut({scope:'local'}).catch(()=>{});ses.removeItem('RL_LOGIN_AT');ses.removeItem('RL_LAST_ACTIVE');leave(t,k)}
 $('out').onclick=()=>DEMO?toast('หน้านี้เป็นตัวอย่าง ไม่ต้องเข้าสู่ระบบ'):signOut('ออกจากระบบเรียบร้อยแล้ว','info');
 if(DEMO)$('home').onclick=e=>{e.preventDefault();toast('หน้านี้เป็นตัวอย่าง ปุ่มนี้จะกลับไปหน้าหลักเมื่อใช้งานจริง')};
 let lastTouch=0;['mousemove','pointerdown','keydown','wheel','touchstart'].forEach(t=>addEventListener(t,()=>{const n=Date.now();if(!me||n-lastTouch<1e4||expired())return;lastTouch=n;ses.setItem('RL_LAST_ACTIVE',String(n))},{passive:true}));
 setInterval(()=>{const w=me&&expired();if(w)signOut(w)},15e3);
 function start(raw){
-  setData(raw);$('who').textContent=D.name;
+  setData(raw);$('who').textContent=D.name+(DEMO?'':' · '+RN[role]);$('users').hidden=role!=='superadmin';
   if(!start.done){start.done=1;let c={};try{c=JSON.parse(loc.getItem('exe_cfg'))||{}}catch(e){}
     picked=new Set((Array.isArray(c.t)?c.t:TL.filter(t=>t[3]).map(t=>t[0])).filter(k=>TL.some(t=>t[0]===k)));
     if(Array.isArray(c.t)&&c.v!==2)picked.add('dept');$('dept').checked=c.d!==false;if(['RCE','NCE'].includes(c.sc)){document.querySelector(`[name=sc][value=${c.sc}]`).checked=true;applyScope()}
@@ -615,9 +655,10 @@ function start(raw){
   drawTopics();$('boot').hidden=true;$('app').hidden=false;recalc();
 }
 async function load(){
-  if(DEMO)return start(DEMO());
+  if(DEMO){role='superadmin';return start(DEMO())}
   const raw=await fetchAll(me);if(!me)return;
-  if(!raw.sta&&!raw.tcs&&!raw.inv){const real=Object.values(raw.why).find(x=>/^โหลด/.test(x));if(real)throw Error(real);return leave('บัญชีนี้ยังไม่ได้รับสิทธิ์ดูข้อมูลสำหรับรายงานผู้บริหาร กรุณาติดต่อผู้ดูแลระบบ')}
+  if(!raw)return leave('บัญชีนี้ยังไม่ได้รับสิทธิ์ดูรายงานผู้บริหาร กรุณาติดต่อ Super Admin');
+  if(!raw.sta&&!raw.tcs&&!raw.inv)throw Error(Object.values(raw.why)[0]);
   start(raw);
 }
 const fail=e=>{$('boot').hidden=false;$('app').hidden=true;$('boot').innerHTML=`<p>โหลดข้อมูลไม่สำเร็จ</p><p class="hint">${esc(e.message||e)}</p><button class="btn" onclick="location.reload()">ลองใหม่</button>`};

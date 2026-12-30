@@ -405,9 +405,9 @@
       {
         id: 'exe', href: 'executive.html', code: 'EXECUTIVE · Report',
         th: 'รายงานผู้บริหาร', en: 'Executive Report',
-        dTh: 'เลือกช่วงเวลาและหัวข้อ รวมข้อมูลจากทุกระบบที่มีสิทธิ์ แล้วดาวน์โหลดเป็น PowerPoint',
+        dTh: 'เลือกช่วงเวลาและหัวข้อ รวมข้อมูลจากทุกระบบ แล้วดาวน์โหลดเป็น PowerPoint',
         dEn: 'Pick a period and topics, then download an editable PowerPoint deck.',
-        roles: { viewer: ['ดูรายงาน', 'Report'] },
+        roles: { superadmin: ['Super Admin', 'สิทธิ์สูงสุด'], executive: ['ผู้บริหาร', 'Executive'] },
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18"/><path d="M5 4v11h14V4"/><path d="M12 15v3"/><path d="M8 21l4-3 4 3"/><path d="M9 11V9M12 11V7M15 11v-1"/></svg>'
       }
     ];
@@ -489,8 +489,9 @@
       // ระบบความพร้อมสถานี (sta_setup.sql) — ถ้ายังไม่ได้ติดตั้ง การ์ดจะขึ้นว่าไม่มีสิทธิ์
       const s = await sb.from('sta_profiles').select('role,is_active,display_name,email').eq('user_id', user.id).maybeSingle();
       if (s.data) out.sta = { role: s.data.role, active: s.data.is_active, name: s.data.display_name || s.data.email };
-      // รายงานผู้บริหาร: เข้าได้เมื่อมีสิทธิ์อย่างน้อย 1 ระบบ และเห็นเฉพาะข้อมูลของระบบที่มีสิทธิ์
-      if ([out.inv, out.tcs, out.sta].some(x => x && x.active)) out.exe = { role: 'viewer', active: true };
+      // รายงานผู้บริหาร (exe_setup.sql): มีสิทธิ์ของตัวเอง แยกจาก 3 ระบบ
+      const x = await sb.from('exe_profiles').select('role,is_active,display_name,email').eq('user_id', user.id).maybeSingle();
+      if (x.data) out.exe = { role: x.data.role, active: x.data.is_active, name: x.data.display_name || x.data.email };
       return out;
     }
     async function loadAccessMain(user) {
